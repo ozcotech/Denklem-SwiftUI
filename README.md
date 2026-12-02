@@ -481,6 +481,7 @@ This project is licensed under the MIT License.
 ### v2.6.4 (December 2026) - Non-Monetary Agreement
 - ⚖️ **Non-Monetary Disputes**: Agreement / No Agreement selection; with an agreement, the minimum fee of the tariff applies (Art. 7/6 and 7/7)
 - 🔄 **Mediation Fee Screen**: The old result is cleared when the year, dispute type or agreement status changes
+- 🌍 **Warnings**: Input limit warnings follow the language selected in the app
 
 ### v2.6.3 (November 2026) - 2027 Attorney Fee Tariff, Legislation Search & Sharing
 - ⚖️ **2027 Minimum Attorney Fee Tariff**: Attorney fee calculation supports the 2025, 2026 and 2027 tariffs; the tariff in force today is selected by default (attorney fee tariffs change in November, independently of the mediation tariff year)

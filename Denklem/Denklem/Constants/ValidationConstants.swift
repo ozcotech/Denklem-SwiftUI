@@ -107,28 +107,28 @@ extension ValidationConstants {
         if amount < Amount.minimum {
             return .failure(
                 code: Amount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.Amount.min)
+                message: LocalizationKeys.Validation.Amount.min.localized
             )
         }
         
         if amount > Amount.maximum {
             return .failure(
                 code: Amount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.Amount.max)
+                message: LocalizationKeys.Validation.Amount.max.localized
             )
         }
         
         if !Amount.allowZero && amount == 0 {
             return .failure(
                 code: Amount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.invalidAmount)
+                message: LocalizationKeys.Validation.invalidAmount.localized
             )
         }
         
         if !Amount.allowNegative && amount < 0 {
             return .failure(
                 code: Amount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.invalidAmount)
+                message: LocalizationKeys.Validation.invalidAmount.localized
             )
         }
         
@@ -142,14 +142,14 @@ extension ValidationConstants {
         if count < PartyCount.minimum {
             return .failure(
                 code: PartyCount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.PartyCount.min)
+                message: LocalizationKeys.Validation.PartyCount.min.localized
             )
         }
         
         if count > PartyCount.maximum {
             return .failure(
                 code: PartyCount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.PartyCount.max)
+                message: LocalizationKeys.Validation.PartyCount.max.localized
             )
         }
         
@@ -215,7 +215,7 @@ extension ValidationConstants {
         if amount < SMMCalculation.minimumSMMAmount || amount > SMMCalculation.maximumSMMAmount {
             return .failure(
                 code: Amount.validationErrorCode,
-                message: LocalizationHelper.localizedString(for: LocalizationKeys.Validation.invalidAmount)
+                message: LocalizationKeys.Validation.invalidAmount.localized
             )
         }
         

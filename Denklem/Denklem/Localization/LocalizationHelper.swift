@@ -169,24 +169,6 @@ struct LocalizationHelper {
         return formatter.string(from: date)
     }
     
-    // MARK: - Localized String Helpers
-    
-    /// Gets localized string with type safety
-    static func localizedString(for key: String, comment: String = "") -> String {
-        return NSLocalizedString(key, comment: comment)
-    }
-    
-    /// Gets localized string with format arguments
-    static func localizedString(for key: String, arguments: CVarArg..., comment: String = "") -> String {
-        let format = NSLocalizedString(key, comment: comment)
-        return String(format: format, arguments: arguments)
-    }
-    
-    /// Gets localized string using LocalizationKeys
-    static func localizedString(for keyPath: String) -> String {
-        return NSLocalizedString(keyPath, comment: "")
-    }
-    
     // MARK: - User Interface Helpers
     
     /// Returns appropriate decimal separator for current locale
