@@ -42,8 +42,7 @@ struct MediationFeeResultSheet: View {
                                 .transition(.opacity)
 
                             // Calculation Method Card (only for agreement cases)
-                            if result.input.agreementStatus == .agreed,
-                               !result.mediationFee.calculationBreakdown.bracketSteps.isEmpty {
+                            if result.input.agreementStatus == .agreed {
                                 calculationMethodCard
                                     .transition(.opacity)
                             }
@@ -143,12 +142,9 @@ struct MediationFeeResultSheet: View {
 
         if !isMonetary {
             lines.append("\(LocalizationKeys.Result.disputeSubject.localized): \(LocalizationKeys.Result.disputeSubjectNonMonetary.localized)")
-        } else {
-            let statusText = result.input.agreementStatus == .agreed
-                ? LocalizationKeys.AgreementStatus.agreed.localized
-                : LocalizationKeys.AgreementStatus.notAgreed.localized
-            lines.append("\(LocalizationKeys.Result.agreementStatus.localized): \(statusText)")
         }
+
+        lines.append("\(LocalizationKeys.Result.agreementStatus.localized): \(result.agreementStatus.displayName)")
 
         lines.append("\(LocalizationKeys.Result.disputeType.localized): \(result.disputeType.displayName)")
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.input.tariffYear.displayName)")
@@ -162,8 +158,7 @@ struct MediationFeeResultSheet: View {
         }
 
         // Calculation Method (agreement cases)
-        if result.input.agreementStatus == .agreed,
-           !result.mediationFee.calculationBreakdown.bracketSteps.isEmpty {
+        if result.input.agreementStatus == .agreed {
             let breakdown = result.mediationFee.calculationBreakdown
             lines.append("")
             lines.append("\(LocalizationKeys.Result.calculationMethod.localized):")
@@ -250,17 +245,22 @@ struct MediationFeeResultSheet: View {
                 }
             }
 
-            // Agreement Status - special text for non-monetary disputes
+            // Dispute Subject (only for non-monetary disputes) and Agreement Status
             revealRow(order: 1) {
-                if !isMonetary {
-                    detailRow(
-                        label: LocalizationKeys.Result.disputeSubject.localized,
-                        value: LocalizationKeys.Result.disputeSubjectNonMonetary.localized
-                    )
-                } else {
+                VStack(spacing: theme.spacingS) {
+                    if !isMonetary {
+                        detailRow(
+                            label: LocalizationKeys.Result.disputeSubject.localized,
+                            value: LocalizationKeys.Result.disputeSubjectNonMonetary.localized
+                        )
+
+                        Divider()
+                            .background(theme.outline.opacity(0.2))
+                    }
+
                     detailRow(
                         label: LocalizationKeys.Result.agreementStatus.localized,
-                        value: result.input.agreementStatus == .agreed ? LocalizationKeys.AgreementStatus.agreed.localized : LocalizationKeys.AgreementStatus.notAgreed.localized
+                        value: result.agreementStatus.displayName
                     )
                 }
             }
@@ -365,22 +365,22 @@ struct MediationFeeResultSheet: View {
 
             revealRow(order: 6 + breakdown.bracketSteps.count) {
                 VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.border)
-
-                    // Bracket Total
+                    // Bracket Total (only for monetary disputes)
                     if let bracketTotal = breakdown.bracketTotal {
+                        Divider()
+                            .background(theme.border)
+
                         detailRow(
                             label: LocalizationKeys.Result.bracketTotal.localized,
                             value: LocalizationHelper.formatCurrency(bracketTotal)
                         )
+
+                        Divider()
+                            .background(theme.outline.opacity(0.2))
                     }
 
                     // Minimum Fee
                     if let minimumFeeThreshold = breakdown.minimumFeeThreshold {
-                        Divider()
-                            .background(theme.outline.opacity(0.2))
-
                         detailRow(
                             label: LocalizationKeys.Result.minimumFee.localized,
                             value: LocalizationHelper.formatCurrency(minimumFeeThreshold)

@@ -20,7 +20,7 @@ flowchart LR
     START["Select Year"] --> M{"Monetary?"}
 
     M -->|Yes| AGR{"Agreement?"}
-    M -->|No| NM["NonMonetary"]
+    M -->|No| NM{"Agreement?"}
 
     AGR -->|Yes| PATH_A["Agreement"]
     AGR -->|No| PATH_B["NoAgreement"]
@@ -35,9 +35,9 @@ flowchart LR
     PC_B --> CALC_B["FixedFee × Hours"]
     CALC_B --> RES_B["Result +<br/>SMM"]
 
-    NM --> DT_C["Dispute Type"]
-    DT_C --> PC_C["Party Count"]
-    PC_C --> CALC_C["FixedFee × Hours"]
+    NM -->|Yes| DT_C["Dispute Type"]
+    NM -->|No| PATH_B
+    DT_C --> CALC_C["MinFee"]
     CALC_C --> RES_C["Result"]
 
     style START fill:#1a73e8,color:#fff
@@ -45,7 +45,7 @@ flowchart LR
     style AGR fill:#ff6d00,color:#fff
     style PATH_A fill:#2e7d32,color:#fff
     style PATH_B fill:#c62828,color:#fff
-    style NM fill:#1565c0,color:#fff
+    style NM fill:#ff6d00,color:#fff
     style CALC_A fill:#7b1fa2,color:#fff
     style CALC_B fill:#7b1fa2,color:#fff
     style CALC_C fill:#7b1fa2,color:#fff
@@ -70,10 +70,14 @@ flowchart LR
 2. Follow cable connector guides → Enter number of parties
 3. View inline result card → Tap for detailed breakdown with SMM
 
-### **Non-Monetary Dispute:**
-1. Calculations → Mediation Fee → Select year → "Non-Monetary" → Select dispute type
+### **Non-Monetary Dispute - With Agreement:**
+1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "Agreement" → Select dispute type
+2. View inline result card (minimum fee of the dispute type) → Tap for details
+
+### **Non-Monetary Dispute - No Agreement:**
+1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "No Agreement" → Select dispute type
 2. Follow cable connector guides → Enter number of parties
-3. View inline result card → Tap for detailed breakdown
+3. View inline result card → Tap for detailed breakdown with SMM
 
 ### **Additional Features:**
 - **Tab Bar Navigation**: Always accessible home, calculations, legislation, and settings
@@ -212,10 +216,10 @@ Central hub for all calculation types with categorized buttons:
 ### **3. MediationFeeScreen (Unified Calculation)**
 Single-screen mediation fee calculation with cable connector visual guides:
 - **Year Selection**: Dropdown picker for the 2025/2026 tariffs (the active tariff year is selected by default)
-- **Agreement Status**: Toggle buttons (monetary disputes only)
+- **Agreement Status**: Toggle buttons
 - **Dispute Type**: Dropdown menu with 10 dispute types
 - **Cable Connectors**: Visual circuit-board cables guiding users through the calculation flow
-- **Input Fields**: Agreement amount (agreed) or party count (not agreed)
+- **Input Fields**: Agreement amount (monetary agreement) or party count (no agreement); a non-monetary agreement needs only the dispute type
 - **Inline Result Card**: Calculation results displayed directly on screen
 - **Detailed View**: Tap result card to open full result sheet
 

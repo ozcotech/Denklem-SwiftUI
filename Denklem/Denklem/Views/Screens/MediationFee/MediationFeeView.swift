@@ -60,46 +60,25 @@ struct MediationFeeView: View {
                         // Monetary / Non-Monetary Toggle Buttons
                         monetaryPickerSection
 
-                        // Cable: Monetary → Agreement/Non-Agreement OR Non-Monetary → Dispute Type
-                        if viewModel.showAgreementSelector {
-                            // Fork from monetary button (left) to agreement/non-agreement buttons
-                            // hideInactive: only show the active branch cable
-                            CableConnector(mode: .fork(
-                                leftActive: viewModel.selectedAgreement == .agreed,
-                                rightActive: viewModel.selectedAgreement == .notAgreed,
-                                leftColor: theme.success,
-                                rightColor: theme.error,
-                                from: .left,
-                                hideInactive: true
-                            ))
+                        // Fork from the selected subject button to agreement/non-agreement buttons
+                        // hideInactive: only show the active branch cable
+                        CableConnector(mode: .fork(
+                            leftActive: viewModel.hasAgreement,
+                            rightActive: !viewModel.hasAgreement,
+                            leftColor: theme.success,
+                            rightColor: theme.error,
+                            from: viewModel.isMonetary ? .left : .right,
+                            hideInactive: true
+                        ))
 
-                            agreementSelectorSection
+                        agreementSelectorSection
 
-                            // L-shaped cable from selected agreement button to center (dispute type)
-                            CableConnector(mode: .bend(
-                                active: viewModel.selectedAgreement != nil,
-                                color: cableColor,
-                                from: viewModel.selectedAgreement == .notAgreed ? .right : .left
-                            ))
-                        } else {
-                            // Bend from non-monetary button (right) to center
-                            CableConnector(mode: .bend(
-                                active: true,
-                                color: theme.primary,
-                                from: .right
-                            ))
-
-                            // Hide info text and extra cable once dispute type is selected
-                            if viewModel.selectedDisputeType == nil {
-                                nonMonetaryInfoSection
-                                    .transition(.opacity.combined(with: .move(edge: .top)))
-
-                                CableConnector(mode: .straight(
-                                    active: false,
-                                    color: cableColor
-                                ))
-                            }
-                        }
+                        // L-shaped cable from selected agreement button to center (dispute type)
+                        CableConnector(mode: .bend(
+                            active: true,
+                            color: cableColor,
+                            from: viewModel.hasAgreement ? .left : .right
+                        ))
 
                         // Dispute Type Dropdown
                         disputeTypeMenuSection
@@ -154,8 +133,6 @@ struct MediationFeeView: View {
                     guard let newValue else { return }
                     // Clear previous result when user starts editing
                     viewModel.calculationResult = nil
-                    glowPhase = false
-                    nudgePhase = false
                     withAnimation(.easeInOut(duration: 0.3)) {
                         switch newValue {
                         case .amount:
@@ -165,6 +142,12 @@ struct MediationFeeView: View {
                         }
                     }
                 }
+                .onChange(of: viewModel.calculationResult == nil) { _, isCleared in
+                    // Reset card animation so it restarts when a new result appears
+                    guard isCleared else { return }
+                    glowPhase = false
+                    nudgePhase = false
+                }
             }
         }
         .onTapGesture {
@@ -173,7 +156,6 @@ struct MediationFeeView: View {
         .animation(.easeInOut(duration: 0.2), value: viewModel.isMonetary)
         .animation(.easeInOut(duration: 0.2), value: viewModel.selectedAgreement)
         .animation(.easeInOut(duration: 0.2), value: viewModel.selectedDisputeType != nil)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.hasAgreement)
         .animation(.easeInOut(duration: 0.3), value: viewModel.calculationResult != nil)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
@@ -244,24 +226,13 @@ struct MediationFeeView: View {
             ToggleButtonPair(
                 leftTitle: AgreementSelectionType.agreed.displayName,
                 rightTitle: AgreementSelectionType.notAgreed.displayName,
-                isLeftSelected: viewModel.selectedAgreement == .agreed,
+                isLeftSelected: viewModel.hasAgreement,
                 leftColor: theme.success,
                 rightColor: theme.error,
                 onLeftTap: { viewModel.selectedAgreement = .agreed },
                 onRightTap: { viewModel.selectedAgreement = .notAgreed }
             )
         }
-    }
-
-    // MARK: - Non-Monetary Info Section
-
-    private var nonMonetaryInfoSection: some View {
-        Text(LocalizationKeys.DisputeType.nonMonetaryNote.localized)
-            .font(theme.footnote)
-            .foregroundStyle(theme.textSecondary)
-            .multilineTextAlignment(.leading)
-            .lineSpacing(4)
-            .padding(.horizontal, theme.spacingS)
     }
 
     // MARK: - Dispute Type Menu Section
@@ -378,12 +349,7 @@ struct MediationFeeView: View {
     // MARK: - Cable Color
 
     private var cableColor: Color {
-        guard viewModel.isMonetary else { return theme.primary }
-        switch viewModel.selectedAgreement {
-        case .agreed: return theme.success
-        case .notAgreed: return theme.error
-        case nil: return theme.textTertiary
-        }
+        viewModel.hasAgreement ? theme.success : theme.error
     }
 
     // MARK: - Mediation Fee Card

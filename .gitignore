@@ -132,7 +132,7 @@ Temporary Items
 # .github/
 
 # Project planning documents
-# Documentation/ATTORNEY_FEE_CALCULATION_PLAN.md
+Documentation/*_PLAN.md
 
 # Temporary files
 *.tmp

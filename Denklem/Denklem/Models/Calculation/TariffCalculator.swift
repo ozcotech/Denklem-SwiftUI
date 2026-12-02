@@ -69,9 +69,15 @@ struct TariffCalculator {
         case .nonMonetary:
             // Non-monetary: Fixed fee calculation
             fee = tariff.calculateNonMonetaryFee(disputeType: disputeTypeKey, partyCount: partyCount)
-            usedMinimumFee = false
             usedBracketCalculation = false
             baseFee = fee
+            if agreementStatus == .agreed {
+                // Agreement: the fee cannot be lower than the minimum fee (Art. 7/6 and 7/7)
+                let minimumFee = tariff.getMinimumFee(for: disputeTypeKey)
+                minimumFeeThreshold = minimumFee
+                usedMinimumFee = fee < minimumFee
+                fee = max(fee, minimumFee)
+            }
             breakdownSteps.append("Non-monetary case: Fee = \(fee)")
         case .timeCalculation:
             // Not implemented in this version

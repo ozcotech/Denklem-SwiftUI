@@ -262,6 +262,12 @@ final class CalculationLockTests: XCTestCase {
             for type in DisputeType.allCases {
                 let want = higherMinimum.contains(type) ? higher : general
                 XCTAssertEqual(tariff.getMinimumFee(for: type.rawValue), want, accuracy: accuracy, "\(year) \(type)")
+                // Non-monetary agreement: exactly the minimum fee, whatever the party count
+                for probe in partyProbes {
+                    let input = CalculationInput(disputeType: type, calculationType: .nonMonetary, agreementStatus: .agreed,
+                                                 partyCount: probe.parties, tariffYear: year)
+                    XCTAssertEqual(TariffCalculator.calculateFee(input: input).amount, want, accuracy: accuracy, "\(year) \(type)")
+                }
             }
         }
     }

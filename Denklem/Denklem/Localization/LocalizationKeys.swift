@@ -54,7 +54,6 @@ struct LocalizationKeys {
         static let partnershipDissolution = "dispute_type.partnership_dissolution"
         static let agriculturalProduction = "dispute_type.agricultural_production"
         static let other = "dispute_type.other"
-        static let nonMonetaryNote = "dispute_type.non_monetary_note"
         static let selectPrompt = "dispute_type.select_prompt"
 
         // Descriptions

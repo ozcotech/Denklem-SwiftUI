@@ -30,9 +30,10 @@ DisputeCategoryView
   │
   └─ [Parasal Olmayan] ──→ MediationFeeView (isMonetary: false)
                            ├─ YearPickerSection (2025/2026)
-                           ├─ Non-monetary info text (Art. 7/1)
+                           ├─ Agreement Picker (Agreed/Not Agreed)
                            ├─ Dispute Type Dropdown (10 types)
-                           └─ Party Count Input
+                           ├─ Agreed → No further input (minimum fee, Art. 7/6 and 7/7)
+                           └─ Not Agreed → Party Count Input
                                ↓ [Hesapla]
                            MediationFeeResultSheet (.sheet)
 ```

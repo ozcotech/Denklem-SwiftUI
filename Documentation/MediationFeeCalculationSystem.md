@@ -14,8 +14,7 @@ graph TD
     A -->|cable| B
 
     B["💰 Monetary<br/>📋 NonMonetary"]
-    B -->|Monetary| C
-    B -->|NonMonetary| D
+    B -->|cable| C
 
     C["✅ Agreement<br/>❌ NoAgreement"]
     C -->|cable| D
@@ -23,7 +22,7 @@ graph TD
     D["📂 Dispute Type<br/>Dropdown - 10 types"]
     D -->|cable| E
 
-    E["✏️ Input Field<br/>Amount or Party Count"]
+    E["✏️ Input Field<br/>Amount or Party Count<br/>(none: NonMonetary + Agreement)"]
     E -->|cable| F
 
     F["🔘 Calculate"]
@@ -103,14 +102,14 @@ flowchart TD
 
 ## 🔀 All Calculation Paths
 
-There are **3 main calculation paths** depending on user selections:
+There are **4 calculation paths** depending on user selections (both no-agreement paths are calculated the same way):
 
 ```mermaid
 flowchart LR
     START["Select Year"] --> M{"Monetary?"}
 
     M -->|Yes| AGR{"Agreement?"}
-    M -->|No| NM["NonMonetary"]
+    M -->|No| NM{"Agreement?"}
 
     AGR -->|Yes| PATH_A["Agreement"]
     AGR -->|No| PATH_B["NoAgreement"]
@@ -125,9 +124,9 @@ flowchart LR
     PC_B --> CALC_B["FixedFee × Hours"]
     CALC_B --> RES_B["Result +<br/>SMM"]
 
-    NM --> DT_C["Dispute Type"]
-    DT_C --> PC_C["Party Count"]
-    PC_C --> CALC_C["FixedFee × Hours"]
+    NM -->|Yes| DT_C["Dispute Type"]
+    NM -->|No| PATH_B
+    DT_C --> CALC_C["MinFee"]
     CALC_C --> RES_C["Result"]
 
     style START fill:#1a73e8,color:#fff
@@ -135,7 +134,7 @@ flowchart LR
     style AGR fill:#ff6d00,color:#fff
     style PATH_A fill:#2e7d32,color:#fff
     style PATH_B fill:#c62828,color:#fff
-    style NM fill:#1565c0,color:#fff
+    style NM fill:#ff6d00,color:#fff
     style CALC_A fill:#7b1fa2,color:#fff
     style CALC_B fill:#7b1fa2,color:#fff
     style CALC_C fill:#7b1fa2,color:#fff
@@ -152,7 +151,8 @@ flowchart LR
 |------|-------|-------------|----------------|
 | **Monetary + Agreement** | Dispute Type + Amount (₺) | Progressive bracket rates vs. minimum fee (higher wins) | Fee + Bracket breakdown |
 | **Monetary + No Agreement** | Dispute Type + Party Count | Fixed fee × minimum hours multiplier | Fee + SMM (withholding tax) breakdown |
-| **Non-Monetary** | Dispute Type + Party Count | Fixed fee × minimum hours multiplier | Fee amount |
+| **Non-Monetary + Agreement** | Dispute Type | Minimum fee of the dispute type (Art. 7/6 and 7/7) | Fee + Minimum fee |
+| **Non-Monetary + No Agreement** | Dispute Type + Party Count | Fixed fee × minimum hours multiplier | Fee + SMM (withholding tax) breakdown |
 
 ---
 

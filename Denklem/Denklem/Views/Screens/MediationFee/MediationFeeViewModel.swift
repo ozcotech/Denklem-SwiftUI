@@ -63,17 +63,25 @@ final class MediationFeeViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
+    // Any change to a calculation parameter invalidates the displayed result.
+
     /// Selected tariff year
-    @Published var selectedYear: TariffYear
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { invalidateResult() } }
+    }
 
     /// Whether the dispute is monetary
     @Published var isMonetary: Bool
 
-    /// Selected agreement status (defaults to agreed for monetary disputes)
-    @Published var selectedAgreement: AgreementSelectionType? = .agreed
+    /// Selected agreement status
+    @Published var selectedAgreement: AgreementSelectionType = .agreed {
+        didSet { if oldValue != selectedAgreement { invalidateResult() } }
+    }
 
     /// Selected dispute type from dropdown
-    @Published var selectedDisputeType: DisputeType?
+    @Published var selectedDisputeType: DisputeType? {
+        didSet { if oldValue != selectedDisputeType { invalidateResult() } }
+    }
 
     /// Dispute amount input (for agreement cases)
     @Published var amountText: String = ""
@@ -96,22 +104,18 @@ final class MediationFeeViewModel: ObservableObject {
     // MARK: - Computed Properties
 
     /// Whether parties have reached an agreement
-    /// For non-monetary disputes, always false per Tariff Article 7, Paragraph 1
     var hasAgreement: Bool {
-        if isMonetary {
-            return selectedAgreement == .agreed
-        }
-        return false
+        selectedAgreement == .agreed
     }
 
-    /// Whether agreement selector should be visible
-    var showAgreementSelector: Bool {
-        return isMonetary
+    /// Whether the fee depends on the agreement amount (only monetary agreements)
+    private var requiresAmount: Bool {
+        isMonetary && hasAgreement
     }
 
     /// Whether amount input should be visible
     var showAmountInput: Bool {
-        hasAgreement && selectedDisputeType != nil
+        requiresAmount && selectedDisputeType != nil
     }
 
     /// Whether party count input should be visible
@@ -122,11 +126,11 @@ final class MediationFeeViewModel: ObservableObject {
     /// Whether calculate button is enabled
     var isCalculateButtonEnabled: Bool {
         guard selectedDisputeType != nil else { return false }
-        if hasAgreement {
+        if requiresAmount {
             return !amountText.isEmpty
-        } else {
-            return !partyCountText.isEmpty
         }
+        // Non-monetary agreement: the dispute type alone determines the fee (Art. 7/6 and 7/7)
+        return hasAgreement || !partyCountText.isEmpty
     }
 
     /// Available dispute types for selection
@@ -179,13 +183,11 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Resets form fields when monetary/non-monetary mode changes
     func resetFormForModeChange() {
-        selectedAgreement = isMonetary ? .agreed : nil
+        selectedAgreement = .agreed
         selectedDisputeType = nil
         amountText = ""
         partyCountText = ""
-        errorMessage = nil
-        calculationResult = nil
-        showResult = false
+        invalidateResult()
     }
 
     // MARK: - Public Methods
@@ -226,9 +228,9 @@ final class MediationFeeViewModel: ObservableObject {
             partyCount = parsed
         }
 
-        // Parse amount for agreement cases
+        // Parse amount for monetary agreement cases
         let amount: Double?
-        if hasAgreement {
+        if requiresAmount {
             let locale = LocaleManager.shared.currentLocale
             let decimalSeparator = locale.decimalSeparator ?? ","
             let groupingSeparator = locale.groupingSeparator ?? "."
@@ -249,7 +251,7 @@ final class MediationFeeViewModel: ObservableObject {
         }
 
         // Create calculation input
-        let calculationType: CalculationType = hasAgreement ? .monetary : .nonMonetary
+        let calculationType: CalculationType = requiresAmount ? .monetary : .nonMonetary
         let agreementStatus: AgreementStatus = hasAgreement ? .agreed : .notAgreed
 
         let inputResult = CalculationInput.create(
@@ -285,10 +287,10 @@ final class MediationFeeViewModel: ObservableObject {
         }
     }
 
-    /// Resets all inputs
-    func reset() {
-        amountText = ""
-        partyCountText = ""
+    // MARK: - Private Methods
+
+    /// Hides a result or an error that no longer matches the selected parameters
+    private func invalidateResult() {
         calculationResult = nil
         errorMessage = nil
         showResult = false
