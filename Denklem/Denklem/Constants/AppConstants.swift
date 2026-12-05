@@ -69,6 +69,14 @@ struct AppConstants {
         static let userPreferences = "userPreferences"
         static let surveyCompleted = "surveyCompleted"
         static let animatedBackground = "animatedBackground"
+        static let onboardingVersionSeen = "onboardingVersionSeen"
+    }
+
+    // MARK: - Onboarding
+    /// The introduction opens once per `version`, not per app version.
+    /// Raise `version` only when its content changes, so every user sees it once more.
+    struct Onboarding {
+        static let version = 1
     }
 
     // MARK: - Error Codes

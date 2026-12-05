@@ -9,13 +9,13 @@ import Foundation
 
 // MARK: - 2025 Content
 
-/// Source: Documentation/2025_AVUKATLIK_ASGARI_UCRET_TARIFESI.md (verified against the official Resmî Gazete annex)
+/// Source: Documentation/2025_AVUKATLIK_ASGARI_UCRET_TARIFESI.md (verified against the official Resmi Gazete annex)
 extension AttorneyFeeTariffContent {
 
     // swiftlint:disable function_body_length
     static let content2025 = AttorneyFeeTariffContent(
         year: 2025,
-        gazetteInfo: "Resmî Gazete: 3 Ekim 2024, Sayı: 32681",
+        gazetteInfo: "Resmi Gazete: 3 Ekim 2024, Sayı: 32681",
         effectiveDate: "3 Ekim 2024",
         articles: [
             LawArticle(

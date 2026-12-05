@@ -120,7 +120,7 @@ extension TariffDocumentContent {
     // swiftlint:disable function_body_length
     static let content2025 = TariffDocumentContent(
         year: 2025,
-        gazetteInfo: "Resmî Gazete: 25 Aralık 2024, Sayı: 32763",
+        gazetteInfo: "Resmi Gazete: 25 Aralık 2024, Sayı: 32763",
         effectiveDate: "1 Ocak 2025",
         articles: [
             TariffArticle(
@@ -311,7 +311,7 @@ extension TariffDocumentContent {
     // swiftlint:disable function_body_length
     static let content2026 = TariffDocumentContent(
         year: 2026,
-        gazetteInfo: "Resmî Gazete: 26 Aralık 2025, Sayı: 33119",
+        gazetteInfo: "Resmi Gazete: 26 Aralık 2025, Sayı: 33119",
         effectiveDate: "1 Ocak 2026",
         articles: [
             TariffArticle(

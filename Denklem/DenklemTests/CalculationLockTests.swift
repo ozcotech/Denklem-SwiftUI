@@ -552,9 +552,9 @@ final class CalculationLockTests: XCTestCase {
     /// Each in-app attorney fee tariff (one file per year) keeps its official structure
     func testAttorneyTariffDocuments_structure() throws {
         let expected: [(year: Int, gazette: String, brackets: Int)] = [
-            (2025, "Resmî Gazete: 3 Ekim 2024, Sayı: 32681", 9),
-            (2026, "Resmî Gazete: 4 Kasım 2025, Sayı: 33067", 10),
-            (2027, "Resmî Gazete: 3 Kasım 2026, Sayı: 33419", 10)
+            (2025, "Resmi Gazete: 3 Ekim 2024, Sayı: 32681", 9),
+            (2026, "Resmi Gazete: 4 Kasım 2025, Sayı: 33067", 10),
+            (2027, "Resmi Gazete: 3 Kasım 2026, Sayı: 33419", 10)
         ]
         for e in expected {
             let document = try XCTUnwrap(AttorneyFeeTariffContent.content(for: e.year), "\(e.year)")

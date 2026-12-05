@@ -643,6 +643,20 @@ struct LocalizationKeys {
         static let animation = "settings.animation"
     }
 
+    // MARK: - Onboarding
+    struct Onboarding {
+        static let step1Title = "onboarding.step1.title"
+        static let step1Text = "onboarding.step1.text"
+        static let step2Title = "onboarding.step2.title"
+        static let step2Text = "onboarding.step2.text"
+        static let step3Title = "onboarding.step3.title"
+        static let step3Text = "onboarding.step3.text"
+        static let orSeparator = "onboarding.or"
+        static let skip = "onboarding.skip"
+        static let start = "onboarding.start"
+        static let replay = "onboarding.replay"
+    }
+
     // MARK: - Accessibility (VoiceOver)
     struct Accessibility {
         // General

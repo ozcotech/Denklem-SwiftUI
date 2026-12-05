@@ -38,6 +38,13 @@ struct AboutView: View {
 
     @State private var activePopover: AboutPopoverType?
 
+    /// Opens the introduction again (presented by TabBarView; does not change the version already seen)
+    private let onReplayOnboarding: () -> Void
+
+    init(onReplayOnboarding: @escaping () -> Void = {}) {
+        self.onReplayOnboarding = onReplayOnboarding
+    }
+
     @AppStorage(AppConstants.UserDefaultsKeys.animatedBackground)
     private var isAnimatedBackground: Bool = false
 
@@ -202,6 +209,12 @@ struct AboutView: View {
 
                 // Animation Toggle Row
                 animationToggleRow
+
+                Divider()
+                    .padding(.horizontal, theme.spacingM)
+
+                // Onboarding Replay Row
+                onboardingReplayRow
             }
             .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusM))
         }
@@ -228,6 +241,37 @@ struct AboutView: View {
         }
         .padding(.horizontal, theme.spacingM)
         .padding(.vertical, theme.spacingM)
+    }
+
+    // MARK: - Onboarding Replay Row
+
+    private var onboardingReplayRow: some View {
+        Button {
+            onReplayOnboarding()
+        } label: {
+            HStack(spacing: theme.spacingM) {
+                Image(systemName: "play.circle")
+                    .font(theme.body)
+                    .foregroundStyle(theme.primary)
+                    .frame(width: 30)
+                    .accessibilityHidden(true)
+
+                Text(LocalizationKeys.Onboarding.replay.localized)
+                    .font(theme.body)
+                    .foregroundStyle(theme.textPrimary)
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(theme.footnote)
+                    .foregroundStyle(theme.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, theme.spacingM)
+            .padding(.vertical, theme.spacingM)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Language Picker Row

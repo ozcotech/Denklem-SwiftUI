@@ -170,6 +170,246 @@
         }
       }
     },
+    "onboarding.or" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "or"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eller"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "veya"
+          }
+        }
+      }
+    },
+    "onboarding.replay" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch the introduction again"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa introduktionen igen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanıtımı tekrar izle"
+          }
+        }
+      }
+    },
+    "onboarding.skip" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoppa över"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atla"
+          }
+        }
+      }
+    },
+    "onboarding.start" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başla"
+          }
+        }
+      }
+    },
+    "onboarding.step1.text" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap Enter, or choose Mediation Fee in Calculations."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på Öppna eller välj Medlingsarvode under Beräkningar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş'e dokunun ya da Hesaplamalar'dan Arabuluculuk Ücreti'ni seçin."
+          }
+        }
+      }
+    },
+    "onboarding.step1.title" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open the calculation"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna beräkningen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplamayı açın"
+          }
+        }
+      }
+    },
+    "onboarding.step2.text" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the subject, agreement status and type; enter the agreement amount and tap Calculate."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj ämne, överenskommelsestatus och typ; ange överenskommelsebeloppet och tryck på Beräkna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konuyu, anlaşma durumunu ve türü seçin; anlaşma tutarını girip Hesapla'ya dokunun."
+          }
+        }
+      }
+    },
+    "onboarding.step2.title" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the details"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fyll i uppgifterna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilgileri girin"
+          }
+        }
+      }
+    },
+    "onboarding.step3.text" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap the fee card to see the tariff year and calculation details."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på arvodeskortet för att se tariffår och beräkningsdetaljer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücret kartına dokunun; tarife yılı ve hesaplama ayrıntıları açılsın."
+          }
+        }
+      }
+    },
+    "onboarding.step3.title" : {
+      "comment" : "Onboarding",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review the result"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Granska resultatet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonucu inceleyin"
+          }
+        }
+      }
+    },
     "× %%%@ = %@" : {
       "comment" : "A calculation showing how much the mediation fee is for a specific bracket step. The first argument is the rate as a percentage. The second argument is the calculated fee.",
       "isCommentAutoGenerated" : true,
@@ -6662,19 +6902,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Ekim 2024, Sayı: 32681"
+            "value" : "Resmi Gazete: 3 Ekim 2024, Sayı: 32681"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Ekim 2024, Sayı: 32681"
+            "value" : "Resmi Gazete: 3 Ekim 2024, Sayı: 32681"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Ekim 2024, Sayı: 32681"
+            "value" : "Resmi Gazete: 3 Ekim 2024, Sayı: 32681"
           }
         }
       }
@@ -6711,19 +6951,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Resmî Gazete: 4 Kasım 2025, Sayı: 33067"
+            "value" : "Resmi Gazete: 4 Kasım 2025, Sayı: 33067"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 4 Kasım 2025, Sayı: 33067"
+            "value" : "Resmi Gazete: 4 Kasım 2025, Sayı: 33067"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 4 Kasım 2025, Sayı: 33067"
+            "value" : "Resmi Gazete: 4 Kasım 2025, Sayı: 33067"
           }
         }
       }
@@ -6760,19 +7000,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Kasım 2026, Sayı: 33419"
+            "value" : "Resmi Gazete: 3 Kasım 2026, Sayı: 33419"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Kasım 2026, Sayı: 33419"
+            "value" : "Resmi Gazete: 3 Kasım 2026, Sayı: 33419"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: 3 Kasım 2026, Sayı: 33419"
+            "value" : "Resmi Gazete: 3 Kasım 2026, Sayı: 33419"
           }
         }
       }
@@ -7086,7 +7326,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Resmî Gazete: %@, Sayı: %@"
+            "value" : "Resmi Gazete: %@, Sayı: %@"
           }
         }
       }

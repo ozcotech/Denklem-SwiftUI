@@ -47,8 +47,8 @@ extension LawDocumentContent {
         text += "\(title)\n\n"
         text += "Kanun Numarası: \(lawNumber)\n"
         text += "Kabul Tarihi: \(acceptanceDate)\n"
-        text += "Resmî Gazete Tarihi: \(gazetteDate)\n"
-        text += "Resmî Gazete Sayısı: \(gazetteNumber)\n\n"
+        text += "Resmi Gazete Tarihi: \(gazetteDate)\n"
+        text += "Resmi Gazete Sayısı: \(gazetteNumber)\n\n"
 
         for article in articles {
             text += "MADDE \(article.number) – \(article.title)\n\n"

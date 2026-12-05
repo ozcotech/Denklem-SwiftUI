@@ -184,7 +184,7 @@ final class LegislationViewModel: ObservableObject {
             // 2027 Avukatlık Asgari Ücret Tarifesi
             LegislationDocument(
                 title: NSLocalizedString("legislation.attorney_tariff.2027.title", value: "2027 Yılı Avukatlık Asgari Ücret Tarifesi", comment: ""),
-                subtitle: NSLocalizedString("legislation.attorney_tariff.2027.subtitle", value: "Resmî Gazete: 3 Kasım 2026, Sayı: 33419", comment: ""),
+                subtitle: NSLocalizedString("legislation.attorney_tariff.2027.subtitle", value: "Resmi Gazete: 3 Kasım 2026, Sayı: 33419", comment: ""),
                 year: 2027,
                 type: .attorneyTariff,
                 url: "https://www.resmigazete.gov.tr/eskiler/2026/11/20261103-3.htm",
@@ -193,7 +193,7 @@ final class LegislationViewModel: ObservableObject {
             // 2026 Avukatlık Asgari Ücret Tarifesi
             LegislationDocument(
                 title: NSLocalizedString("legislation.attorney_tariff.2026.title", value: "2026 Yılı Avukatlık Asgari Ücret Tarifesi", comment: ""),
-                subtitle: NSLocalizedString("legislation.attorney_tariff.2026.subtitle", value: "Resmî Gazete: 4 Kasım 2025, Sayı: 33067", comment: ""),
+                subtitle: NSLocalizedString("legislation.attorney_tariff.2026.subtitle", value: "Resmi Gazete: 4 Kasım 2025, Sayı: 33067", comment: ""),
                 year: 2026,
                 type: .attorneyTariff,
                 url: "https://www.resmigazete.gov.tr/eskiler/2025/11/20251104-9.htm",
@@ -212,7 +212,7 @@ final class LegislationViewModel: ObservableObject {
             // 2025 Avukatlık Asgari Ücret Tarifesi
             LegislationDocument(
                 title: NSLocalizedString("legislation.attorney_tariff.2025.title", value: "2025 Yılı Avukatlık Asgari Ücret Tarifesi", comment: ""),
-                subtitle: NSLocalizedString("legislation.attorney_tariff.2025.subtitle", value: "Resmî Gazete: 3 Ekim 2024, Sayı: 32681", comment: ""),
+                subtitle: NSLocalizedString("legislation.attorney_tariff.2025.subtitle", value: "Resmi Gazete: 3 Ekim 2024, Sayı: 32681", comment: ""),
                 year: 2025,
                 type: .attorneyTariff,
                 url: "https://www.resmigazete.gov.tr/eskiler/2024/10/20241003-4-1.htm",

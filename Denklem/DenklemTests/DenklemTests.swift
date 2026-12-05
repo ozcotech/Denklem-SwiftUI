@@ -52,4 +52,11 @@ final class DenklemTests: XCTestCase {
         XCTAssertEqual(legal.tahsilEdilecekTutar, 3_766.6667, accuracy: 0.01)
     }
 
+    /// The introduction opens for new users and once after an update, then never again
+    func testOnboarding_shownOncePerVersion() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("OnboardingViewModel requires iOS 26") }
+        XCTAssertTrue(OnboardingViewModel.shouldShow(seenVersion: 0))
+        XCTAssertFalse(OnboardingViewModel.shouldShow(seenVersion: AppConstants.Onboarding.version))
+    }
+
 }
