@@ -80,6 +80,7 @@ flowchart LR
 3. View inline result card → Tap for detailed breakdown with SMM
 
 ### **Additional Features:**
+- **Introduction**: A short three-step introduction to the mediation fee calculation on first launch; Skip or Start opens the mediation fee screen, and it can be watched again from Settings
 - **Tab Bar Navigation**: Always accessible home, calculations, legislation, and settings
 - **Cable Connector Guides**: Visual flow indicators on calculation screens
 - **Native iOS Controls**: Natural iOS transitions and gestures
@@ -91,7 +92,7 @@ flowchart LR
 ### **Requirements**
 - macOS 26.0+ (a Mac with Apple M1 chip or later)
 - Xcode 26.0+
-- iOS 26.0+ / iPadOS 26.0+
+- iPhone with iOS 26.0+
 - Git
 
 ### **Installation Steps**
@@ -196,6 +197,7 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 
 ### **1. StartScreen (Welcome Screen)**
 Application entry point:
+- **Introduction**: Opens once on first launch (and once after an update that brings a new introduction)
 - **Mini Quiz**: Quick legal knowledge survey
 - **Entry Button**: Direct navigation to calculations screen
 - **Logo**: App branding
@@ -233,14 +235,14 @@ Comprehensive result display (as Sheet):
 - **TimeCalculationScreen**: Calculate mediation process durations
 - **SmmCalculationScreen**: Detailed freelance receipt calculations
 - **LegislationScreen**: Access current mediation legislation
-- **SettingsScreen**: Language, theme, animated background, and about information
+- **SettingsScreen**: Language, theme, animated background, watch the introduction again, and about information
 
 ### **6. Tab Bar Navigation**
 Tab bar accessible from any screen:
 - 🏠 **Home**: Return to start screen
 - 🧮 **Calculations**: Access all calculation types (general, special, and other calculators)
 - 📚 **Legislation**: View legal legislation
-- ⚙️ **Settings**: Language selection (Turkish ↔ English ↔ Swedish), theme preferences (Light/Dark), animated background toggle, and about information
+- ⚙️ **Settings**: Language selection (Turkish ↔ English ↔ Swedish), theme preferences (Light/Dark), animated background toggle, introduction replay, and about information
 
 ---
 
@@ -337,7 +339,7 @@ Tab bar accessible from any screen:
 
 - **Current Version**: 2.6.5
 - **Supported Years**: 2025 and 2026 mediation tariffs; 2025, 2026 and 2027 attorney fee tariffs
-- **Platform**: iOS 26.0+ / iPadOS 26.0+
+- **Platform**: iPhone, iOS 26.0+
 - **Languages**: Turkish (TR), English (EN), and Swedish (SV)
 - **Last Update**: December 2026
 - **Based on**: Official mediation fee tariffs (2025, 2026) and minimum attorney fee tariffs (2025, 2026, 2027)
@@ -358,6 +360,7 @@ Denklem/
 ├── Views/
 │   ├── Screens/                  # Screen views and ViewModels
 │   │   ├── StartScreen/
+│   │   ├── Onboarding/           # Introduction (first launch, Settings)
 │   │   ├── DisputeCategory/      # Calculations hub
 │   │   ├── MediationFee/         # Unified mediation fee calculation
 │   │   ├── ConsumerDispute/
@@ -407,6 +410,7 @@ Denklem/
 
 DenklemTests/                     # Unit tests
 ├── CalculationLockTests.swift    # Locks all calculations against the official tariff tables
+├── DenklemTests.swift            # SMM math, when the introduction opens
 └── ShareTextTests.swift          # Shared result texts and file names
 ```
 
