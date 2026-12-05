@@ -335,7 +335,7 @@ Tab bar accessible from any screen:
 
 ## 📅 Version Information
 
-- **Current Version**: 2.6.4
+- **Current Version**: 2.6.5
 - **Supported Years**: 2025 and 2026 mediation tariffs; 2025, 2026 and 2027 attorney fee tariffs
 - **Platform**: iOS 26.0+ / iPadOS 26.0+
 - **Languages**: Turkish (TR), English (EN), and Swedish (SV)
@@ -477,6 +477,9 @@ This project is licensed under the MIT License.
 ---
 
 ## 🔄 Version History
+
+### v2.6.5 (December 2026) - Introduction
+- 👋 **Introduction**: A short, animated three-step introduction to the mediation fee calculation; shown once, and again from Settings on request
 
 ### v2.6.4 (December 2026) - Non-Monetary Agreement
 - ⚖️ **Non-Monetary Disputes**: Agreement / No Agreement selection; with an agreement, the minimum fee of the tariff applies (Art. 7/6 and 7/7)

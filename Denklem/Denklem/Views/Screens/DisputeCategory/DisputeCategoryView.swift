@@ -24,8 +24,12 @@ struct DisputeCategoryView: View {
 
     // MARK: - Initialization
     
-    init(selectedYear: TariffYear) {
+    /// Set by the introduction's Start button: opens the mediation fee screen
+    @Binding private var openMediationFee: Bool
+
+    init(selectedYear: TariffYear, openMediationFee: Binding<Bool> = .constant(false)) {
         _viewModel = StateObject(wrappedValue: DisputeCategoryViewModel(selectedYear: selectedYear))
+        _openMediationFee = openMediationFee
     }
     
     // MARK: - Body
@@ -118,6 +122,11 @@ struct DisputeCategoryView: View {
             Button(LocalizationKeys.General.done.localized, role: .cancel) { }
         } message: {
             Text(LocalizationKeys.General.comingSoonMessage.localized)
+        }
+        .onChange(of: openMediationFee, initial: true) { _, open in
+            guard open else { return }
+            openMediationFee = false
+            viewModel.selectCategory(.mediationFee)
         }
     }
 }

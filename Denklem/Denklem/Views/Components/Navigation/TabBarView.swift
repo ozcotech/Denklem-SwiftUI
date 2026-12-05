@@ -64,6 +64,15 @@ struct TabBarView: View {
     /// Tracks whether the user has opened the app before
     @AppStorage(AppConstants.UserDefaultsKeys.hasSeenOnboarding) private var hasSeenOnboarding: Bool = false
 
+    /// Introduction version already seen (0 = never); independent of hasSeenOnboarding
+    @AppStorage(AppConstants.UserDefaultsKeys.onboardingVersionSeen) private var onboardingVersionSeen: Int = 0
+
+    /// Shows the introduction: once per AppConstants.Onboarding.version, or on request from Settings
+    @State private var showOnboarding = false
+
+    /// Asks the Calculations tab to open the mediation fee screen
+    @State private var openMediationFee = false
+
     /// Currently selected tab — first launch: home, subsequent: tools
     @State private var selectedTab: TabItem = .home
 
@@ -89,7 +98,7 @@ struct TabBarView: View {
             // MARK: - Tools Tab
             Tab(value: .tools) {
                 NavigationStack {
-                    DisputeCategoryView(selectedYear: selectedYear)
+                    DisputeCategoryView(selectedYear: selectedYear, openMediationFee: $openMediationFee)
                 }
             } label: {
                 Label(TabItem.tools.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.tools.systemImage)
@@ -107,7 +116,7 @@ struct TabBarView: View {
             // MARK: - Settings Tab
             Tab(value: .settings) {
                 NavigationStack {
-                    AboutView()
+                    AboutView(onReplayOnboarding: { showOnboarding = true })
                 }
             } label: {
                 Label(TabItem.settings.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.settings.systemImage)
@@ -119,7 +128,20 @@ struct TabBarView: View {
                 selectedTab = .tools
             }
             hasSeenOnboarding = true
+            showOnboarding = OnboardingViewModel.shouldShow(seenVersion: onboardingVersionSeen)
         }
+        .fullScreenCover(isPresented: $showOnboarding) {
+            OnboardingView(onFinish: finishOnboarding)
+        }
+    }
+
+    /// Skip or Start: marks the introduction as seen and closes it, opening the mediation fee
+    /// screen behind it while it slides away
+    private func finishOnboarding() {
+        onboardingVersionSeen = AppConstants.Onboarding.version
+        selectedTab = .tools
+        openMediationFee = true
+        showOnboarding = false
     }
 }
 
