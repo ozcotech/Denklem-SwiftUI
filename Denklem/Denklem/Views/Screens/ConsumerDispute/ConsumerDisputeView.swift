@@ -110,24 +110,14 @@ struct ConsumerDisputeView: View {
                 .foregroundStyle(theme.textSecondary)
                 .accessibilityAddTraits(.isHeader)
 
-            TextField(
+            InputField(
                 LocalizationKeys.Input.Placeholder.amount.localized,
-                text: $viewModel.amountText
+                text: $viewModel.amountText,
+                focus: $amountFieldFocused,
+                equals: true,
+                accessibilityLabel: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized,
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
             )
-            .font(theme.body)
-            .fontWeight(.medium)
-            .foregroundStyle(theme.textPrimary)
-            .keyboardType(.decimalPad)
-            .textFieldStyle(.plain)
-            .multilineTextAlignment(.center)
-            .focused($amountFieldFocused)
-            .padding(theme.spacingM)
-            .frame(height: theme.buttonHeight)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
-            .accessibilityLabel(LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized)
-            .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
             .onChange(of: viewModel.amountText) { _, _ in
                 viewModel.formatAmountInput()
                 // Editing invalidates any previous result; clear it so the inline card doesn't lie.

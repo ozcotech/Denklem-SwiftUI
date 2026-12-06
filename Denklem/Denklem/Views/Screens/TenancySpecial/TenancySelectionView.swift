@@ -174,23 +174,14 @@ struct TenancySelectionView: View {
 
             // Conditional Input
             if viewModel.isEvictionSelected {
-                TextField(
+                InputField(
                     LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
-                    text: $viewModel.evictionAmountText
+                    text: $viewModel.evictionAmountText,
+                    focus: $focusedField,
+                    equals: .evictionAmount,
+                    accessibilityLabel: LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
+                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
                 )
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .accessibilityLabel(LocalizationKeys.RentSpecial.evictionAmountLabel.localized)
-                .focused($focusedField, equals: .evictionAmount)
                 .id(TenancySelectionFocusedField.evictionAmount)
                 .onChange(of: viewModel.evictionAmountText) { _, newValue in
                     var value = newValue
@@ -216,23 +207,14 @@ struct TenancySelectionView: View {
 
             // Conditional Input
             if viewModel.isDeterminationSelected {
-                TextField(
+                InputField(
                     LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
-                    text: $viewModel.determinationAmountText
+                    text: $viewModel.determinationAmountText,
+                    focus: $focusedField,
+                    equals: .determinationAmount,
+                    accessibilityLabel: LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
+                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
                 )
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .accessibilityLabel(LocalizationKeys.RentSpecial.determinationAmountLabel.localized)
-                .focused($focusedField, equals: .determinationAmount)
                 .id(TenancySelectionFocusedField.determinationAmount)
                 .onChange(of: viewModel.determinationAmountText) { _, newValue in
                     var value = newValue

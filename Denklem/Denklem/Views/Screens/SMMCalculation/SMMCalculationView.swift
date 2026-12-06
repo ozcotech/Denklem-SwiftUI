@@ -20,7 +20,8 @@ struct SMMCalculationView: View {
     @Environment(\.theme) var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
-    
+    @FocusState private var amountFieldFocused: Bool
+
     // MARK: - Body
     
     var body: some View {
@@ -108,22 +109,17 @@ struct SMMCalculationView: View {
                 .fontWeight(.medium)
                 .foregroundStyle(theme.textSecondary)
 
-            TextField(LocalizationKeys.SMMCalculation.amountPlaceholder.localized, text: $viewModel.amountText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, theme.spacingL)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .accessibilityLabel(viewModel.amountLabel)
-                .onChange(of: viewModel.amountText) { _, _ in
-                    viewModel.formatAmountInput()
-                }
+            InputField(
+                LocalizationKeys.SMMCalculation.amountPlaceholder.localized,
+                text: $viewModel.amountText,
+                focus: $amountFieldFocused,
+                equals: true,
+                accessibilityLabel: viewModel.amountLabel,
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+            )
+            .onChange(of: viewModel.amountText) { _, _ in
+                viewModel.formatAmountInput()
+            }
         }
         .padding(.horizontal, theme.spacingM)
     }

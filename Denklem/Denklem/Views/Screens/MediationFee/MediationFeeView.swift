@@ -290,47 +290,34 @@ struct MediationFeeView: View {
     // MARK: - Amount Input Field
 
     private var amountInputField: some View {
-        TextField(LocalizationKeys.Input.Placeholder.amount.localized, text: $viewModel.amountText)
-            .font(theme.body)
-            .fontWeight(.medium)
-            .foregroundStyle(theme.textPrimary)
-            .keyboardType(.decimalPad)
-            .textFieldStyle(.plain)
-            .multilineTextAlignment(.center)
-            .focused($focusedField, equals: .amount)
-            .padding(theme.spacingM)
-            .frame(height: theme.buttonHeight)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
-            .accessibilityLabel(LocalizationKeys.Input.agreementAmount.localized)
-            .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
-            }
+        InputField(
+            LocalizationKeys.Input.Placeholder.amount.localized,
+            text: $viewModel.amountText,
+            focus: $focusedField,
+            equals: .amount,
+            accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized,
+            accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+        )
+        .onChange(of: viewModel.amountText) { _, _ in
+            viewModel.formatAmountInput()
+        }
     }
 
     // MARK: - Party Count Input Field
 
     private var partyCountInputField: some View {
-        TextField(LocalizationKeys.Input.Placeholder.partyCount.localized, text: $viewModel.partyCountText)
-            .font(theme.body)
-            .fontWeight(.medium)
-            .foregroundStyle(theme.textPrimary)
-            .keyboardType(.numberPad)
-            .textFieldStyle(.plain)
-            .multilineTextAlignment(.center)
-            .focused($focusedField, equals: .partyCount)
-            .padding(theme.spacingM)
-            .frame(height: theme.buttonHeight)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
-            .accessibilityLabel(LocalizationKeys.Input.Placeholder.partyCount.localized)
-            .accessibilityHint(LocalizationKeys.Accessibility.partyCountFieldHint.localized)
-            .onChange(of: viewModel.partyCountText) { _, _ in
-                viewModel.formatPartyCountInput()
-            }
+        InputField(
+            LocalizationKeys.Input.Placeholder.partyCount.localized,
+            text: $viewModel.partyCountText,
+            keyboardType: .numberPad,
+            focus: $focusedField,
+            equals: .partyCount,
+            accessibilityLabel: LocalizationKeys.Input.Placeholder.partyCount.localized,
+            accessibilityHint: LocalizationKeys.Accessibility.partyCountFieldHint.localized
+        )
+        .onChange(of: viewModel.partyCountText) { _, _ in
+            viewModel.formatPartyCountInput()
+        }
     }
 
     // MARK: - Calculate Button

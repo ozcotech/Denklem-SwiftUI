@@ -241,24 +241,17 @@ struct AttorneyFeeView: View {
     // MARK: - Amount Input Field
 
     private var amountInputField: some View {
-        TextField(viewModel.amountPlaceholder, text: $viewModel.amountText)
-            .font(theme.body)
-            .fontWeight(.medium)
-            .foregroundStyle(theme.textPrimary)
-            .keyboardType(.decimalPad)
-            .textFieldStyle(.plain)
-            .multilineTextAlignment(.center)
-            .focused($focusedField, equals: .amount)
-            .padding(theme.spacingM)
-            .frame(height: theme.buttonHeight)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
-            .accessibilityLabel(LocalizationKeys.Input.agreementAmount.localized)
-            .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
-            }
+        InputField(
+            viewModel.amountPlaceholder,
+            text: $viewModel.amountText,
+            focus: $focusedField,
+            equals: .amount,
+            accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized,
+            accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+        )
+        .onChange(of: viewModel.amountText) { _, _ in
+            viewModel.formatAmountInput()
+        }
     }
 
     // MARK: - Court Type Dropdown Menu

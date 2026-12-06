@@ -27,7 +27,6 @@ struct ReinstatementSheet: View {
     @StateObject private var viewModel: ReinstatementViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
     @State private var showShareSheet = false
 
@@ -224,73 +223,52 @@ struct ReinstatementSheet: View {
     private var agreementInputFieldsWithFocus: some View {
         VStack(spacing: theme.spacingM) {
             // Compensation Input (İşe Başlatılmama Tazminatı)
-            TextField(viewModel.compensationLabel, text: $viewModel.compensationText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .focused($focusedField, equals: .compensation)
-                .id(ReinstatementFocusedField.compensation)
-                .accessibilityLabel(viewModel.compensationLabel)
-                .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
-                .onChange(of: viewModel.compensationText) { _, newValue in
-                    var value = newValue
-                    viewModel.formatAmountInput(&value)
-                    viewModel.compensationText = value
-                }
+            InputField(
+                viewModel.compensationLabel,
+                text: $viewModel.compensationText,
+                focus: $focusedField,
+                equals: .compensation,
+                accessibilityLabel: viewModel.compensationLabel,
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+            )
+            .id(ReinstatementFocusedField.compensation)
+            .onChange(of: viewModel.compensationText) { _, newValue in
+                var value = newValue
+                viewModel.formatAmountInput(&value)
+                viewModel.compensationText = value
+            }
 
             // Idle Wage Input (Boşta Geçen Süre Ücreti)
-            TextField(viewModel.idleWageLabel, text: $viewModel.idleWageText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .focused($focusedField, equals: .idleWage)
-                .id(ReinstatementFocusedField.idleWage)
-                .accessibilityLabel(viewModel.idleWageLabel)
-                .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
-                .onChange(of: viewModel.idleWageText) { _, newValue in
-                    var value = newValue
-                    viewModel.formatAmountInput(&value)
-                    viewModel.idleWageText = value
-                }
+            InputField(
+                viewModel.idleWageLabel,
+                text: $viewModel.idleWageText,
+                focus: $focusedField,
+                equals: .idleWage,
+                accessibilityLabel: viewModel.idleWageLabel,
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+            )
+            .id(ReinstatementFocusedField.idleWage)
+            .onChange(of: viewModel.idleWageText) { _, newValue in
+                var value = newValue
+                viewModel.formatAmountInput(&value)
+                viewModel.idleWageText = value
+            }
 
             // Other Rights Input (Diğer Haklar)
-            TextField(viewModel.otherRightsLabel, text: $viewModel.otherRightsText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.decimalPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .focused($focusedField, equals: .otherRights)
-                .id(ReinstatementFocusedField.otherRights)
-                .accessibilityLabel(viewModel.otherRightsLabel)
-                .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
-                .onChange(of: viewModel.otherRightsText) { _, newValue in
-                    var value = newValue
-                    viewModel.formatAmountInput(&value)
-                    viewModel.otherRightsText = value
-                }
+            InputField(
+                viewModel.otherRightsLabel,
+                text: $viewModel.otherRightsText,
+                focus: $focusedField,
+                equals: .otherRights,
+                accessibilityLabel: viewModel.otherRightsLabel,
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+            )
+            .id(ReinstatementFocusedField.otherRights)
+            .onChange(of: viewModel.otherRightsText) { _, newValue in
+                var value = newValue
+                viewModel.formatAmountInput(&value)
+                viewModel.otherRightsText = value
+            }
 
         }
         .transition(.opacity.combined(with: .move(edge: .top)))
@@ -301,24 +279,18 @@ struct ReinstatementSheet: View {
     private var noAgreementInputFieldsWithFocus: some View {
         VStack(spacing: theme.spacingM) {
             // Party Count Input (Taraf Sayısı)
-            TextField(viewModel.partyCountLabel, text: $viewModel.partyCountText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.numberPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(theme.spacingM)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .focused($focusedField, equals: .partyCount)
-                .id(ReinstatementFocusedField.partyCount)
-                .accessibilityLabel(viewModel.partyCountLabel)
-                .accessibilityHint(LocalizationKeys.Accessibility.partyCountFieldHint.localized)
-                .onChange(of: viewModel.partyCountText) { _, _ in
-                    viewModel.formatPartyCountInput()
+            InputField(
+                viewModel.partyCountLabel,
+                text: $viewModel.partyCountText,
+                keyboardType: .numberPad,
+                focus: $focusedField,
+                equals: .partyCount,
+                accessibilityLabel: viewModel.partyCountLabel,
+                accessibilityHint: LocalizationKeys.Accessibility.partyCountFieldHint.localized
+            )
+            .id(ReinstatementFocusedField.partyCount)
+            .onChange(of: viewModel.partyCountText) { _, _ in
+                viewModel.formatPartyCountInput()
                 }
         }
         .transition(.opacity.combined(with: .move(edge: .top)))

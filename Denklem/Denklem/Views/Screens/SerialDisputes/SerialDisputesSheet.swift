@@ -21,6 +21,7 @@ struct SerialDisputesSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @State private var showShareSheet = false
+    @FocusState private var fileCountFieldFocused: Bool
 
     // MARK: - Initialization
 
@@ -197,23 +198,18 @@ struct SerialDisputesSheet: View {
                 .accessibilityAddTraits(.isHeader)
 
             // File Count Input
-            TextField(viewModel.fileCountPlaceholder, text: $viewModel.fileCountText)
-                .font(theme.body)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textPrimary)
-                .keyboardType(.numberPad)
-                .textFieldStyle(.plain)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, theme.spacingL)
-                .frame(height: theme.buttonHeight)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-                .accessibilityLabel(LocalizationKeys.SerialDisputes.fileCountLabel.localized)
-                .accessibilityHint(LocalizationKeys.Accessibility.fileCountFieldHint.localized)
-                .onChange(of: viewModel.fileCountText) { _, _ in
-                    viewModel.formatFileCountInput()
-                }
+            InputField(
+                viewModel.fileCountPlaceholder,
+                text: $viewModel.fileCountText,
+                keyboardType: .numberPad,
+                focus: $fileCountFieldFocused,
+                equals: true,
+                accessibilityLabel: LocalizationKeys.SerialDisputes.fileCountLabel.localized,
+                accessibilityHint: LocalizationKeys.Accessibility.fileCountFieldHint.localized
+            )
+            .onChange(of: viewModel.fileCountText) { _, _ in
+                viewModel.formatFileCountInput()
+            }
         }
     }
 
