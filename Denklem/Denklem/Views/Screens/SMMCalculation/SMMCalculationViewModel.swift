@@ -43,7 +43,7 @@ final class SMMCalculationViewModel: ObservableObject {
     
     /// Amount input label
     var amountLabel: String {
-        LocalizationKeys.Input.agreementAmount.localized
+        LocalizationKeys.SMMCalculation.amountLabel.localized
     }
     
     /// Calculation type label

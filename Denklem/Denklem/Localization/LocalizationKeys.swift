@@ -199,6 +199,8 @@ struct LocalizationKeys {
     // MARK: - SMM Calculation Screen
     struct SMMCalculation {
         static let note = "smm_calculation.note"
+        static let amountLabel = "smm_calculation.amount_label"
+        static let amountPlaceholder = "smm_calculation.amount_placeholder"
     }
     
     // MARK: - Validation Messages

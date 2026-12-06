@@ -73,14 +73,9 @@ struct SMMCalculationView: View {
     // MARK: - Header Section
     
     private var headerSection: some View {
-        VStack(spacing: theme.spacingS) {
-            Text(LocalizationKeys.SMMCalculation.note.localized)
-                .font(theme.footnote)
-                .foregroundStyle(theme.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, theme.spacingL)
+        ErrorBannerView(message: LocalizationKeys.SMMCalculation.note.localized, showBorder: true, tint: .orange)
+            .padding(.horizontal, theme.spacingM)
+            .padding(.top, theme.spacingL)
     }
     
     // MARK: - Input Fields Section
@@ -104,7 +99,7 @@ struct SMMCalculationView: View {
                 .fontWeight(.medium)
                 .foregroundStyle(theme.textSecondary)
 
-            TextField(LocalizationKeys.Input.Placeholder.amount.localized, text: $viewModel.amountText)
+            TextField(LocalizationKeys.SMMCalculation.amountPlaceholder.localized, text: $viewModel.amountText)
                 .font(theme.body)
                 .fontWeight(.medium)
                 .foregroundStyle(theme.textPrimary)

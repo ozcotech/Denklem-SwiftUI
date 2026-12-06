@@ -119,7 +119,7 @@ struct DisputeCategoryView: View {
             LocalizationKeys.General.comingSoonTitle.localized,
             isPresented: $viewModel.showComingSoonAlert
         ) {
-            Button(LocalizationKeys.General.done.localized, role: .cancel) { }
+            Button(LocalizationKeys.General.close.localized, role: .cancel) { }
         } message: {
             Text(LocalizationKeys.General.comingSoonMessage.localized)
         }
