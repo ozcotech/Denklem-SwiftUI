@@ -73,7 +73,16 @@ struct SMMCalculationView: View {
     // MARK: - Header Section
     
     private var headerSection: some View {
-        ErrorBannerView(message: LocalizationKeys.SMMCalculation.note.localized, showBorder: true, tint: .orange)
+        // A reminder, not a warning: no icon; capsule like the input field and buttons
+        Text(LocalizationKeys.SMMCalculation.note.localized)
+            .font(theme.footnote)
+            .foregroundStyle(theme.textPrimary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, theme.spacingL)
+            .padding(.vertical, theme.spacingS)
+            .frame(maxWidth: .infinity, minHeight: theme.buttonHeight)
+            .background(Color.orange.opacity(0.1), in: Capsule())
+            .overlay(Capsule().stroke(Color.orange, lineWidth: theme.borderWidth))
             .padding(.horizontal, theme.spacingM)
             .padding(.top, theme.spacingL)
     }
