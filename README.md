@@ -484,6 +484,9 @@ This project is licensed under the MIT License.
 
 ### v2.6.5 (December 2026) - Introduction
 - 👋 **Introduction**: A short, animated three-step introduction to the mediation fee calculation; shown once, and again from Settings on request
+- ⌨️ **Input Fields**: Tapping anywhere in an input field opens the keyboard (shared input component for all screens)
+- 📱 **iPhone Duo**: The start screen image fills the whole screen
+- 🧾 **SMM Calculation**: "Fee to Calculate" field and the withholding reminder in an orange capsule
 
 ### v2.6.4 (December 2026) - Non-Monetary Agreement
 - ⚖️ **Non-Monetary Disputes**: Agreement / No Agreement selection; with an agreement, the minimum fee of the tariff applies (Art. 7/6 and 7/7)
