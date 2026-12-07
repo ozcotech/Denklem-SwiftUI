@@ -43,7 +43,10 @@ struct StartScreenView: View {
             }
             .scrollDisabled(true)
         }
-        .background {
+        // Navigation container background: fills the whole screen edge to edge.
+        // A plain .background + .ignoresSafeArea() left a white strip under the trailing
+        // status bar and tab bar on iPhone Duo.
+        .containerBackground(for: .navigation) {
             // Background: Image first, then Gradient overlay on top
             ZStack {
                 // Background Image
