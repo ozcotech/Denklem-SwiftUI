@@ -44,8 +44,8 @@ struct MediationFeeCard: View {
                 // glass capsule (stronger in dark mode, as on the start screen)
                 LinearGradient(
                     colors: colorScheme == .dark
-                        ? [Color.black.opacity(0.15), Color.black.opacity(0.55)]
-                        : [Color.clear, Color.black.opacity(0.4)],
+                        ? [Color.black.opacity(0.15), Color.black.opacity(0.65)]
+                        : [Color.clear, Color.black.opacity(0.5)],
                     startPoint: .center,
                     endPoint: .bottom
                 )
