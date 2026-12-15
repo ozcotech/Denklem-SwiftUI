@@ -295,6 +295,7 @@ private struct OpenCalculationIllustration: View {
 
             Spacer(minLength: 0)
             miniTabBar(selected: .tools, background: theme.surfaceElevated)
+                .overlay(Capsule().stroke(theme.outline.opacity(0.3), lineWidth: 1))
         }
         .padding(12)
         .frame(width: 150, height: 300)
@@ -357,6 +358,8 @@ private struct OpenCalculationIllustration: View {
         .padding(.horizontal, 5)
         .frame(height: 28)
         .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
+        // Outline: in light mode the white button would vanish on the white screen
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.outline.opacity(0.3), lineWidth: 1))
     }
 
     private func miniTabBar(selected: TabItem, background: Color) -> some View {
