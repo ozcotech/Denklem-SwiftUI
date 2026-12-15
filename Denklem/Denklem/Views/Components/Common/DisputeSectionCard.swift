@@ -33,7 +33,7 @@ struct DisputeSectionCard: View {
                 RectangleButton(
                     // Time shows today's date on its calendar icon
                     systemImage: category.capsuleSystemImage,
-                    iconColor: iconColor(at: index),
+                    iconColor: Self.iconColor(at: index, theme: theme),
                     text: category.displayName,
                     subtitle: category.subtitle,
                     textColor: theme.textPrimary,
@@ -54,9 +54,10 @@ struct DisputeSectionCard: View {
     private static let primaryRowCount = 2
 
     /// Icon color by row: the first two rows vivid blue (theme.iconBlue), the last two green
-    /// (theme.success, the green of the agreement cables on the mediation fee screen)
-    private func iconColor(at index: Int) -> Color {
-        index / 2 < Self.primaryRowCount ? theme.iconBlue : theme.success
+    /// (theme.success, the green of the agreement cables on the mediation fee screen).
+    /// Also used by the onboarding's miniature of this screen.
+    static func iconColor(at index: Int, theme: ThemeProtocol) -> Color {
+        index / 2 < primaryRowCount ? theme.iconBlue : theme.success
     }
 
     /// Returns the VoiceOver hint for a category. Most categories rely on their displayed

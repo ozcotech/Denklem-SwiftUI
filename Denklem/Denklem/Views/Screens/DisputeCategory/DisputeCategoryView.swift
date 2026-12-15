@@ -47,6 +47,7 @@ struct DisputeCategoryView: View {
                     MediationFeeCard(
                         title: DisputeCategoryType.mediationFee.displayName,
                         subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
+                        accessibilityHint: LocalizationKeys.Accessibility.mediationFeeButtonHint.localized,
                         layout: layout
                     ) {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
@@ -54,9 +55,6 @@ struct DisputeCategoryView: View {
                     }
                     .frame(height: layout.cardHeight)
                     .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(DisputeCategoryType.mediationFee.displayName)
-                    .accessibilityHint(LocalizationKeys.Accessibility.mediationFeeButtonHint.localized)
 
                     DisputeSectionCard(
                         categories: viewModel.calculationCategories,

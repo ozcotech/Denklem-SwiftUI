@@ -34,7 +34,8 @@ struct CalculateButton: View {
                     ProgressView()
                         .tint(theme.textPrimary)
                 } else {
-                    Image(systemName: "arrow.right.circle.fill")
+                    // Plain chevron in a circle, matching the Mediation Fee card's round chevron
+                    Image(systemName: "chevron.right.circle.fill")
                         .font(theme.body)
                         .fontWeight(.semibold)
                 }

@@ -656,7 +656,6 @@ struct LocalizationKeys {
         static let step2Text = "onboarding.step2.text"
         static let step3Title = "onboarding.step3.title"
         static let step3Text = "onboarding.step3.text"
-        static let orSeparator = "onboarding.or"
         static let skip = "onboarding.skip"
         static let start = "onboarding.start"
         static let replay = "onboarding.replay"

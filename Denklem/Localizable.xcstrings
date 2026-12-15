@@ -170,30 +170,6 @@
         }
       }
     },
-    "onboarding.or" : {
-      "comment" : "Onboarding",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "or"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "eller"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "veya"
-          }
-        }
-      }
-    },
     "onboarding.replay" : {
       "comment" : "Onboarding",
       "extractionState" : "manual",

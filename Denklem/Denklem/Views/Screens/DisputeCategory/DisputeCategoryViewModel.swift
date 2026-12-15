@@ -177,13 +177,15 @@ final class DisputeCategoryViewModel: ObservableObject {
 
         /// Buttons under the Mediation Fee card: 2 columns, 4 rows, row by row.
         /// `.customCalculation` is a reserved slot for an upcoming feature and currently
-        /// only shows a "Coming Soon" alert.
-        var calculationCategories: [DisputeCategoryType] {
-            [.rentSpecial, .attorneyFee,
-             .reinstatement, .serialDisputes,
-             .consumerDispute, .customCalculation,
-             .smmCalculation, .timeCalculation]
-        }
+        /// only shows a "Coming Soon" alert. Also drawn in miniature by the onboarding.
+        static let calculationCategories: [DisputeCategoryType] = [
+            .rentSpecial, .attorneyFee,
+            .reinstatement, .serialDisputes,
+            .consumerDispute, .customCalculation,
+            .smmCalculation, .timeCalculation
+        ]
+
+        var calculationCategories: [DisputeCategoryType] { Self.calculationCategories }
     
     // MARK: - Published Properties
     

@@ -82,7 +82,8 @@ struct OnboardingView: View {
                         .fontWeight(.semibold)
 
                     if !viewModel.isLastPage {
-                        Image(systemName: "arrow.right.circle.fill")
+                        // Plain chevron in a circle, as on the Calculate button
+                        Image(systemName: "chevron.right.circle.fill")
                             .font(theme.body)
                             .fontWeight(.semibold)
                             .accessibilityHidden(true)
@@ -181,12 +182,13 @@ private struct FitToSpace<Content: View>: View {
 }
 
 /// Advances `step` through 0..<count in a loop and keeps the last step on screen for `hold` seconds;
-/// shows the last step without motion when Reduce Motion is on
+/// each change animates for `animation` seconds. Shows the last step without motion when Reduce Motion is on
 private struct StepLoop: ViewModifier {
     @Binding var step: Int
     let count: Int
     let interval: Double
     var hold: Double = 2.5
+    var animation: Double = 0.4
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -198,7 +200,7 @@ private struct StepLoop: ViewModifier {
             }
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(step == count - 1 ? hold : interval))
-                withAnimation(.easeInOut(duration: 0.4)) { step = (step + 1) % count }
+                withAnimation(.easeInOut(duration: animation)) { step = (step + 1) % count }
             }
         }
     }
@@ -234,11 +236,10 @@ private struct OpenCalculationIllustration: View {
     @State private var step = 0
 
     var body: some View {
-        HStack(spacing: theme.spacingS) {
+        // No "or" between the phones: the alternating tap hint already shows the two ways
+        // (the word did not fit and broke into "vey / a")
+        HStack(spacing: theme.spacingL) {
             startScreen
-            Text(LocalizationKeys.Onboarding.orSeparator.localized)
-                .font(theme.footnote)
-                .foregroundStyle(theme.textSecondary)
             toolsScreen
         }
         .modifier(StepLoop(step: $step, count: 2, interval: 1.4, hold: 1.4))
@@ -274,32 +275,21 @@ private struct OpenCalculationIllustration: View {
         .clipShape(RoundedRectangle(cornerRadius: 28))
     }
 
+    /// The Calculations screen in miniature: the handshake card, then the 2 × 4 buttons
+    /// (icon tiles in the screen's row colors, bars in place of the titles)
     private var toolsScreen: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Text(LocalizationKeys.Tools.title.localized)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(theme.textPrimary)
 
-            VStack(spacing: 4) {
-                Image(systemName: DisputeCategoryType.mediationFee.systemImage)
-                    .font(.system(size: 18))
-                    .foregroundStyle(theme.primary)
-                Text(DisputeCategoryType.mediationFee.displayName)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(theme.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 62)
-            .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 14))
-            .modifier(TapHint(isActive: step == 1 || reduceMotion, cornerRadius: 14))
+            mediationCard
+                .modifier(TapHint(isActive: step == 1 || reduceMotion, cornerRadius: 12))
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible())], spacing: 6) {
-                ForEach(0..<6, id: \.self) { _ in
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(theme.textTertiary.opacity(0.25))
-                        .frame(height: 30)
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 5), GridItem(.flexible())], spacing: 5) {
+                ForEach(Array(DisputeCategoryViewModel.calculationCategories.enumerated()), id: \.element) { index, category in
+                    miniButton(systemImage: category.capsuleSystemImage,
+                               color: DisputeSectionCard.iconColor(at: index, theme: theme))
                 }
             }
 
@@ -310,6 +300,63 @@ private struct OpenCalculationIllustration: View {
         .frame(width: 150, height: 300)
         .background(theme.background, in: RoundedRectangle(cornerRadius: 28))
         .overlay(RoundedRectangle(cornerRadius: 28).stroke(theme.outline.opacity(0.3), lineWidth: 1))
+    }
+
+    /// Mediation Fee card: the photo, a dark fade at the bottom, the capsule with the title
+    /// and the white round chevron
+    private var mediationCard: some View {
+        Color.clear
+            .frame(height: 84)
+            .overlay {
+                Image("MediationCardBackground")
+                    .resizable()
+                    .scaledToFill()
+                    .opacity(0.85)
+            }
+            .overlay {
+                LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .center, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottom) {
+                HStack(spacing: 4) {
+                    Text(DisputeCategoryType.mediationFee.displayName)
+                        .font(.system(size: 8, weight: .bold))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 6, weight: .bold))
+                        .foregroundStyle(.black)
+                        .frame(width: 14, height: 14)
+                        .background(.white, in: Circle())
+                }
+                .padding(.leading, 7)
+                .padding(.trailing, 3)
+                .padding(.vertical, 3)
+                .background(.white.opacity(0.18), in: Capsule())
+                .padding(5)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// One small button: tinted icon tile and two bars in place of the title
+    private func miniButton(systemImage: String, color: Color) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: systemImage)
+                .font(.system(size: 7, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 15, height: 15)
+                .background(color.opacity(0.22), in: RoundedRectangle(cornerRadius: 4))
+            VStack(alignment: .leading, spacing: 3) {
+                Capsule().frame(width: 26, height: 3)
+                Capsule().frame(width: 16, height: 3)
+            }
+            .foregroundStyle(theme.textTertiary.opacity(0.5))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 5)
+        .frame(height: 28)
+        .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func miniTabBar(selected: TabItem, background: Color) -> some View {
@@ -403,7 +450,8 @@ private struct EnterDetailsIllustration: View {
             }
             .opacity(step >= 5 ? 1 : 0)
         }
-        .modifier(StepLoop(step: $step, count: 6, interval: 0.6))
+        // Brisk fill-in (user: 0.6 s per step was too slow), then a short look at the full form
+        .modifier(StepLoop(step: $step, count: 6, interval: 0.35, hold: 1.8, animation: 0.25))
     }
 }
 
