@@ -20,6 +20,9 @@ struct DisputeSectionCard: View {
     /// Uses `capsuleSystemImage` so Time can show today's dynamic calendar icon.
     let shortcutCategories: [DisputeCategoryType]
     let cardColor: Color
+    /// Height of each button row and the gap between rows (from DisputeCategoryLayout)
+    let rowHeight: CGFloat
+    let rowSpacing: CGFloat
     let onCategoryTap: (DisputeCategoryType) -> Void
 
     /// Full-width category types
@@ -36,14 +39,14 @@ struct DisputeSectionCard: View {
     }
 
     var body: some View {
-        VStack(spacing: theme.spacingM) {
+        VStack(spacing: rowSpacing) {
             // 2-column grid — all categories as rectangle buttons
             LazyVGrid(
                 columns: [
                     GridItem(.flexible(), spacing: theme.spacingS),
                     GridItem(.flexible(), spacing: theme.spacingS)
                 ],
-                spacing: theme.spacingM
+                spacing: rowSpacing
             ) {
                 ForEach(gridCategories) { category in
                     RectangleButton(
@@ -55,6 +58,7 @@ struct DisputeSectionCard: View {
                         cornerRadius: theme.cornerRadiusXXL,
                         action: { onCategoryTap(category) }
                     )
+                    .frame(height: rowHeight)
                     .accessibilityHint(accessibilityHint(for: category))
                 }
             }
@@ -72,6 +76,7 @@ struct DisputeSectionCard: View {
                             cornerRadius: theme.cornerRadiusXXL,
                             action: { onCategoryTap(category) }
                         )
+                        .frame(height: rowHeight)
                     }
                 }
             }

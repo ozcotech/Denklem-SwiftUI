@@ -39,8 +39,11 @@ struct DisputeCategoryView: View {
         let _ = localeManager.refreshID
 
         GeometryReader { geometry in
+            // Card and row heights follow the available height: the buttons fill the screen
+            let layout = DisputeCategoryLayout(availableHeight: geometry.size.height, theme: theme)
+
             ScrollView {
-                VStack(spacing: theme.spacingM) {
+                VStack(spacing: layout.cardSpacing) {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.selectCategory(.mediationFee)
@@ -58,15 +61,14 @@ struct DisputeCategoryView: View {
                                 .font(theme.caption2)
                                 .foregroundStyle(theme.textSecondary)
                         }
-                        .frame(maxWidth: .infinity, minHeight: 76)
-                        .padding(.vertical, 14)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .contentShape(Rectangle())
                     }
                     // Liquid Glass button style (clear when animated background is on)
                     .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
                     .buttonBorderShape(.roundedRectangle(radius: theme.cornerRadiusXXL))
+                    .frame(height: layout.cardHeight)
                     .shadow(color: theme.primary.opacity(0.25), radius: 6)
-                    .padding(.bottom, theme.spacingS)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(DisputeCategoryType.mediationFee.displayName)
                     .accessibilityHint(LocalizationKeys.Accessibility.mediationFeeButtonHint.localized)
@@ -76,14 +78,16 @@ struct DisputeCategoryView: View {
                         categories: viewModel.specialCalculations,
                         shortcutCategories: viewModel.shortcutCalculations,
                         cardColor: theme.cardSpecial,
+                        rowHeight: layout.rowHeight,
+                        rowSpacing: layout.rowSpacing,
                         onCategoryTap: viewModel.selectCategory
                     )
 
                 }
                 .padding(.horizontal, theme.spacingM)
-                .padding(.top, -theme.spacingS)
-                .padding(.bottom, theme.spacingXXL)
-                .frame(minHeight: geometry.size.height)
+                .padding(.top, layout.topPadding)
+                .padding(.bottom, layout.bottomPadding)
+                .frame(minHeight: geometry.size.height, alignment: .top)
             }
         }
         .animatedBackground()

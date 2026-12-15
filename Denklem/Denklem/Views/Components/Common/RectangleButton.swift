@@ -39,8 +39,8 @@ struct RectangleButton: View {
                     .lineLimit(3)
                     .minimumScaleFactor(0.85) // Allow text to shrink slightly to fit within the button without truncation
             }
-            // minHeight controls the vertical spacing between the icon/text and the button edges
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
         // Liquid Glass button style (clear when animated background is on)
         .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))

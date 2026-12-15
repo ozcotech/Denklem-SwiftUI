@@ -59,4 +59,19 @@ final class DenklemTests: XCTestCase {
         XCTAssertFalse(OnboardingViewModel.shouldShow(seenVersion: AppConstants.Onboarding.version))
     }
 
+    /// The Calculations screen fits every iPhone without scrolling, and its buttons grow with the screen
+    func testDisputeCategoryLayout_fitsEveryIPhone() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("DisputeCategoryLayout requires iOS 26") }
+        // Available heights measured on simulators: iPhone SE, Duo (folded), 14, 17 / 18 Pro, Air
+        var previousRowHeight: CGFloat = 0
+        for availableHeight: CGFloat in [510, 562, 660, 675, 707] {
+            let layout = DisputeCategoryLayout(availableHeight: availableHeight, theme: LightTheme())
+            XCTAssertLessThanOrEqual(layout.totalHeight, availableHeight + 0.001, "fits in \(availableHeight) pt")
+            XCTAssertTrue(DisputeCategoryLayout.rowHeightRange.contains(layout.rowHeight))
+            XCTAssertTrue(DisputeCategoryLayout.cardHeightRange.contains(layout.cardHeight))
+            XCTAssertGreaterThanOrEqual(layout.rowHeight, previousRowHeight, "grows with the screen")
+            previousRowHeight = layout.rowHeight
+        }
+    }
+
 }
