@@ -43,7 +43,7 @@ struct DisputeCategoryView: View {
             let layout = DisputeCategoryLayout(availableHeight: geometry.size.height, theme: theme)
 
             ScrollView {
-                VStack(spacing: layout.cardSpacing) {
+                VStack(spacing: layout.sectionSpacing) {
                     Button {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.selectCategory(.mediationFee)
@@ -74,15 +74,10 @@ struct DisputeCategoryView: View {
                     .accessibilityHint(LocalizationKeys.Accessibility.mediationFeeButtonHint.localized)
 
                     DisputeSectionCard(
-                        title: viewModel.specialCalculationsTitle,
-                        categories: viewModel.specialCalculations,
-                        shortcutCategories: viewModel.shortcutCalculations,
-                        cardColor: theme.cardSpecial,
-                        rowHeight: layout.rowHeight,
-                        rowSpacing: layout.rowSpacing,
+                        categories: viewModel.calculationCategories,
+                        layout: layout,
                         onCategoryTap: viewModel.selectCategory
                     )
-
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.top, layout.topPadding)

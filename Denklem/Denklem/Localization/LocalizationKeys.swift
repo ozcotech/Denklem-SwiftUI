@@ -93,9 +93,12 @@ struct LocalizationKeys {
         static let smmCalculation = "dispute_category.smm_calculation"
         static let smmCalculationDescription = "dispute_category.smm_calculation.description"
         
-        // Special Calculations Section
-        static let specialCalculations = "dispute_category.special_calculations"
+        // Reserved: header for a second button group ("Diğer Araçlar"). The group headers are hidden
+        // for now (2026-12-15); delete this key if they do not come back. The first header
+        // ("Uyuşmazlık Türleri") used About.disputeTypes (not used anywhere else either).
+        static let otherTools = "dispute_category.other_tools"
         static let rentSpecial = "dispute_category.rent_special"
+        static let rentSpecialSubtitle = "dispute_category.rent_special.subtitle"
         static let rentSpecialDescription = "dispute_category.rent_special.description"
         static let attorneyFee = "dispute_category.attorney_fee"
         static let attorneyFeeDescription = "dispute_category.attorney_fee.description"

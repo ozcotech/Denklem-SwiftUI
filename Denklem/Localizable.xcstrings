@@ -4451,6 +4451,30 @@
         }
       }
     },
+    "dispute_category.other_tools" : {
+      "comment" : "Calculations screen: header of the second button group",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other Tools"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Övriga verktyg"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diğer Araçlar"
+          }
+        }
+      }
+    },
     "dispute_category.reinstatement" : {
       "comment" : "Reinstatement calculation button label",
       "extractionState" : "manual",
@@ -4500,25 +4524,25 @@
       }
     },
     "dispute_category.rent_special" : {
-      "comment" : "Rent special calculation button label",
+      "comment" : "Rent special calculation button label (Calculations screen only)",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tenancy\n(Eviction/Adjustment)"
+            "value" : "Tenancy"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hyrestvist\n(Avhysning/Justering)"
+            "value" : "Hyrestvist"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kira\n(Tahliye/Tespit)"
+            "value" : "Kira"
           }
         }
       }
@@ -4543,6 +4567,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kira uyuşmazlıkları için vekalet ücreti hesapla"
+          }
+        }
+      }
+    },
+    "dispute_category.rent_special.subtitle" : {
+      "comment" : "Small second line on the rent button (Calculations screen)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eviction / Adjustment"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avhysning / Justering"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahliye / Tespit"
           }
         }
       }
@@ -4639,30 +4687,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serbest arabulucu ücretini hesaplayın"
-          }
-        }
-      }
-    },
-    "dispute_category.special_calculations" : {
-      "comment" : "Special calculations section title (e.g. Attorney Fee)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Special Calculations"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Specialberäkningar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Özel Hesaplamalar"
           }
         }
       }

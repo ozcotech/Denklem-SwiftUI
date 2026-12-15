@@ -16,15 +16,15 @@ struct DisputeCategoryLayout {
 
     // MARK: - Limits
 
-    /// Button rows below the Mediation Fee card
+    /// Button rows below the Mediation Fee card (2 columns)
     static let rowCount = 4
 
     /// Whole button height (glass padding included): room for three text lines at the minimum,
     /// not oversized on large phones
-    static let rowHeightRange: ClosedRange<CGFloat> = 64...104
+    static let rowHeightRange: ClosedRange<CGFloat> = 64...112
 
     /// Mediation Fee card height
-    static let cardHeightRange: ClosedRange<CGFloat> = 110...210
+    static let cardHeightRange: ClosedRange<CGFloat> = 110...230
 
     /// Share of the free height the card gets before the rows are sized
     static let cardShare: CGFloat = 0.3
@@ -34,9 +34,12 @@ struct DisputeCategoryLayout {
     let cardHeight: CGFloat
     let rowHeight: CGFloat
 
-    /// Gaps and padding, taken from the theme and used by the view as well
+    // Gaps and padding, taken from the theme and used by the view as well
+
+    /// Between the card and the buttons
+    let sectionSpacing: CGFloat
+    /// Between the button rows; also the column gap, so the buttons form an even grid
     let rowSpacing: CGFloat
-    let cardSpacing: CGFloat
     let topPadding: CGFloat
     let bottomPadding: CGFloat
 
@@ -51,19 +54,20 @@ struct DisputeCategoryLayout {
     // MARK: - Initialization
 
     init(availableHeight: CGFloat, theme: ThemeProtocol) {
-        rowSpacing = theme.spacingM
-        cardSpacing = theme.spacingM
+        sectionSpacing = theme.spacingM
+        rowSpacing = theme.spacingS
         topPadding = theme.spacingXS
         bottomPadding = theme.spacingS
-        fixedHeight = topPadding + cardSpacing + rowSpacing * CGFloat(Self.rowCount - 1) + bottomPadding
+        fixedHeight = topPadding + sectionSpacing + rowSpacing * CGFloat(Self.rowCount - 1) + bottomPadding
 
         let free = max(0, availableHeight - fixedHeight)
         let cardEstimate = Self.clamp(free * Self.cardShare, to: Self.cardHeightRange)
-        let row = Self.clamp((free - cardEstimate) / CGFloat(Self.rowCount), to: Self.rowHeightRange)
+        // Whole points: no sub-pixel overflow after the screen rounds the frames
+        let row = Self.clamp(((free - cardEstimate) / CGFloat(Self.rowCount)).rounded(.down), to: Self.rowHeightRange)
 
         rowHeight = row
         // When the rows reach their limit, the card takes what is left (within its own limits)
-        cardHeight = Self.clamp(free - row * CGFloat(Self.rowCount), to: Self.cardHeightRange)
+        cardHeight = Self.clamp((free - row * CGFloat(Self.rowCount)).rounded(.down), to: Self.cardHeightRange)
     }
 
     private static func clamp(_ value: CGFloat, to range: ClosedRange<CGFloat>) -> CGFloat {

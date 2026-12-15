@@ -53,6 +53,16 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Small second line on the Calculations screen button (nil = none)
+    var subtitle: String? {
+        switch self {
+        case .rentSpecial:
+            return LocalizationKeys.DisputeCategory.rentSpecialSubtitle.localized
+        default:
+            return nil
+        }
+    }
+
     /// Localized description
     var description: String {
         switch self {
@@ -164,21 +174,14 @@ final class DisputeCategoryViewModel: ObservableObject {
         /// Flips true to surface the "Coming Soon" alert for the .customCalculation placeholder.
         @Published var showComingSoonAlert: Bool = false
 
-        /// Main 2-column grid. The two right-hand slots are repurposed placeholders:
-        /// `.consumerDispute` replaces the old top SMM button; `.customCalculation` is a
-        /// reserved slot for an upcoming feature and currently only shows a "Coming Soon" alert.
-        var specialCalculations: [DisputeCategoryType] {
-            return [.rentSpecial, .attorneyFee, .reinstatement, .serialDisputes, .consumerDispute, .customCalculation]
-        }
-
-        /// Extra shortcut row rendered below the grid. Kept independent from the grid so we can
-        /// repurpose grid slots (e.g. SMM → Consumer Dispute) without losing direct access to SMM/Time.
-        var shortcutCalculations: [DisputeCategoryType] {
-            return [.smmCalculation, .timeCalculation]
-        }
-
-        var specialCalculationsTitle: String {
-            LocalizationKeys.DisputeCategory.specialCalculations.localized
+        /// Buttons under the Mediation Fee card: 2 columns, 4 rows, row by row.
+        /// `.customCalculation` is a reserved slot for an upcoming feature and currently
+        /// only shows a "Coming Soon" alert.
+        var calculationCategories: [DisputeCategoryType] {
+            [.rentSpecial, .attorneyFee,
+             .reinstatement, .serialDisputes,
+             .consumerDispute, .customCalculation,
+             .smmCalculation, .timeCalculation]
         }
     
     // MARK: - Published Properties

@@ -17,6 +17,8 @@ struct RectangleButton: View {
     let systemImage: String
     let iconColor: Color
     let text: String
+    /// Optional small second line under the text (e.g. "Tahliye / Tespit" under "Kira")
+    var subtitle: String? = nil
     let textColor: Color
     let font: Font
     let cornerRadius: CGFloat
@@ -31,13 +33,22 @@ struct RectangleButton: View {
                     .font(.system(size: 32, weight: .semibold))
                     .foregroundStyle(iconColor)
                     .accessibilityHidden(true)
-                Text(text)
-                    .font(font)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(textColor)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(3)
-                    .minimumScaleFactor(0.85) // Allow text to shrink slightly to fit within the button without truncation
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(text)
+                        .font(font)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(textColor)
+                        .multilineTextAlignment(.leading)
+                        .lineLimit(3)
+                        .minimumScaleFactor(0.85) // Allow text to shrink slightly to fit within the button without truncation
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(theme.caption2)
+                            .foregroundStyle(theme.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.85)
+                    }
+                }
             }
             // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
