@@ -91,7 +91,8 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         }
     }
 
-    /// System image name
+    /// System image name. The Calculations screen buttons show these as outline symbols
+    /// inside a tinted square tile.
     var systemImage: String {
         switch self {
         case .monetary:
@@ -101,25 +102,25 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         case .mediationFee:
             return "plusminus.circle.fill"
         case .timeCalculation:
-            return "calendar.circle.fill"
+            return "calendar"
         case .smmCalculation:
-            return "newspaper.circle.fill"
+            return "doc.text"
         case .attorneyFee:
-            return "person.circle.fill"
+            return "building.columns"
         case .rentSpecial:
-            return "building.2.crop.circle.fill"
+            return "house"
         case .reinstatement:
-            return "arrow.trianglehead.2.clockwise.rotate.90.circle"
+            return "arrow.uturn.backward"
         case .serialDisputes:
-            return "rectangle.stack.fill"
+            return "square.stack"
         case .consumerDispute:
-            return "cart.circle.fill"
+            return "cart"
         case .customCalculation:
-            return "star.circle"
+            return "slider.horizontal.3"
         }
     }
 
-    /// Capsule button icon (same as grid icon, except Time uses dynamic date)
+    /// Calculations screen button icon (same as systemImage, except Time shows today's date)
     var capsuleSystemImage: String {
         switch self {
         case .timeCalculation:

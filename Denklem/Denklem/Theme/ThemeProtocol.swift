@@ -43,6 +43,9 @@ protocol ThemeProtocol {
     /// Success state color - positive feedback
     var success: Color { get }
     
+    /// Vivid sky blue for icon tiles (Calculations screen), the partner of `success`
+    var iconBlue: Color { get }
+    
     /// Warning state color - caution feedback
     var warning: Color { get }
     

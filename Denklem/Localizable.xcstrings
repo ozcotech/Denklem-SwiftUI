@@ -3959,7 +3959,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Advokatarvode"
+            "value" : "Advokat-\narvode"
           }
         },
         "tr" : {
@@ -4488,7 +4488,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Återinsättning\nav anställd"
+            "value" : "Åter-\ninsättning\nav anställd"
           }
         },
         "tr" : {
@@ -4656,7 +4656,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "SMM-beräkning"
+            "value" : "SMM-\nberäkning"
           }
         },
         "tr" : {
@@ -4728,7 +4728,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tidsberäkning"
+            "value" : "Tids-\nberäkning"
           }
         },
         "tr" : {

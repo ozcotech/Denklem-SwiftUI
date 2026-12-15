@@ -66,7 +66,8 @@ struct DisputeCategoryView: View {
                     }
                     // Liquid Glass button style (clear when animated background is on)
                     .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
-                    .buttonBorderShape(.roundedRectangle(radius: theme.cornerRadiusXXL))
+                    // Same corner radius as the buttons below
+                    .buttonBorderShape(.roundedRectangle(radius: DisputeCategoryLayout.cornerRadius))
                     .frame(height: layout.cardHeight)
                     .shadow(color: theme.primary.opacity(0.25), radius: 6)
                     .accessibilityElement(children: .combine)

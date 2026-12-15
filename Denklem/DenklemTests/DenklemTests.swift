@@ -63,15 +63,29 @@ final class DenklemTests: XCTestCase {
     func testDisputeCategoryLayout_fitsEveryIPhone() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("DisputeCategoryLayout requires iOS 26") }
         // Available heights measured on simulators: iPhone SE, Duo (folded), 14, 17 / 18 Pro, Air
-        var previousRowHeight: CGFloat = 0
+        var previous: DisputeCategoryLayout?
         for availableHeight: CGFloat in [510, 562, 660, 675, 707] {
             let layout = DisputeCategoryLayout(availableHeight: availableHeight, theme: LightTheme())
             XCTAssertLessThanOrEqual(layout.totalHeight, availableHeight + 0.001, "fits in \(availableHeight) pt")
-            XCTAssertTrue(DisputeCategoryLayout.rowHeightRange.contains(layout.rowHeight))
+            XCTAssertGreaterThanOrEqual(layout.rowHeight, DisputeCategoryLayout.minRowHeight)
             XCTAssertTrue(DisputeCategoryLayout.cardHeightRange.contains(layout.cardHeight))
-            XCTAssertGreaterThanOrEqual(layout.rowHeight, previousRowHeight, "grows with the screen")
-            previousRowHeight = layout.rowHeight
+            // Tile and two title lines fit inside the button (glass padding excluded)…
+            let inner = layout.rowHeight - DisputeCategoryLayout.glassVerticalPadding
+            XCTAssertLessThanOrEqual(layout.buttonContentHeight, inner + 0.001, "button content fits in \(availableHeight) pt")
+            // …without empty bands: at most 20 pt of air above and below a two-line title
+            XCTAssertLessThanOrEqual((inner - layout.buttonContentHeight) / 2, 20, "no empty bands in \(availableHeight) pt")
+            XCTAssertTrue(DisputeCategoryLayout.titleFontRange.contains(layout.titleFontSize))
+            XCTAssertTrue(DisputeCategoryLayout.tileSizeRange.contains(layout.tileSize))
+            if let previous {
+                XCTAssertGreaterThanOrEqual(layout.rowHeight, previous.rowHeight, "rows grow with the screen")
+                XCTAssertGreaterThanOrEqual(layout.titleFontSize, previous.titleFontSize, "text grows with the rows")
+                XCTAssertGreaterThanOrEqual(layout.tileSize, previous.tileSize, "tiles grow with the rows")
+            }
+            previous = layout
         }
+        // iPhone SE keeps today's text size; the largest phones get the largest
+        XCTAssertEqual(DisputeCategoryLayout(availableHeight: 510, theme: LightTheme()).titleFontSize, 13)
+        XCTAssertEqual(DisputeCategoryLayout(availableHeight: 707, theme: LightTheme()).titleFontSize, 17)
     }
 
 }

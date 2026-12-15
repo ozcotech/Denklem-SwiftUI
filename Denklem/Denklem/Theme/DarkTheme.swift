@@ -24,6 +24,7 @@ struct DarkTheme: ThemeProtocol {
     var textTertiary: Color { Color.gray.opacity(0.5) }
     var border: Color { Color("AppOutline") }
     var success: Color { Color("AppSuccess") }
+    var iconBlue: Color { Color("AppIconBlue") }
     var warning: Color { Color("AppWarning") }
     var error: Color { Color("AppError") }
     var outline: Color { Color("AppOutline") }

@@ -7,8 +7,9 @@
 
 import SwiftUI
 
-/// A reusable rectangle-shaped button with icon and text, designed for card layouts.
-/// Similar to CapsuleButton but with rounded rectangle shape for better text fitting.
+/// A Liquid Glass button for the Calculations screen: a tinted rounded-square icon tile
+/// on the left, the title (and an optional small subtitle) on its right.
+/// Sizes come from the caller (see DisputeCategoryLayout), so the content grows with the button.
 @available(iOS 26.0, *)
 struct RectangleButton: View {
     @Environment(\.theme) var theme
@@ -20,7 +21,10 @@ struct RectangleButton: View {
     /// Optional small second line under the text (e.g. "Tahliye / Tespit" under "Kira")
     var subtitle: String? = nil
     let textColor: Color
-    let font: Font
+    let tileSize: CGFloat
+    let tileSpacing: CGFloat
+    let titleFontSize: CGFloat
+    let subtitleFontSize: CGFloat
     let cornerRadius: CGFloat
     let action: () -> Void
 
@@ -28,30 +32,39 @@ struct RectangleButton: View {
         Button {
             action()
         } label: {
-            HStack(spacing: 4) {
+            HStack(alignment: .center, spacing: tileSpacing) {
+                // Icon tile: outline symbol in full color on a tint of the same color
                 Image(systemName: systemImage)
-                    .font(.system(size: 32, weight: .semibold))
+                    .font(.system(size: tileSize * 0.5, weight: .semibold))
                     .foregroundStyle(iconColor)
+                    .frame(width: tileSize, height: tileSize)
+                    .background(
+                        iconColor.opacity(0.22),
+                        in: RoundedRectangle(cornerRadius: tileSize * 0.28, style: .continuous)
+                    )
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
+
+                VStack(alignment: .leading, spacing: 1) {
                     Text(text)
-                        .font(font)
-                        .fontWeight(.semibold)
+                        .font(.system(size: titleFontSize, weight: .semibold))
                         .foregroundStyle(textColor)
                         .multilineTextAlignment(.leading)
-                        .lineLimit(3)
-                        .minimumScaleFactor(0.85) // Allow text to shrink slightly to fit within the button without truncation
+                        .lineLimit(DisputeCategoryLayout.titleLineLimit)
+                        .minimumScaleFactor(0.85) // Safety net: shrink slightly instead of truncating
                     if let subtitle {
                         Text(subtitle)
-                            .font(theme.caption2)
+                            .font(.system(size: subtitleFontSize))
                             .foregroundStyle(theme.textSecondary)
-                            .lineLimit(1)
+                            .multilineTextAlignment(.leading)
+                            .lineLimit(2)
                             .minimumScaleFactor(0.85)
                     }
                 }
             }
-            // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout)
+            // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout);
+            // tile and text sit side by side, vertically centered
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         // Liquid Glass button style (clear when animated background is on)
         .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
@@ -63,26 +76,33 @@ struct RectangleButton: View {
 
 @available(iOS 26.0, *)
 #Preview {
-    VStack(spacing: 16) {
+    HStack(spacing: 8) {
         RectangleButton(
-            systemImage: "turkishlirasign.circle.fill",
-            iconColor: .green,
-            text: "Parasal Olan Uyuşmazlık",
+            systemImage: "house",
+            iconColor: .blue,
+            text: "Kira",
+            subtitle: "Tahliye / Tespit",
             textColor: .primary,
-            font: .footnote,
-            cornerRadius: 12,
+            tileSize: 40,
+            tileSpacing: 6,
+            titleFontSize: 16,
+            subtitleFontSize: 12,
+            cornerRadius: 16,
             action: {}
         )
-
         RectangleButton(
-            systemImage: "doc.text.fill",
-            iconColor: .blue,
-            text: "Parasal Olmayan Uyuşmazlık",
+            systemImage: "doc.text",
+            iconColor: .green,
+            text: "SMM Hesaplama",
             textColor: .primary,
-            font: .footnote,
-            cornerRadius: 12,
+            tileSize: 40,
+            tileSpacing: 6,
+            titleFontSize: 16,
+            subtitleFontSize: 12,
+            cornerRadius: 16,
             action: {}
         )
     }
+    .frame(height: 106)
     .padding()
 }

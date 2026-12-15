@@ -11,12 +11,17 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct DisputeSectionCard: View {
     @Environment(\.theme) private var theme
+    /// The button texts are read here, so this view must follow language changes itself
+    @ObservedObject private var localeManager = LocaleManager.shared
 
     let categories: [DisputeCategoryType]
     let layout: DisputeCategoryLayout
     let onCategoryTap: (DisputeCategoryType) -> Void
 
     var body: some View {
+        // Observe language changes to trigger view refresh
+        let _ = localeManager.refreshID
+
         LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: layout.rowSpacing),
@@ -24,22 +29,34 @@ struct DisputeSectionCard: View {
             ],
             spacing: layout.rowSpacing
         ) {
-            ForEach(categories) { category in
+            ForEach(Array(categories.enumerated()), id: \.element) { index, category in
                 RectangleButton(
                     // Time shows today's date on its calendar icon
                     systemImage: category.capsuleSystemImage,
-                    iconColor: theme.primary,
+                    iconColor: iconColor(at: index),
                     text: category.displayName,
                     subtitle: category.subtitle,
                     textColor: theme.textPrimary,
-                    font: theme.footnote,
-                    cornerRadius: theme.cornerRadiusXXL,
+                    tileSize: layout.tileSize,
+                    tileSpacing: layout.tileSpacing,
+                    titleFontSize: layout.titleFontSize,
+                    subtitleFontSize: layout.subtitleFontSize,
+                    cornerRadius: DisputeCategoryLayout.cornerRadius,
                     action: { onCategoryTap(category) }
                 )
                 .frame(height: layout.rowHeight)
                 .accessibilityHint(accessibilityHint(for: category))
             }
         }
+    }
+
+    /// Rows that use the app's blue; the rows below them are green
+    private static let primaryRowCount = 2
+
+    /// Icon color by row: the first two rows vivid blue (theme.iconBlue), the last two green
+    /// (theme.success, the green of the agreement cables on the mediation fee screen)
+    private func iconColor(at index: Int) -> Color {
+        index / 2 < Self.primaryRowCount ? theme.iconBlue : theme.success
     }
 
     /// Returns the VoiceOver hint for a category. Most categories rely on their displayed
