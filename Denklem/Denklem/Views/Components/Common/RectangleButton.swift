@@ -46,7 +46,8 @@ struct RectangleButton: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(text)
-                        .font(.system(size: titleFontSize, weight: .semibold))
+                        // Medium: a step lighter than the bold Mediation Fee card title
+                        .font(.system(size: titleFontSize, weight: .medium))
                         .foregroundStyle(textColor)
                         .multilineTextAlignment(.leading)
                         .lineLimit(DisputeCategoryLayout.titleLineLimit)

@@ -20,7 +20,6 @@ struct DisputeCategoryView: View {
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     // MARK: - Initialization
     
@@ -44,32 +43,17 @@ struct DisputeCategoryView: View {
 
             ScrollView {
                 VStack(spacing: layout.sectionSpacing) {
-                    Button {
+                    // Handshake photo card (texts come from here, so they follow language changes)
+                    MediationFeeCard(
+                        title: DisputeCategoryType.mediationFee.displayName,
+                        subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
+                        layout: layout
+                    ) {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.selectCategory(.mediationFee)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: DisputeCategoryType.mediationFee.systemImage)
-                                .font(.system(size: 40, weight: .semibold))
-                                .foregroundStyle(theme.primary)
-                                .accessibilityHidden(true)
-                            Text(DisputeCategoryType.mediationFee.displayName)
-                                .font(theme.footnote)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(theme.textPrimary)
-                            Text(LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized)
-                                .font(theme.caption2)
-                                .foregroundStyle(theme.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
                     }
-                    // Liquid Glass button style (clear when animated background is on)
-                    .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
-                    // Same corner radius as the buttons below
-                    .buttonBorderShape(.roundedRectangle(radius: DisputeCategoryLayout.cornerRadius))
                     .frame(height: layout.cardHeight)
-                    .shadow(color: theme.primary.opacity(0.25), radius: 6)
+                    .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(DisputeCategoryType.mediationFee.displayName)
                     .accessibilityHint(LocalizationKeys.Accessibility.mediationFeeButtonHint.localized)

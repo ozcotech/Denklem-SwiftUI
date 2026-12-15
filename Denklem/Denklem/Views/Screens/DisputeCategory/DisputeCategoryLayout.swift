@@ -74,6 +74,11 @@ struct DisputeCategoryLayout {
         max(tileSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
+    /// Mediation Fee card: title and subtitle in its glass capsule, round chevron (grow with the buttons)
+    var cardTitleFontSize: CGFloat { titleFontSize + 4 }
+    var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
+    var cardChevronSize: CGFloat { tileSize }
+
     // Gaps and padding, taken from the theme and used by the view as well
 
     /// Between the card and the buttons
