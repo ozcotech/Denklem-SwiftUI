@@ -26,11 +26,6 @@ struct AttorneyFeeView: View {
 
     @FocusState private var focusedField: AttorneyFeeFocusedField?
 
-    // MARK: - Fee Card Animation
-
-    @State private var glowPhase = false
-    @State private var nudgePhase = false
-
     // MARK: - Initialization
 
     /// - Parameter selectedYear: Defaults to the attorney fee tariff in force today
@@ -136,12 +131,6 @@ struct AttorneyFeeView: View {
                     withAnimation(.easeInOut(duration: 0.3)) {
                         proxy.scrollTo("amountInput", anchor: .center)
                     }
-                }
-                .onChange(of: viewModel.calculationResult == nil) { _, isCleared in
-                    // Reset card animation so it restarts when a new result appears
-                    guard isCleared else { return }
-                    glowPhase = false
-                    nudgePhase = false
                 }
             }
         }
@@ -310,49 +299,13 @@ struct AttorneyFeeView: View {
         }
     }
 
-    // MARK: - Fee Result Card
+    // MARK: - Fee Result
 
     private func attorneyFeeCard(result: AttorneyFeeResult) -> some View {
-        HStack {
-            Spacer()
-
-            VStack(spacing: theme.spacingXS) {
-                Text(LocalizationKeys.DisputeCategory.attorneyFee.localized)
-                    .font(theme.footnote)
-                    .fontWeight(.medium)
-                    .foregroundStyle(theme.textSecondary)
-
-                Text(LocalizationHelper.formatCurrency(result.fee))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(theme.primary)
-            }
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .font(theme.footnote)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textSecondary)
-                .offset(x: nudgePhase ? 3 : 0)
-                .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: nudgePhase)
-        }
-        .padding(.vertical, theme.spacingM)
-        .padding(.horizontal, theme.spacingL)
-        .contentShape(Capsule())
-        .glassEffect(isAnimatedBackground ? .clear : .regular)
-        .shadow(color: theme.primary.opacity(glowPhase ? 0.4 : 0.1), radius: glowPhase ? 12 : 4)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                glowPhase = true
-            }
-            nudgePhase = true
-        }
-        .onTapGesture {
+        InlineFeeResult(title: LocalizationKeys.DisputeCategory.attorneyFee.localized,
+                        amount: result.fee) {
             viewModel.showResult = true
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
     }
 }
 

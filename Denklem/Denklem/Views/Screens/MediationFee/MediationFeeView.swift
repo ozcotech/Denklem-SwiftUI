@@ -142,12 +142,6 @@ struct MediationFeeView: View {
                         }
                     }
                 }
-                .onChange(of: viewModel.calculationResult == nil) { _, isCleared in
-                    // Reset card animation so it restarts when a new result appears
-                    guard isCleared else { return }
-                    glowPhase = false
-                    nudgePhase = false
-                }
             }
         }
         .onTapGesture {
@@ -339,52 +333,13 @@ struct MediationFeeView: View {
         viewModel.hasAgreement ? theme.success : theme.error
     }
 
-    // MARK: - Mediation Fee Card
-
-    @State private var glowPhase = false
-    @State private var nudgePhase = false
+    // MARK: - Mediation Fee Result
 
     private func mediationFeeCard(result: CalculationResult) -> some View {
-        HStack {
-            Spacer()
-
-            VStack(spacing: theme.spacingXS) {
-                Text(LocalizationKeys.Result.mediationFee.localized)
-                    .font(theme.footnote)
-                    .fontWeight(.medium)
-                    .foregroundStyle(theme.textSecondary)
-
-                Text(LocalizationHelper.formatCurrency(result.amount))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(theme.primary)
-            }
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .font(theme.footnote)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textSecondary)
-                .offset(x: nudgePhase ? 3 : 0)
-                .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: nudgePhase)
-        }
-        .padding(.vertical, theme.spacingM)
-        .padding(.horizontal, theme.spacingL)
-        .contentShape(Capsule())
-        .glassEffect(isAnimatedBackground ? .clear : .regular)
-        .shadow(color: theme.primary.opacity(glowPhase ? 0.4 : 0.1), radius: glowPhase ? 12 : 4)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                glowPhase = true
-            }
-            nudgePhase = true
-        }
-        .onTapGesture {
+        InlineFeeResult(title: LocalizationKeys.Result.mediationFee.localized,
+                        amount: result.amount) {
             viewModel.showResult = true
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
     }
 }
 

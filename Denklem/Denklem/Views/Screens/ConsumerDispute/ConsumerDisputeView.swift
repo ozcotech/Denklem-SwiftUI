@@ -193,53 +193,13 @@ struct ConsumerDisputeView: View {
         }
     }
 
-    // MARK: - Inline Result Card
-
-    @State private var nudgePhase = false
-    @State private var glowPhase = false
+    // MARK: - Inline Result
 
     private func inlineResultCard(result: ConsumerDisputeResult) -> some View {
-        HStack {
-            Spacer()
-
-            VStack(spacing: theme.spacingXS) {
-                Text(LocalizationKeys.Result.mediationFee.localized)
-                    .font(theme.footnote)
-                    .fontWeight(.medium)
-                    .foregroundStyle(theme.textSecondary)
-
-                Text(LocalizationHelper.formatCurrency(result.totalFee))
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(theme.primary)
-            }
-
-            Spacer()
-
-            Image(systemName: "chevron.right")
-                .font(theme.footnote)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textSecondary)
-                .offset(x: nudgePhase ? 3 : 0)
-                .animation(.easeInOut(duration: 0.8).repeatForever(autoreverses: true), value: nudgePhase)
-                .accessibilityHidden(true)
-        }
-        .padding(.vertical, theme.spacingM)
-        .padding(.horizontal, theme.spacingL)
-        .contentShape(Capsule())
-        .glassEffect(isAnimatedBackground ? .clear : .regular)
-        .shadow(color: theme.primary.opacity(glowPhase ? 0.4 : 0.1), radius: glowPhase ? 12 : 4)
-        .onAppear {
-            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                glowPhase = true
-            }
-            nudgePhase = true
-        }
-        .onTapGesture {
+        InlineFeeResult(title: LocalizationKeys.Result.mediationFee.localized,
+                        amount: result.totalFee) {
             viewModel.showResults = true
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
     }
 }
 
