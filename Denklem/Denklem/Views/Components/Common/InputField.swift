@@ -52,7 +52,7 @@ struct InputField<FocusValue: Hashable>: View {
             .foregroundStyle(theme.textPrimary)
             .keyboardType(keyboardType)
             .textFieldStyle(.plain)
-            .multilineTextAlignment(.center)
+            .multilineTextAlignment(.leading)
             .focused(focus, equals: focusValue)
             // Horizontal padding only: the fixed height already centres the text
             .padding(.horizontal, theme.spacingM)

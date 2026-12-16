@@ -18,6 +18,9 @@ struct ToggleButtonPair: View {
     @Environment(\.theme) private var theme
     @AppStorage("isAnimatedBackground") private var isAnimatedBackground = false
 
+    /// Strength of the color tint on the selected row's glass
+    private static let selectedTintOpacity: Double = 0.15
+
     var body: some View {
         HStack(spacing: theme.spacingS) {
             toggleButton(
@@ -44,12 +47,15 @@ struct ToggleButtonPair: View {
         selectedColor: Color?,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        let fill = selectedColor ?? theme.primary
+
+        return Button(action: action) {
             HStack(spacing: theme.spacingXS) {
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(theme.body)
-                    .foregroundStyle(isSelected ? (selectedColor ?? theme.primary) : theme.textSecondary)
-                    .accessibilityHidden(true)
+                // Circle checkbox under a clear glass cap (hidden from VoiceOver: the button speaks)
+                GlassCheckbox(isChecked: isSelected,
+                              shape: .circle,
+                              size: .medium,
+                              color: fill)
 
                 Text(title)
                     .font(theme.subheadline)
@@ -62,9 +68,13 @@ struct ToggleButtonPair: View {
             .frame(maxWidth: .infinity)
             .frame(height: 40)
             .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
+            // Selected row: a light tint of the checkbox color on the glass
+            .glassEffect((isAnimatedBackground ? Glass.clear : Glass.regular)
+                .tint(isSelected ? fill.opacity(Self.selectedTintOpacity) : nil))
+            .animation(.snappy(duration: 0.25), value: isSelected)
         }
-        .buttonStyle(.plain)
+        // Passes the press to the checkbox, whose glass cap swells
+        .buttonStyle(GlassCheckboxButtonStyle())
         .accessibilityLabel(title)
         .accessibilityValue(isSelected ? LocalizationKeys.Accessibility.selected.localized : LocalizationKeys.Accessibility.notSelected.localized)
         .accessibilityHint(LocalizationKeys.Accessibility.checkboxHint.localized)
