@@ -69,6 +69,8 @@ final class DenklemTests: XCTestCase {
             XCTAssertLessThanOrEqual(layout.totalHeight, availableHeight + 0.001, "fits in \(availableHeight) pt")
             XCTAssertGreaterThanOrEqual(layout.rowHeight, DisputeCategoryLayout.minRowHeight)
             XCTAssertTrue(DisputeCategoryLayout.cardHeightRange.contains(layout.cardHeight))
+            // The blue and green groups stand apart by a wider gap than the rows
+            XCTAssertGreaterThan(layout.groupSpacing, layout.rowSpacing)
             // Tile and two title lines fit inside the button (glass padding excluded)…
             let inner = layout.rowHeight - DisputeCategoryLayout.glassVerticalPadding
             XCTAssertLessThanOrEqual(layout.buttonContentHeight, inner + 0.001, "button content fits in \(availableHeight) pt")

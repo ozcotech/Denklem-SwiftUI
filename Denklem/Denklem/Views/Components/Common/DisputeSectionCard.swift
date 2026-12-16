@@ -7,7 +7,8 @@
 
 import SwiftUI
 
-/// The 2-column button grid of the Calculations screen. Sizes come from DisputeCategoryLayout.
+/// The 2-column button grid of the Calculations screen, in two groups (blue rows, green rows)
+/// with a wider gap between them. Sizes come from DisputeCategoryLayout.
 @available(iOS 26.0, *)
 struct DisputeSectionCard: View {
     @Environment(\.theme) private var theme
@@ -18,10 +19,25 @@ struct DisputeSectionCard: View {
     let layout: DisputeCategoryLayout
     let onCategoryTap: (DisputeCategoryType) -> Void
 
+    /// Buttons per group: two columns × rows per group
+    private static let groupSize = 2 * DisputeCategoryLayout.rowsPerGroup
+
     var body: some View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
+        // Indexes run over the whole list, so the row colors stay the same in both groups
+        let indexed = Array(categories.enumerated())
+
+        VStack(spacing: layout.groupSpacing) {
+            ForEach(Array(stride(from: 0, to: indexed.count, by: Self.groupSize)), id: \.self) { start in
+                buttonGrid(Array(indexed[start..<min(start + Self.groupSize, indexed.count)]))
+            }
+        }
+    }
+
+    /// One group: rows of two buttons
+    private func buttonGrid(_ items: [(offset: Int, element: DisputeCategoryType)]) -> some View {
         LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: layout.rowSpacing),
@@ -29,7 +45,7 @@ struct DisputeSectionCard: View {
             ],
             spacing: layout.rowSpacing
         ) {
-            ForEach(Array(categories.enumerated()), id: \.element) { index, category in
+            ForEach(items, id: \.element) { index, category in
                 RectangleButton(
                     // Time shows today's date on its calendar icon
                     systemImage: category.capsuleSystemImage,
@@ -50,14 +66,11 @@ struct DisputeSectionCard: View {
         }
     }
 
-    /// Rows that use the app's blue; the rows below them are green
-    private static let primaryRowCount = 2
-
-    /// Icon color by row: the first two rows vivid blue (theme.iconBlue), the last two green
-    /// (theme.success, the green of the agreement cables on the mediation fee screen).
+    /// Icon color by group: the first group's rows vivid blue (theme.iconBlue), the second group's
+    /// green (theme.success, the green of the agreement cables on the mediation fee screen).
     /// Also used by the onboarding's miniature of this screen.
     static func iconColor(at index: Int, theme: ThemeProtocol) -> Color {
-        index / 2 < primaryRowCount ? theme.iconBlue : theme.success
+        index < groupSize ? theme.iconBlue : theme.success
     }
 
     /// Returns the VoiceOver hint for a category. Most categories rely on their displayed

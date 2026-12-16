@@ -22,6 +22,10 @@ struct DisputeCategoryLayout {
     /// Button rows below the Mediation Fee card (2 columns)
     static let rowCount = 4
 
+    /// The rows come in groups (blue rows, then green rows) with a wider gap between the groups
+    static let rowsPerGroup = 2
+    static var groupCount: Int { rowCount / rowsPerGroup }
+
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
     /// text and tiles grow between them
     static let growthHeights: ClosedRange<CGFloat> = 510...707
@@ -85,6 +89,10 @@ struct DisputeCategoryLayout {
     let sectionSpacing: CGFloat
     /// Between the button rows; also the column gap, so the buttons form an even grid
     let rowSpacing: CGFloat
+    /// Between the blue and the green group: the same as between the card and the buttons,
+    /// a little wider than rowSpacing, so the groups stand apart without a line or a header
+    /// (user's choice; 24 pt was too wide)
+    let groupSpacing: CGFloat
     let topPadding: CGFloat
     let bottomPadding: CGFloat
 
@@ -101,10 +109,17 @@ struct DisputeCategoryLayout {
     init(availableHeight: CGFloat, theme: ThemeProtocol) {
         sectionSpacing = theme.spacingM
         rowSpacing = theme.spacingS + theme.spacingXS
-        topPadding = theme.spacingXS
-        bottomPadding = theme.spacingS
+        groupSpacing = sectionSpacing
+        // Card right under the navigation bar (going higher would put it under the bar's soft
+        // edge); the last row keeps the same 16 pt from the tab bar as the other section gaps
+        topPadding = 0
+        bottomPadding = sectionSpacing
         tileSpacing = theme.spacingS
-        fixedHeight = topPadding + sectionSpacing + rowSpacing * CGFloat(Self.rowCount - 1) + bottomPadding
+        // Row gaps inside the groups, then the wider gaps between the groups
+        fixedHeight = topPadding + sectionSpacing
+            + rowSpacing * CGFloat(Self.rowCount - Self.groupCount)
+            + groupSpacing * CGFloat(Self.groupCount - 1)
+            + bottomPadding
 
         // 1. Text and tile by screen size, title in half points
         let growth = Self.clamp(

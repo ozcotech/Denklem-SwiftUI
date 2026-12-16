@@ -286,11 +286,11 @@ private struct OpenCalculationIllustration: View {
             mediationCard
                 .modifier(TapHint(isActive: step == 1 || reduceMotion, cornerRadius: 12))
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 5), GridItem(.flexible())], spacing: 5) {
-                ForEach(Array(DisputeCategoryViewModel.calculationCategories.enumerated()), id: \.element) { index, category in
-                    miniButton(systemImage: category.capsuleSystemImage,
-                               color: DisputeSectionCard.iconColor(at: index, theme: theme))
-                }
+            // Blue group, slightly wider gap, green group (as on the screen)
+            VStack(spacing: 7) {
+                let groupSize = 2 * DisputeCategoryLayout.rowsPerGroup
+                miniGrid(Array(categories.prefix(groupSize)))
+                miniGrid(Array(categories.dropFirst(groupSize)))
             }
 
             Spacer(minLength: 0)
@@ -338,6 +338,20 @@ private struct OpenCalculationIllustration: View {
                 .padding(5)
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    /// The screen's buttons with their indexes (the row colors follow the index)
+    private var categories: [(offset: Int, element: DisputeCategoryType)] {
+        Array(DisputeCategoryViewModel.calculationCategories.enumerated())
+    }
+
+    private func miniGrid(_ items: [(offset: Int, element: DisputeCategoryType)]) -> some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 5), GridItem(.flexible())], spacing: 5) {
+            ForEach(items, id: \.element) { index, category in
+                miniButton(systemImage: category.capsuleSystemImage,
+                           color: DisputeSectionCard.iconColor(at: index, theme: theme))
+            }
+        }
     }
 
     /// One small button: tinted icon tile and two bars in place of the title
