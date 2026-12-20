@@ -259,13 +259,13 @@ struct MediationFeeView: View {
                      ?? LocalizationKeys.DisputeType.selectPrompt.localized)
                     .font(theme.subheadline)
                     .fontWeight(.medium)
-                    .accentText(viewModel.selectedDisputeType != nil)
+                    .menuText(isChosen: viewModel.selectedDisputeType != nil)
 
                 Spacer()
 
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
-                    .accentText()
+                    .menuText()
             }
             .padding(.horizontal, theme.spacingM)
             .padding(.vertical, theme.spacingM)

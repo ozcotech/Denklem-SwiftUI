@@ -431,11 +431,11 @@ private struct EnterDetailsIllustration: View {
                     Text(OnboardingViewModel.exampleDisputeType.displayName)
                         .font(theme.subheadline)
                         .fontWeight(.medium)
-                        .foregroundStyle(theme.primary)
+                        .menuText()
                     Spacer()
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2)
-                        .foregroundStyle(theme.primary)
+                        .menuText()
                 }
                 .padding(.horizontal, theme.spacingM)
                 .frame(height: theme.buttonHeight)

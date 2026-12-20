@@ -61,11 +61,11 @@ struct YearPickerSection<Year: YearPickerOption>: View {
                     Text(selectedDisplayText ?? selectedYear.displayName)
                         .font(theme.subheadline)
                         .fontWeight(.medium)
-                        .accentText()
+                        .menuText()
 
                     Image(systemName: "chevron.down")
                         .font(.caption2)
-                        .accentText()
+                        .menuText()
                 }
                 .padding(.horizontal, theme.spacingS)
                 .padding(.vertical, theme.spacingXS)

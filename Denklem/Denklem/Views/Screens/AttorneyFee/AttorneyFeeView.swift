@@ -265,13 +265,13 @@ struct AttorneyFeeView: View {
                      ?? LocalizationKeys.AttorneyFee.selectCourt.localized)
                     .font(theme.subheadline)
                     .fontWeight(.medium)
-                    .accentText(viewModel.selectedCourtType != nil)
+                    .menuText(isChosen: viewModel.selectedCourtType != nil)
 
                 Spacer()
 
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption2)
-                    .accentText()
+                    .menuText()
             }
             .padding(.horizontal, theme.spacingM)
             .padding(.vertical, theme.spacingM)

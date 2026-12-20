@@ -68,23 +68,39 @@ private struct AnimatedBackgroundModifier: ViewModifier {
 
 // MARK: - Accent Text Modifier
 
-/// Text in the primary color (selected menu values, the amount under the Calculate button).
+/// Large text in the primary color (the amount under the Calculate button).
 /// Light mode with the animated sky: the light blue would vanish on the blue sky, so the text is
 /// white with a soft shadow. Everywhere else (dark mode, plain background) it is theme.primary.
-/// `isAccent` false (nothing chosen in the menu yet): the secondary text color.
 @available(iOS 26.0, *)
 private struct AccentTextModifier: ViewModifier {
     @Environment(\.theme) private var theme
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
-    let isAccent: Bool
+    func body(content: Content) -> some View {
+        let isOnLightSky = isAnimatedBackground && colorScheme == .light
+        content
+            .foregroundStyle(isOnLightSky ? Color.white : theme.primary)
+            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 2, y: 1)
+    }
+}
+
+// MARK: - Menu Text Modifier
+
+/// Text and chevron of the dropdown menus (tariff year, dispute type, court, payer).
+/// Light mode: black like the other form texts — neither the light blue nor white is readable enough
+/// at this size on the pale glass. Dark mode: theme.primary.
+/// `isChosen` false (nothing chosen in the menu yet): the secondary text color.
+@available(iOS 26.0, *)
+private struct MenuTextModifier: ViewModifier {
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    let isChosen: Bool
 
     func body(content: Content) -> some View {
-        let isOnLightSky = isAccent && isAnimatedBackground && colorScheme == .light
-        content
-            .foregroundStyle(!isAccent ? theme.textSecondary : isOnLightSky ? Color.white : theme.primary)
-            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 2, y: 1)
+        content.foregroundStyle(!isChosen ? theme.textSecondary
+                                : colorScheme == .light ? theme.textPrimary : theme.primary)
     }
 }
 
@@ -98,9 +114,14 @@ extension View {
         modifier(AnimatedBackgroundModifier())
     }
 
-    /// Primary-colored text that stays readable on the animated sky (see AccentTextModifier).
-    func accentText(_ isAccent: Bool = true) -> some View {
-        modifier(AccentTextModifier(isAccent: isAccent))
+    /// Large primary-colored text that stays readable on the animated sky (see AccentTextModifier).
+    func accentText() -> some View {
+        modifier(AccentTextModifier())
+    }
+
+    /// Text or chevron of a dropdown menu: black in light mode, primary in dark mode (see MenuTextModifier).
+    func menuText(isChosen: Bool = true) -> some View {
+        modifier(MenuTextModifier(isChosen: isChosen))
     }
 
     /// Injects theme into the view hierarchy
