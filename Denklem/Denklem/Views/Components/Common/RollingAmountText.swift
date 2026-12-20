@@ -9,8 +9,10 @@ import SwiftUI
 
 // MARK: - Rolling Amount Text
 /// Currency amount whose digits roll into place, from top to bottom, when it appears or changes.
-/// Uses Apple's own rolling digits (`numericText`): the card appears with every digit at 0,
-/// then each digit turns to its value. Reduce Motion: the amount simply appears.
+/// Uses Apple's own rolling digits (`numericText`): the amount appears with every digit at 0, then the
+/// digits turn to their value one after the other, from left to right (the size of the fee is readable first).
+/// The whole run takes less than a second, however long the amount is.
+/// Reduce Motion: the amount simply appears.
 @available(iOS 26.0, *)
 struct RollingAmountText: View {
     let amount: Double
@@ -20,8 +22,13 @@ struct RollingAmountText: View {
     /// What is on screen; starts as the amount with every digit at 0
     @State private var display: String
 
-    /// Lets the card fade in before the digits start to turn
-    private static let startDelay: Duration = .milliseconds(200)
+    /// Lets the amount fade in before the digits start to turn
+    private static let startDelay: Duration = .milliseconds(120)
+    /// Time between two digits, shortened for long amounts so that the last digit starts in time
+    private static let digitDelay: Duration = .milliseconds(50)
+    private static let lastDigitStart: Duration = .milliseconds(350)
+    /// Time one digit needs to turn
+    private static let turnDuration = 0.45
 
     init(amount: Double) {
         self.amount = amount
@@ -33,6 +40,8 @@ struct RollingAmountText: View {
         let final = LocalizationHelper.formatCurrency(amount)
 
         Text(display)
+            // Same width for every digit: the centered amount stands still while the digits turn
+            .monospacedDigit()
             .contentTransition(.numericText(countsDown: true))
             // VoiceOver reads the real amount, never the zeros
             .accessibilityLabel(final)
@@ -44,10 +53,32 @@ struct RollingAmountText: View {
                 }
                 try? await Task.sleep(for: Self.startDelay)
                 guard !Task.isCancelled else { return }
-                withAnimation(.smooth(duration: 0.8)) {
-                    display = final
-                }
+                await roll(to: final)
             }
+    }
+
+    /// Turns the digits that differ from what is on screen, from left to right
+    private func roll(to final: String) async {
+        let target = Array(final)
+        // Other length (other amount or currency format): start again with every digit at 0
+        var shown = Array(display.count == target.count ? display : Self.zeroed(final))
+        // Separators and the currency sign are right from the start, only digits turn
+        for index in target.indices where !target[index].isNumber || !shown[index].isNumber {
+            shown[index] = target[index].isNumber ? "0" : target[index]
+        }
+
+        let turning = target.indices.filter { shown[$0] != target[$0] }
+        let delay = min(Self.digitDelay, Self.lastDigitStart / max(turning.count - 1, 1))
+        for index in turning {
+            shown[index] = target[index]
+            withAnimation(.smooth(duration: Self.turnDuration)) {
+                display = String(shown)
+            }
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+        }
+        // Nothing left to turn, e.g. only the separators changed
+        if display != final { display = final }
     }
 
     /// Same text with every digit replaced by 0 ("₺12.345,67" → "₺00.000,00")
