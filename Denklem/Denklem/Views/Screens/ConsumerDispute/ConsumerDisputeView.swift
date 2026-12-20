@@ -158,13 +158,13 @@ struct ConsumerDisputeView: View {
                     Text(viewModel.paymentResponsibility.displayName)
                         .font(theme.subheadline)
                         .fontWeight(.medium)
-                        .foregroundStyle(theme.primary)
+                        .accentText()
 
                     Spacer()
 
                     Image(systemName: "chevron.up.chevron.down")
                         .font(.caption2)
-                        .foregroundStyle(theme.primary)
+                        .accentText()
                         .accessibilityHidden(true)
                 }
                 .padding(.horizontal, theme.spacingM)

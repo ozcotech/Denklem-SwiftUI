@@ -12,14 +12,15 @@ import CoreGraphics
 /// - Text and icon tiles grow from iPhone SE to iPhone Air (they cannot grow more: the width is used up).
 /// - Button rows are only as tall as their content needs plus some air, so there are no empty bands
 ///   inside the buttons (as in the reference: tile and title with even margins).
-/// - The Mediation Fee card takes the rest of the height (up to a share of the screen),
-///   so nothing scrolls on iPhone SE and nothing is left empty on large phones.
+/// - The header (the visible photo with the Mediation Fee card at its lower end) takes the rest of
+///   the height (up to a share of the screen), so nothing scrolls on iPhone SE and nothing is left
+///   empty on large phones.
 @available(iOS 26.0, *)
 struct DisputeCategoryLayout {
 
     // MARK: - Limits
 
-    /// Button rows below the Mediation Fee card (2 columns)
+    /// Button rows below the header (2 columns)
     static let rowCount = 4
 
     /// The rows come in groups (blue rows, then green rows) with a wider gap between the groups
@@ -53,9 +54,12 @@ struct DisputeCategoryLayout {
     /// Lowest button height, whatever the screen
     static let minRowHeight: CGFloat = 64
 
-    /// Mediation Fee card: at most this share of the available height; extra height goes to the rows
-    static let cardMaxShare: CGFloat = 0.4
-    static let cardHeightRange: ClosedRange<CGFloat> = 110...300
+    /// Header: at most this share of the available height; extra height goes to the rows
+    static let headerMaxShare: CGFloat = 0.4
+    static let headerHeightRange: ClosedRange<CGFloat> = 110...300
+
+    /// The header photo ends this far below the Mediation Fee card
+    static let photoMargin: CGFloat = 12
 
     /// Corner radius of the buttons and the Mediation Fee card
     /// (softer than the theme's 20 pt, a little below the old 26 pt)
@@ -63,7 +67,9 @@ struct DisputeCategoryLayout {
 
     // MARK: - Sizes
 
-    let cardHeight: CGFloat
+    /// From the navigation bar to the lower edge of the header photo; the photo itself also runs
+    /// behind the navigation bar and the status bar
+    let headerHeight: CGFloat
     let rowHeight: CGFloat
 
     /// Button content
@@ -78,18 +84,19 @@ struct DisputeCategoryLayout {
         max(tileSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
-    /// Mediation Fee card: title and subtitle in its glass capsule, round chevron (grow with the buttons)
+    /// Mediation Fee card: as tall as a button; title, subtitle and round chevron grow with the buttons
+    var cardHeight: CGFloat { min(rowHeight, headerHeight - Self.photoMargin) }
     var cardTitleFontSize: CGFloat { titleFontSize + 4 }
     var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
     var cardChevronSize: CGFloat { tileSize }
 
     // Gaps and padding, taken from the theme and used by the view as well
 
-    /// Between the card and the buttons
+    /// Between the header and the buttons
     let sectionSpacing: CGFloat
     /// Between the button rows; also the column gap, so the buttons form an even grid
     let rowSpacing: CGFloat
-    /// Between the blue and the green group: the same as between the card and the buttons,
+    /// Between the blue and the green group: the same as between the header and the buttons,
     /// a little wider than rowSpacing, so the groups stand apart without a line or a header
     /// (user's choice; 24 pt was too wide)
     let groupSpacing: CGFloat
@@ -101,7 +108,7 @@ struct DisputeCategoryLayout {
 
     /// Height of the whole content
     var totalHeight: CGFloat {
-        fixedHeight + cardHeight + rowHeight * CGFloat(Self.rowCount)
+        fixedHeight + headerHeight + rowHeight * CGFloat(Self.rowCount)
     }
 
     // MARK: - Initialization
@@ -110,8 +117,7 @@ struct DisputeCategoryLayout {
         sectionSpacing = theme.spacingM
         rowSpacing = theme.spacingS + theme.spacingXS
         groupSpacing = sectionSpacing
-        // Card right under the navigation bar (going higher would put it under the bar's soft
-        // edge); the last row keeps the same 16 pt from the tab bar as the other section gaps
+        // The header starts right under the navigation bar; the last row keeps the same 16 pt from the tab bar as the other section gaps
         topPadding = 0
         bottomPadding = sectionSpacing
         tileSpacing = theme.spacingS
@@ -139,15 +145,15 @@ struct DisputeCategoryLayout {
             (Self.twoLineHeight(titleFontSize: title) + Self.glassVerticalPadding + 2 * Self.rowInset).rounded(.up)
         )
 
-        // 3. Card takes the rest, up to its share; rows take any extra
+        // 3. Header takes the rest, up to its share; rows take any extra
         let free = max(0, availableHeight - fixedHeight)
         let rows = CGFloat(Self.rowCount)
-        let cardRoom = min((availableHeight * Self.cardMaxShare).rounded(.down), free - rowNeed * rows)
-        let card = Self.clamp(cardRoom, to: Self.cardHeightRange)
+        let headerRoom = min((availableHeight * Self.headerMaxShare).rounded(.down), free - rowNeed * rows)
+        let header = Self.clamp(headerRoom, to: Self.headerHeightRange)
         // Whole points: no sub-pixel overflow after the screen rounds the frames
-        let row = max(Self.minRowHeight, ((free - card) / rows).rounded(.down))
+        let row = max(Self.minRowHeight, ((free - header) / rows).rounded(.down))
         rowHeight = row
-        cardHeight = Self.clamp((free - row * rows).rounded(.down), to: Self.cardHeightRange)
+        headerHeight = Self.clamp((free - row * rows).rounded(.down), to: Self.headerHeightRange)
     }
 
     private static func twoLineHeight(titleFontSize: CGFloat) -> CGFloat {

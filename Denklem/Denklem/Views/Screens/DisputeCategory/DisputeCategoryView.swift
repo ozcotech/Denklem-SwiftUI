@@ -43,7 +43,8 @@ struct DisputeCategoryView: View {
 
             ScrollView {
                 VStack(spacing: layout.sectionSpacing) {
-                    // Handshake photo card (texts come from here, so they follow language changes)
+                    // Glass card at the lower end of the header photo
+                    // (texts come from here, so they follow language changes)
                     MediationFeeCard(
                         title: DisputeCategoryType.mediationFee.displayName,
                         subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
@@ -53,8 +54,8 @@ struct DisputeCategoryView: View {
                         UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.selectCategory(.mediationFee)
                     }
-                    .frame(height: layout.cardHeight)
-                    .shadow(color: .black.opacity(0.18), radius: 8, y: 4)
+                    .padding(.bottom, DisputeCategoryLayout.photoMargin)
+                    .frame(height: layout.headerHeight, alignment: .bottom)
 
                     DisputeSectionCard(
                         categories: viewModel.calculationCategories,
@@ -66,6 +67,13 @@ struct DisputeCategoryView: View {
                 .padding(.top, layout.topPadding)
                 .padding(.bottom, layout.bottomPadding)
                 .frame(minHeight: geometry.size.height, alignment: .top)
+            }
+            // Handshake photo behind the status bar, the title and the card; stays in place
+            .background(alignment: .top) {
+                CalculationsHeaderPhoto(
+                    height: geometry.safeAreaInsets.top + layout.topPadding + layout.headerHeight
+                )
+                .ignoresSafeArea()
             }
         }
         .animatedBackground()

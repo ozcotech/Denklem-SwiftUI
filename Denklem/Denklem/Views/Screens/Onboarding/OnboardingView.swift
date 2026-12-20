@@ -275,16 +275,19 @@ private struct OpenCalculationIllustration: View {
         .clipShape(RoundedRectangle(cornerRadius: 28))
     }
 
-    /// The Calculations screen in miniature: the handshake card, then the 2 × 4 buttons
-    /// (icon tiles in the screen's row colors, bars in place of the titles)
+    /// The Calculations screen in miniature: the header photo with the glass card, then the 2 × 4
+    /// buttons (icon tiles in the screen's row colors, bars in place of the titles)
     private var toolsScreen: some View {
         VStack(spacing: 6) {
             Text(LocalizationKeys.Tools.title.localized)
                 .font(.system(size: 11, weight: .semibold))
                 .foregroundStyle(theme.textPrimary)
 
+            // Glass card at the lower end of the photo
             mediationCard
-                .modifier(TapHint(isActive: step == 1 || reduceMotion, cornerRadius: 12))
+                .modifier(TapHint(isActive: step == 1 || reduceMotion, cornerRadius: 9))
+                .padding(.bottom, 5)
+                .frame(height: 84, alignment: .bottom)
 
             // Blue group, slightly wider gap, green group (as on the screen)
             VStack(spacing: 7) {
@@ -299,45 +302,32 @@ private struct OpenCalculationIllustration: View {
         }
         .padding(12)
         .frame(width: 150, height: 300)
-        .background(theme.background, in: RoundedRectangle(cornerRadius: 28))
+        // Top padding 12 + title 13 + gap 6 + card area 84
+        .background(alignment: .top) { CalculationsHeaderPhoto(height: 115, bottomCornerRadius: 12) }
+        .background(theme.background)
+        .clipShape(RoundedRectangle(cornerRadius: 28))
         .overlay(RoundedRectangle(cornerRadius: 28).stroke(theme.outline.opacity(0.3), lineWidth: 1))
     }
 
-    /// Mediation Fee card: the photo, a dark fade at the bottom, the capsule with the title
-    /// and the white round chevron
+    /// Mediation Fee card: a light glass tone with the title and the white round chevron
     private var mediationCard: some View {
-        Color.clear
-            .frame(height: 84)
-            .overlay {
-                Image("MediationCardBackground")
-                    .resizable()
-                    .scaledToFill()
-                    .opacity(0.85)
-            }
-            .overlay {
-                LinearGradient(colors: [.clear, .black.opacity(0.5)], startPoint: .center, endPoint: .bottom)
-            }
-            .overlay(alignment: .bottom) {
-                HStack(spacing: 4) {
-                    Text(DisputeCategoryType.mediationFee.displayName)
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(.white)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 6, weight: .bold))
-                        .foregroundStyle(.black)
-                        .frame(width: 14, height: 14)
-                        .background(.white, in: Circle())
-                }
-                .padding(.leading, 7)
-                .padding(.trailing, 3)
-                .padding(.vertical, 3)
-                .background(.white.opacity(0.18), in: Capsule())
-                .padding(5)
-            }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+        HStack(spacing: 4) {
+            Text(DisputeCategoryType.mediationFee.displayName)
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 0)
+            Image(systemName: "chevron.right")
+                .font(.system(size: 6, weight: .bold))
+                .foregroundStyle(.black)
+                .frame(width: 14, height: 14)
+                .background(.white, in: Circle())
+        }
+        .padding(.horizontal, 7)
+        .frame(height: 28)
+        .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 9))
+        .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white.opacity(0.45), lineWidth: 0.5))
     }
 
     /// The screen's buttons with their indexes (the row colors follow the index)
@@ -372,6 +362,12 @@ private struct OpenCalculationIllustration: View {
         .padding(.horizontal, 5)
         .frame(height: 28)
         .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(alignment: .topTrailing) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: 4, weight: .bold))
+                .foregroundStyle(theme.textSecondary)
+                .padding(4)
+        }
         // Outline: in light mode the white button would vanish on the white screen
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.outline.opacity(0.3), lineWidth: 1))
     }

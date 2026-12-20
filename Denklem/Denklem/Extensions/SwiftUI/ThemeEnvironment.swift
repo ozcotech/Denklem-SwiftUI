@@ -66,6 +66,28 @@ private struct AnimatedBackgroundModifier: ViewModifier {
     }
 }
 
+// MARK: - Accent Text Modifier
+
+/// Text in the primary color (selected menu values, the amount under the Calculate button).
+/// Light mode with the animated sky: the light blue would vanish on the blue sky, so the text is
+/// white with a soft shadow. Everywhere else (dark mode, plain background) it is theme.primary.
+/// `isAccent` false (nothing chosen in the menu yet): the secondary text color.
+@available(iOS 26.0, *)
+private struct AccentTextModifier: ViewModifier {
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
+
+    let isAccent: Bool
+
+    func body(content: Content) -> some View {
+        let isOnLightSky = isAccent && isAnimatedBackground && colorScheme == .light
+        content
+            .foregroundStyle(!isAccent ? theme.textSecondary : isOnLightSky ? Color.white : theme.primary)
+            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 2, y: 1)
+    }
+}
+
 // MARK: - View Extension for Theme Injection
 
 @available(iOS 26.0, *)
@@ -75,6 +97,12 @@ extension View {
     func animatedBackground() -> some View {
         modifier(AnimatedBackgroundModifier())
     }
+
+    /// Primary-colored text that stays readable on the animated sky (see AccentTextModifier).
+    func accentText(_ isAccent: Bool = true) -> some View {
+        modifier(AccentTextModifier(isAccent: isAccent))
+    }
+
     /// Injects theme into the view hierarchy
     /// - Parameter theme: The theme to inject
     /// - Returns: View with theme injected
