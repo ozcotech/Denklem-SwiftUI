@@ -566,4 +566,96 @@ final class CalculationLockTests: XCTestCase {
         }
         XCTAssertNil(AttorneyFeeTariffContent.content(for: 2024))
     }
+
+    // MARK: - Legislation Documents (mediation tariffs shown in the app)
+
+    /// Official category titles of the first part → dispute types of the app.
+    /// A title that is not listed here fails the test: the tariff then has a new or renamed category.
+    /// Agricultural production has no row of its own: Art. 8 sends it to "Diğer tür uyuşmazlıklar".
+    private let firstPartTypes: [String: [DisputeType]] = [
+        "Aile Hukuku ile ilgili uyuşmazlıklar": [.family],
+        "Ticari uyuşmazlıklar": [.commercial],
+        "İşçi - İşveren uyuşmazlıkları": [.workerEmployer],
+        "Tüketici uyuşmazlıkları": [.consumer],
+        "Kira, Komşu Hakkı ve Kat Mülkiyeti uyuşmazlıkları": [.rent, .neighbor, .condominium],
+        "Ortaklığın Giderilmesi uyuşmazlıkları": [.partnershipDissolution],
+        "Diğer tür uyuşmazlıklar": [.other, .agriculturalProduction]
+    ]
+
+    /// Every mediation tariff year has its in-app text, and the amounts printed in that text are the
+    /// ones the app calculates with. Covers a new TariffYear automatically.
+    func testMediationTariffDocuments_matchCalculationValues() throws {
+        for tariffYear in TariffYear.allCases {
+            let year = tariffYear.rawValue
+            let tariff = tariffYear.getTariffProtocol()
+            let document = try XCTUnwrap(TariffDocumentContent.content(for: year), "\(year) text is missing")
+            XCTAssertEqual(document.year, year)
+            XCTAssertEqual(document.effectiveDate, "1 Ocak \(year)")
+            XCTAssertEqual(document.articles.map(\.number), Array(1...11), "\(year) articles")
+            XCTAssertTrue(document.articles.last?.paragraphs.first?.contains("1/1/\(year)") == true, "\(year) Art. 11")
+
+            // Part 1: hourly rate per party (2 parties), then the hourly fee of the other party tiers
+            var coveredTypes: [DisputeType] = []
+            for category in document.firstPartCategories {
+                let types = try XCTUnwrap(firstPartTypes[category.title], "\(year) unknown category: \(category.title)")
+                let amounts = category.tiers.flatMap { amountsInTL($0.amount) }
+                XCTAssertEqual(amounts.count, 4, "\(year) \(category.title) tiers")
+                for type in types {
+                    XCTAssertEqual(amounts.first, tariff.hourlyRates[type.rawValue], "\(year) \(type) hourly")
+                    XCTAssertEqual([amounts[0] * 2] + amounts.dropFirst(), tariff.fixedFees[type.rawValue],
+                                   "\(year) \(type) party tiers")
+                }
+                coveredTypes += types
+            }
+            XCTAssertEqual(Set(coveredTypes), Set(DisputeType.allCases), "\(year) every dispute type has a row")
+
+            // Part 2: the text lists the width of each bracket, the app uses cumulative upper limits
+            var limit = 0.0
+            XCTAssertEqual(document.secondPartBrackets.count, tariff.brackets.count, "\(year) bracket count")
+            for (row, bracket) in zip(document.secondPartBrackets, tariff.brackets) {
+                let amount = try XCTUnwrap(amountsInTL(row.description).first, "\(year) \(row.description)")
+                if bracket.limit == .infinity {
+                    XCTAssertEqual(amount, limit, "\(year) last bracket starts where the previous one ends")
+                } else {
+                    limit += amount
+                    XCTAssertEqual(bracket.limit, limit, "\(year) bracket \(row.number) limit")
+                }
+                let rate = row.singleRate.filter { $0 != "%" && $0 != " " }.replacingOccurrences(of: ",", with: ".")
+                XCTAssertEqual(bracket.rate, try XCTUnwrap(Double(rate)) / 100, accuracy: 1e-9,
+                               "\(year) bracket \(row.number) rate")
+            }
+
+            // Art. 7: serial disputes (7/4), then the minimum fees (7/6 and 7/7), in this order
+            let article7 = try XCTUnwrap(document.articles.first { $0.number == 7 })
+            XCTAssertEqual(article7.paragraphs.flatMap(amountsInTL), [
+                tariff.serialCommercialFeePerFile,
+                tariff.serialNonCommercialFeePerFile,
+                try XCTUnwrap(tariff.minimumFees["commercial"]),
+                try XCTUnwrap(tariff.minimumFees["general"])
+            ], "\(year) Art. 7 amounts")
+        }
+        XCTAssertNil(TariffDocumentContent.content(for: 2024))
+    }
+
+    /// Every mediation tariff year is listed once on the Legislation screen, with the gazette date of its text
+    @MainActor
+    func testMediationTariffDocuments_listedOnLegislationScreen() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("LegislationViewModel requires iOS 26") }
+        let listed = LegislationViewModel().documents.filter { $0.type == .tariff }
+        XCTAssertEqual(listed.map(\.year).sorted(), TariffYear.allCases.map(\.rawValue).sorted())
+
+        for entry in listed {
+            let document = try XCTUnwrap(TariffDocumentContent.content(for: entry.year), "\(entry.year)")
+            XCTAssertTrue(entry.title.contains(String(entry.year)), "\(entry.year) title: \(entry.title)")
+            XCTAssertTrue(document.gazetteInfo.hasPrefix(entry.subtitle + ","), "\(entry.year) date: \(entry.subtitle)")
+            XCTAssertNotNil(entry.url.flatMap(URL.init(string:)), "\(entry.year) link")
+        }
+    }
+
+    /// Amounts written as "1.130,00 TL" in an official text, in reading order
+    private func amountsInTL(_ text: String) -> [Double] {
+        text.matches(of: #/([0-9.]+),([0-9]{2}) TL/#).compactMap {
+            Double($0.output.1.replacingOccurrences(of: ".", with: "") + "." + $0.output.2)
+        }
+    }
 }
