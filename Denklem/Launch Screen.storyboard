@@ -21,6 +21,12 @@
                             <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="sPc-Tt-001" userLabel="Title Position (distance above the centre, follows the photo)">
                                 <rect key="frame" x="0.0" y="159" width="402" height="278"/>
                             </view>
+                            <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="dUo-Wd-001" userLabel="Short Screen Guard 1 (1.73 x screen width, from the top)">
+                                <rect key="frame" x="0.0" y="0.0" width="402" height="696"/>
+                            </view>
+                            <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="dUo-Ht-001" userLabel="Short Screen Guard 2 (iPhone Duo: title at least 240 below its top; no effect on taller iPhones)">
+                                <rect key="frame" x="0.0" y="-396.66666666666669" width="402" height="1092.6666666666667"/>
+                            </view>
                             <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchTitle" translatesAutoresizingMaskIntoConstraints="NO" id="tTl-Im-001" userLabel="Title">
                                 <rect key="frame" x="42" y="117" width="318" height="84"/>
                             </imageView>
@@ -37,7 +43,16 @@
                             <constraint firstItem="sPc-Tt-001" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="sPc-Bt-001"/>
                             <constraint firstItem="sPc-Tt-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.6925" id="sPc-Ht-001"/>
                             <constraint firstItem="tTl-Im-001" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="tTl-Cx-001"/>
-                            <constraint firstItem="tTl-Im-001" firstAttribute="centerY" secondItem="sPc-Tt-001" secondAttribute="top" id="tTl-Cy-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="centerY" secondItem="sPc-Tt-001" secondAttribute="top" priority="900" id="tTl-Cy-001"/>
+                            <constraint firstItem="dUo-Wd-001" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="dUo-Wt-001"/>
+                            <constraint firstItem="dUo-Wd-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="dUo-Wl-001"/>
+                            <constraint firstAttribute="trailing" secondItem="dUo-Wd-001" secondAttribute="trailing" id="dUo-Wr-001"/>
+                            <constraint firstItem="dUo-Wd-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="1.73125" id="dUo-Wh-001"/>
+                            <constraint firstItem="dUo-Ht-001" firstAttribute="bottom" secondItem="dUo-Wd-001" secondAttribute="bottom" id="dUo-Hb-001"/>
+                            <constraint firstItem="dUo-Ht-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="dUo-Hl-001"/>
+                            <constraint firstAttribute="trailing" secondItem="dUo-Ht-001" secondAttribute="trailing" id="dUo-Hr-001"/>
+                            <constraint firstItem="dUo-Ht-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="height" multiplier="1.25" id="dUo-Hh-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="centerY" relation="greaterThanOrEqual" secondItem="dUo-Ht-001" secondAttribute="top" constant="240" id="tTl-Cy-002"/>
                             <constraint firstItem="tTl-Im-001" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.79" id="tTl-Wd-001"/>
                             <constraint firstItem="tTl-Im-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.2105" id="tTl-Ht-001"/>
                         </constraints>
