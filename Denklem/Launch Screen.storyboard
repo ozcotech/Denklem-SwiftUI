@@ -15,35 +15,31 @@
                         <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="" textAlignment="center" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" minimumFontSize="9" translatesAutoresizingMaskIntoConstraints="NO" id="obG-Y5-kRd">
-                                <rect key="frame" x="0.0" y="854" width="402" height="0.0"/>
-                                <fontDescription key="fontDescription" type="system" pointSize="17"/>
-                                <color key="textColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <label opaque="NO" clipsSubviews="YES" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Denklem" textAlignment="center" lineBreakMode="middleTruncation" baselineAdjustment="alignBaselines" minimumFontSize="18" translatesAutoresizingMaskIntoConstraints="NO" id="GJd-Yh-RWb">
-                                <rect key="frame" x="0.0" y="271" width="402" height="43"/>
-                                <fontDescription key="fontDescription" type="boldSystem" pointSize="36"/>
-                                <color key="textColor" red="0.0" green="0.0" blue="0.0" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="j03-ii-B8F">
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchBackground" translatesAutoresizingMaskIntoConstraints="NO" id="j03-ii-B8F" userLabel="Photo">
                                 <rect key="frame" x="0.0" y="0.0" width="402" height="874"/>
+                            </imageView>
+                            <view hidden="YES" userInteractionEnabled="NO" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="sPc-Tt-001" userLabel="Title Position (distance above the centre, follows the photo)">
+                                <rect key="frame" x="0.0" y="159" width="402" height="278"/>
+                            </view>
+                            <imageView userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="LaunchTitle" translatesAutoresizingMaskIntoConstraints="NO" id="tTl-Im-001" userLabel="Title">
+                                <rect key="frame" x="42" y="117" width="318" height="84"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Bcu-3y-fUS"/>
                         <color key="backgroundColor" red="1" green="1" blue="1" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="j03-ii-B8F" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="3Bi-X7-7ra"/>
-                            <constraint firstItem="Bcu-3y-fUS" firstAttribute="centerX" secondItem="obG-Y5-kRd" secondAttribute="centerX" id="5cz-MP-9tL"/>
-                            <constraint firstAttribute="bottomMargin" secondItem="j03-ii-B8F" secondAttribute="bottom" constant="-68" id="Fvy-lN-och"/>
-                            <constraint firstItem="j03-ii-B8F" firstAttribute="leading" secondItem="GJd-Yh-RWb" secondAttribute="leading" id="Oai-AN-nPd"/>
-                            <constraint firstItem="Bcu-3y-fUS" firstAttribute="centerX" secondItem="GJd-Yh-RWb" secondAttribute="centerX" id="Q3B-4B-g5h"/>
-                            <constraint firstItem="obG-Y5-kRd" firstAttribute="leading" secondItem="Bcu-3y-fUS" secondAttribute="leading" symbolic="YES" id="SfN-ll-jLj"/>
-                            <constraint firstAttribute="bottom" secondItem="obG-Y5-kRd" secondAttribute="bottom" constant="20" id="Y44-ml-fuU"/>
-                            <constraint firstItem="GJd-Yh-RWb" firstAttribute="centerY" secondItem="Ze5-6b-2t3" secondAttribute="bottom" multiplier="1/3" constant="1" id="moa-c2-u7t"/>
-                            <constraint firstItem="j03-ii-B8F" firstAttribute="trailing" secondItem="GJd-Yh-RWb" secondAttribute="trailing" id="vzF-GB-lRt"/>
-                            <constraint firstItem="GJd-Yh-RWb" firstAttribute="leading" secondItem="Bcu-3y-fUS" secondAttribute="leading" symbolic="YES" id="x7j-FC-K8j"/>
+                            <constraint firstItem="j03-ii-B8F" firstAttribute="top" secondItem="Ze5-6b-2t3" secondAttribute="top" id="pHt-Tp-001"/>
+                            <constraint firstAttribute="bottom" secondItem="j03-ii-B8F" secondAttribute="bottom" id="pHt-Bt-001"/>
+                            <constraint firstItem="j03-ii-B8F" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="pHt-Ld-001"/>
+                            <constraint firstAttribute="trailing" secondItem="j03-ii-B8F" secondAttribute="trailing" id="pHt-Tr-001"/>
+                            <constraint firstItem="sPc-Tt-001" firstAttribute="leading" secondItem="Ze5-6b-2t3" secondAttribute="leading" id="sPc-Ld-001"/>
+                            <constraint firstAttribute="trailing" secondItem="sPc-Tt-001" secondAttribute="trailing" id="sPc-Tr-001"/>
+                            <constraint firstItem="sPc-Tt-001" firstAttribute="bottom" secondItem="Ze5-6b-2t3" secondAttribute="centerY" id="sPc-Bt-001"/>
+                            <constraint firstItem="sPc-Tt-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.6925" id="sPc-Ht-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="centerX" secondItem="Ze5-6b-2t3" secondAttribute="centerX" id="tTl-Cx-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="centerY" secondItem="sPc-Tt-001" secondAttribute="top" id="tTl-Cy-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="width" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.79" id="tTl-Wd-001"/>
+                            <constraint firstItem="tTl-Im-001" firstAttribute="height" secondItem="Ze5-6b-2t3" secondAttribute="width" multiplier="0.2105" id="tTl-Ht-001"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -54,5 +50,6 @@
     </scenes>
     <resources>
         <image name="LaunchBackground" width="1242" height="2688"/>
+        <image name="LaunchTitle" width="345" height="92"/>
     </resources>
 </document>
