@@ -696,6 +696,7 @@ struct LocalizationKeys {
         static let calculatingStatus = "a11y.value.calculating"
         static let selected = "a11y.value.selected"
         static let notSelected = "a11y.value.not_selected"
+        static let requiredField = "a11y.value.required_field"
 
         // Announcements
         static let detailsExpanded = "a11y.announce.details_expanded"

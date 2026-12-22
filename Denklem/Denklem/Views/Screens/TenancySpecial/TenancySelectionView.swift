@@ -72,6 +72,9 @@ struct TenancySelectionView: View {
                     .padding(.horizontal, theme.spacingM)
                     .padding(.top, theme.spacingS)
                     .padding(.bottom, theme.spacingXXL)
+                    // On the whole column: the rows below make room smoothly while an input appears
+                    .animation(.glassAppear, value: viewModel.isEvictionSelected)
+                    .animation(.glassAppear, value: viewModel.isDeterminationSelected)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: focusedField) { _, newValue in
@@ -180,7 +183,8 @@ struct TenancySelectionView: View {
                     focus: $focusedField,
                     equals: .evictionAmount,
                     accessibilityLabel: LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
-                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
+                    isMissing: viewModel.isEvictionAmountMissing
                 )
                 .id(TenancySelectionFocusedField.evictionAmount)
                 .onChange(of: viewModel.evictionAmountText) { _, newValue in
@@ -188,10 +192,9 @@ struct TenancySelectionView: View {
                     viewModel.formatAmountInput(&value)
                     viewModel.evictionAmountText = value
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .glassAppear()
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isEvictionSelected)
     }
 
     // MARK: - Determination Section
@@ -213,7 +216,8 @@ struct TenancySelectionView: View {
                     focus: $focusedField,
                     equals: .determinationAmount,
                     accessibilityLabel: LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
-                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
+                    isMissing: viewModel.isDeterminationAmountMissing
                 )
                 .id(TenancySelectionFocusedField.determinationAmount)
                 .onChange(of: viewModel.determinationAmountText) { _, newValue in
@@ -221,10 +225,9 @@ struct TenancySelectionView: View {
                     viewModel.formatAmountInput(&value)
                     viewModel.determinationAmountText = value
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+                .glassAppear()
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isDeterminationSelected)
     }
 
     // MARK: - Checkbox Component
@@ -236,10 +239,11 @@ struct TenancySelectionView: View {
     ) -> some View {
         Button(action: action) {
             HStack(spacing: theme.spacingM) {
-                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                    .font(theme.title3)
-                    .foregroundStyle(isSelected ? theme.success : theme.textSecondary)
-                    .accessibilityHidden(true)
+                // Same round checkbox as the choices on the Dispute Type screen
+                GlassCheckbox(isChecked: isSelected,
+                              shape: .circle,
+                              size: .medium,
+                              color: theme.success)
 
                 VStack(alignment: .leading, spacing: theme.spacingXS) {
                     Text(type.displayName)
@@ -258,14 +262,18 @@ struct TenancySelectionView: View {
             .padding(theme.spacingM)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusM))
+            // Selected row: a light tint of the checkbox color on the glass
+            .glassEffect((isAnimatedBackground ? Glass.clear : Glass.regular)
+                .tint(isSelected ? theme.success.opacity(ToggleButtonPair.selectedTintOpacity) : nil),
+                         in: RoundedRectangle(cornerRadius: theme.cornerRadiusXL, style: .continuous))
         }
-        .buttonStyle(.plain)
+        // Passes the press to the checkbox, whose glass cap swells
+        .buttonStyle(GlassCheckboxButtonStyle())
         .accessibilityLabel(type.displayName)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
         .accessibilityRemoveTraits(isSelected ? [] : [.isSelected])
         .accessibilityHint(LocalizationKeys.Accessibility.checkboxHint.localized)
-        .animation(.easeInOut(duration: 0.2), value: isSelected)
+        .animation(.snappy(duration: 0.25), value: isSelected)
     }
 
     // MARK: - Error Message

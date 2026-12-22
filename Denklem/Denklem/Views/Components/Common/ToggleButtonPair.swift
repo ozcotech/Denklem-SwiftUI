@@ -18,8 +18,8 @@ struct ToggleButtonPair: View {
     @Environment(\.theme) private var theme
     @AppStorage("isAnimatedBackground") private var isAnimatedBackground = false
 
-    /// Strength of the color tint on the selected row's glass
-    private static let selectedTintOpacity: Double = 0.15
+    /// Strength of the color tint on the selected row's glass (also used by the tenancy rows)
+    static let selectedTintOpacity: Double = 0.15
 
     var body: some View {
         HStack(spacing: theme.spacingS) {

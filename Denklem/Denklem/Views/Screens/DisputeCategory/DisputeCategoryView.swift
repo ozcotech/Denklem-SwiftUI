@@ -51,7 +51,6 @@ struct DisputeCategoryView: View {
                         accessibilityHint: LocalizationKeys.Accessibility.mediationFeeButtonHint.localized,
                         layout: layout
                     ) {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
                         viewModel.selectCategory(.mediationFee)
                     }
                     .padding(.bottom, DisputeCategoryLayout.photoMargin)

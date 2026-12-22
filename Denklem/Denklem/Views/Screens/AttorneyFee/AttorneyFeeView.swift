@@ -85,13 +85,13 @@ struct AttorneyFeeView: View {
                         if viewModel.showAmountInput {
                             amountInputField
                                 .id("amountInput")
-                                .transition(.opacity.combined(with: .move(edge: .top)))
+                                .glassAppear()
                         }
 
                         if viewModel.showCourtTypePicker {
                             courtTypePickerSection
                                 .id("courtTypePicker")
-                                .transition(.opacity.combined(with: .move(edge: .top)))
+                                .glassAppear()
                         }
 
                         // Error Message
@@ -107,7 +107,7 @@ struct AttorneyFeeView: View {
                             ))
 
                             calculateButton
-                                .transition(.opacity.combined(with: .move(edge: .bottom)))
+                                .glassAppear()
                         }
 
                         // Fee Result Card (shown after calculation)
@@ -116,7 +116,7 @@ struct AttorneyFeeView: View {
 
                             attorneyFeeCard(result: result)
                                 .id("feeCard")
-                                .transition(.opacity)
+                                .glassAppear()
                         }
                     }
                     .padding(.horizontal, theme.spacingM)
@@ -137,12 +137,12 @@ struct AttorneyFeeView: View {
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.selectedDisputeType)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.selectedAgreementStatus)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.showAmountInput)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.showCourtTypePicker)
-        .animation(.easeInOut(duration: 0.3), value: viewModel.showCalculateButton)
-        .animation(.easeInOut(duration: 0.3), value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.selectedDisputeType)
+        .animation(.glassAppear, value: viewModel.selectedAgreementStatus)
+        .animation(.glassAppear, value: viewModel.showAmountInput)
+        .animation(.glassAppear, value: viewModel.showCourtTypePicker)
+        .animation(.glassAppear, value: viewModel.showCalculateButton)
+        .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .animatedBackground()

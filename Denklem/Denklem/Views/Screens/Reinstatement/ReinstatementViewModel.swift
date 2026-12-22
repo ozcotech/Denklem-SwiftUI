@@ -112,12 +112,7 @@ final class ReinstatementViewModel: ObservableObject {
 
         if agreementStatus == .agreed {
             // Agreement case needs compensation and idle wage (party count not needed)
-            guard let compensation = parseAmount(compensationText),
-                  compensation >= ReinstatementConstants.Validation.minimumAmount,
-                  let idleWage = parseAmount(idleWageText),
-                  idleWage >= ReinstatementConstants.Validation.minimumAmount else {
-                return false
-            }
+            guard isValidAmount(compensationText), isValidAmount(idleWageText) else { return false }
         } else {
             // Non-agreement case needs party count
             guard let partyCount = Int(partyCountText),
@@ -127,6 +122,21 @@ final class ReinstatementViewModel: ObservableObject {
         }
 
         return true
+    }
+
+    /// Compensation is required and still has no value, although the user has started to fill the form
+    var isCompensationMissing: Bool {
+        hasStartedAmounts && !isValidAmount(compensationText)
+    }
+
+    /// Idle wage is required and still has no value, although the user has started to fill the form
+    var isIdleWageMissing: Bool {
+        hasStartedAmounts && !isValidAmount(idleWageText)
+    }
+
+    /// An untouched form shows no marks: they start with the first amount
+    private var hasStartedAmounts: Bool {
+        !(compensationText.isEmpty && idleWageText.isEmpty && otherRightsText.isEmpty)
     }
 
     /// Available tariff years
@@ -256,6 +266,12 @@ final class ReinstatementViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// Whether the text is an amount the calculation accepts
+    private func isValidAmount(_ text: String) -> Bool {
+        guard let amount = parseAmount(text) else { return false }
+        return amount >= ReinstatementConstants.Validation.minimumAmount
+    }
 
     /// Parses amount string to Double with locale awareness
     private func parseAmount(_ text: String) -> Double? {

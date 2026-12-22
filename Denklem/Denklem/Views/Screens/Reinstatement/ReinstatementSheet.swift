@@ -147,6 +147,8 @@ struct ReinstatementSheet: View {
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.bottom, theme.spacingXXL)
+                // The inputs of the two cases replace each other (not the automatic choice on opening)
+                .animation(.glassAppear, value: viewModel.isNotAgreedCase)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: focusedField) { _, newValue in
@@ -184,9 +186,7 @@ struct ReinstatementSheet: View {
             }
             .onChange(of: viewModel.selectedAgreementStatus) { _, newValue in
                 if let status = newValue {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                        viewModel.selectAgreementStatus(status)
-                    }
+                    viewModel.selectAgreementStatus(status)
                 }
             }
 
@@ -200,7 +200,7 @@ struct ReinstatementSheet: View {
                         .font(theme.subheadline)
                         .fontWeight(.medium)
                 }
-                .foregroundStyle(selected == .agreed ? theme.success : theme.error)
+                .foregroundStyle(selected == .agreed ? theme.success : theme.errorText)
                 .transition(.opacity.combined(with: .scale))
             } else {
                 Text(LocalizationKeys.AgreementStatus.selectPrompt.localized)
@@ -229,7 +229,8 @@ struct ReinstatementSheet: View {
                 focus: $focusedField,
                 equals: .compensation,
                 accessibilityLabel: viewModel.compensationLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
+                isMissing: viewModel.isCompensationMissing
             )
             .id(ReinstatementFocusedField.compensation)
             .onChange(of: viewModel.compensationText) { _, newValue in
@@ -245,7 +246,8 @@ struct ReinstatementSheet: View {
                 focus: $focusedField,
                 equals: .idleWage,
                 accessibilityLabel: viewModel.idleWageLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
+                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
+                isMissing: viewModel.isIdleWageMissing
             )
             .id(ReinstatementFocusedField.idleWage)
             .onChange(of: viewModel.idleWageText) { _, newValue in
@@ -271,7 +273,7 @@ struct ReinstatementSheet: View {
             }
 
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .glassAppear()
     }
 
     // MARK: - No Agreement Input Fields (with Focus tracking)
@@ -293,7 +295,7 @@ struct ReinstatementSheet: View {
                 viewModel.formatPartyCountInput()
                 }
         }
-        .transition(.opacity.combined(with: .move(edge: .top)))
+        .glassAppear()
     }
 
     // MARK: - Error Message View

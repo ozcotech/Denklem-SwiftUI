@@ -90,7 +90,7 @@ struct MediationFeeView: View {
 
                             amountInputField
                                 .id("amountInput")
-                                .transition(.opacity.combined(with: .move(edge: .top)))
+                                .glassAppear()
                         }
 
                         if viewModel.showPartyCountInput {
@@ -98,7 +98,7 @@ struct MediationFeeView: View {
 
                             partyCountInputField
                                 .id("partyCountInput")
-                                .transition(.opacity.combined(with: .move(edge: .top)))
+                                .glassAppear()
                         }
 
                         // Error Message
@@ -121,7 +121,7 @@ struct MediationFeeView: View {
 
                             mediationFeeCard(result: result)
                                 .id("feeCard")
-                                .transition(.opacity)
+                                .glassAppear()
                         }
                     }
                     .padding(.horizontal, theme.spacingM)
@@ -147,10 +147,10 @@ struct MediationFeeView: View {
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isMonetary)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.selectedAgreement)
-        .animation(.easeInOut(duration: 0.2), value: viewModel.selectedDisputeType != nil)
-        .animation(.easeInOut(duration: 0.3), value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.isMonetary)
+        .animation(.glassAppear, value: viewModel.selectedAgreement)
+        .animation(.glassAppear, value: viewModel.selectedDisputeType != nil)
+        .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .animatedBackground()

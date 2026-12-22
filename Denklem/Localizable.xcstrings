@@ -1460,6 +1460,30 @@
         }
       }
     },
+    "a11y.value.required_field" : {
+      "comment" : "VoiceOver accessibility",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Required field"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obligatoriskt fält"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zorunlu alan"
+          }
+        }
+      }
+    },
     "a11y.value.selected" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",

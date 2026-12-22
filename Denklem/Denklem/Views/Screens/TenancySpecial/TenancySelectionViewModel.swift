@@ -86,21 +86,25 @@ final class TenancySelectionViewModel: ObservableObject {
     var isCalculateButtonEnabled: Bool {
         guard hasSelection else { return false }
 
-        if isEvictionSelected {
-            guard let amount = parseAmount(evictionAmountText),
-                  amount >= TenancyCalculationConstants.Validation.minimumAmount else {
-                return false
-            }
-        }
-
-        if isDeterminationSelected {
-            guard let amount = parseAmount(determinationAmountText),
-                  amount >= TenancyCalculationConstants.Validation.minimumAmount else {
-                return false
-            }
-        }
+        if isEvictionSelected && !isValidAmount(evictionAmountText) { return false }
+        if isDeterminationSelected && !isValidAmount(determinationAmountText) { return false }
 
         return true
+    }
+
+    /// Eviction is ticked and still has no amount, although the user has started to fill the form
+    var isEvictionAmountMissing: Bool {
+        hasStartedAmounts && isEvictionSelected && !isValidAmount(evictionAmountText)
+    }
+
+    /// Determination is ticked and still has no amount, although the user has started to fill the form
+    var isDeterminationAmountMissing: Bool {
+        hasStartedAmounts && isDeterminationSelected && !isValidAmount(determinationAmountText)
+    }
+
+    /// An untouched form shows no marks: they start with the first amount
+    private var hasStartedAmounts: Bool {
+        !(evictionAmountText.isEmpty && determinationAmountText.isEmpty)
     }
 
     // MARK: - Initialization
@@ -191,6 +195,12 @@ final class TenancySelectionViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// Whether the text is an amount the calculation accepts
+    private func isValidAmount(_ text: String) -> Bool {
+        guard let amount = parseAmount(text) else { return false }
+        return amount >= TenancyCalculationConstants.Validation.minimumAmount
+    }
 
     /// Parse amount string to Double with locale awareness
     private func parseAmount(_ text: String) -> Double? {

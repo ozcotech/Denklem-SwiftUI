@@ -48,7 +48,7 @@ struct ConsumerDisputeView: View {
 
                 if let result = viewModel.calculationResult {
                     inlineResultCard(result: result)
-                        .transition(.opacity.combined(with: .move(edge: .top)))
+                        .glassAppear()
                 }
 
                 Spacer(minLength: 0)
@@ -60,7 +60,7 @@ struct ConsumerDisputeView: View {
         .scrollDismissesKeyboard(.interactively)
         .contentShape(Rectangle())
         .onTapGesture { amountFieldFocused = false }
-        .animation(.easeInOut(duration: 0.3), value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
         .animatedBackground()
