@@ -164,15 +164,15 @@ struct DisputeTypeResultCard: View {
             DeadlineRow(
                 label: result.normalWeekLabel,
                 date: result.formattedNormalDeadline,
-                color: theme.primary,
+                color: theme.iconBlue,
                 theme: theme
             )
             
-            // Extended Deadline (4th or 8th week - Soft Red)
+            // Extended Deadline (4th or 8th week - Green)
             DeadlineRow(
                 label: result.extendedWeekLabel,
                 date: result.formattedExtendedDeadline,
-                color: theme.errorText,
+                color: theme.success,
                 theme: theme
             )
         }
@@ -208,17 +208,17 @@ struct DeadlineRow: View {
             
             Spacer()
             
-            // Date - with fixed width for alignment
+            // Date - with fixed width for alignment; plain text on a strong tint reads well in both modes
             Text(date)
                 .font(theme.callout)
                 .fontWeight(.semibold)
-                .foregroundStyle(color)
+                .foregroundStyle(theme.textPrimary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .padding(.horizontal, theme.spacingS)
                 .padding(.vertical, theme.spacingXS)
                 .background(
                     Capsule()
-                        .fill(color.opacity(0.15))
+                        .fill(color.opacity(0.3))
                 )
                 .frame(maxWidth: 180) // Fixed max width for consistent alignment
         }
