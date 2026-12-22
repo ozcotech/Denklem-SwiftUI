@@ -1,5 +1,5 @@
 //
-//  ReinstatementSheet.swift
+//  ReinstatementView.swift
 //  Denklem
 //
 //  Created by ozkan on 03.02.2026.
@@ -16,19 +16,18 @@ enum ReinstatementFocusedField: Hashable {
     case partyCount
 }
 
-// MARK: - Reinstatement Sheet
-/// Sheet view for reinstatement (işe iade) mediation fee calculation
+// MARK: - Reinstatement View
+/// Screen for reinstatement (işe iade) mediation fee calculation
+/// The result appears under the Calculate button; a tap on it opens the details sheet
 /// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
-struct ReinstatementSheet: View {
+struct ReinstatementView: View {
 
     // MARK: - Properties
 
     @StateObject private var viewModel: ReinstatementViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
-    @State private var showShareSheet = false
 
     // MARK: - Focus State
     @FocusState private var focusedField: ReinstatementFocusedField?
@@ -45,73 +44,28 @@ struct ReinstatementSheet: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        NavigationStack {
-            ZStack {
-                // Content
-                if viewModel.showResult, let result = viewModel.calculationResult {
-                    // Result View
-                    ReinstatementResultView(
-                        result: result,
-                        theme: theme,
-                        onDismiss: { dismiss() },
-                        onRecalculate: {
-                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                                viewModel.recalculate()
-                            }
-                        }
-                    )
-                } else {
-                    // Input View
-                    inputView
-                }
-            }
+        inputView
             .onTapGesture {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             }
             .animatedBackground()
             .navigationTitle(viewModel.screenTitle)
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                // Share is offered only while a result is on screen
-                if viewModel.showResult && viewModel.calculationResult != nil {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            showShareSheet = true
-                        } label: {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(theme.body)
-                                .foregroundStyle(theme.textSecondary)
-                        }
-                        .accessibilityLabel(LocalizationKeys.Accessibility.share.localized)
-                        .accessibilityHint(LocalizationKeys.Accessibility.shareHint.localized)
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(theme.body)
-                            .foregroundStyle(theme.textSecondary)
-                    }
-                    .accessibilityLabel(LocalizationKeys.Accessibility.done.localized)
-                    .accessibilityHint(LocalizationKeys.Accessibility.dismissHint.localized)
+            .sheet(isPresented: $viewModel.showResult, onDismiss: {
+                focusedField = nil
+            }) {
+                if let result = viewModel.calculationResult {
+                    ReinstatementResultSheet(result: result)
                 }
             }
-        }
-        .sheet(isPresented: $showShareSheet) {
-            if let result = viewModel.calculationResult {
-                ShareSheet(items: [ShareTextFile.url(for: result.shareText, name: "Denklem_Reinstatement")])
+            .onChange(of: viewModel.errorMessage) { _, newValue in
+                if let msg = newValue {
+                    AccessibilityNotification.Announcement(msg).post()
+                }
             }
-        }
-        .onChange(of: viewModel.errorMessage) { _, newValue in
-            if let msg = newValue {
-                AccessibilityNotification.Announcement(msg).post()
+            .onDisappear {
+                focusedField = nil
             }
-        }
-        .onDisappear {
-            focusedField = nil
-        }
     }
 
     // MARK: - Input View
@@ -144,11 +98,24 @@ struct ReinstatementSheet: View {
                         calculateButton
                             .id("calculateButton")
                     }
+
+                    // Fee under the Calculate button; opens the details
+                    if let result = viewModel.calculationResult {
+                        InlineFeeResult(title: LocalizationKeys.Reinstatement.totalFee.localized,
+                                        amount: result.totalFee) {
+                            viewModel.showResult = true
+                        }
+                        .id("feeResult")
+                        .glassAppear()
+                    }
                 }
                 .padding(.horizontal, theme.spacingM)
+                .padding(.top, theme.spacingS)
                 .padding(.bottom, theme.spacingXXL)
                 // The inputs of the two cases replace each other (not the automatic choice on opening)
                 .animation(.glassAppear, value: viewModel.isNotAgreedCase)
+                .animation(.glassAppear, value: viewModel.calculationResult != nil)
+                .animation(.glassAppear, value: viewModel.errorMessage)
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: focusedField) { _, newValue in
@@ -156,6 +123,12 @@ struct ReinstatementSheet: View {
                 withAnimation(.easeInOut(duration: 0.25)) {
                     proxy.scrollTo(field, anchor: .center)
                 }
+            }
+            .onChange(of: viewModel.calculationResult) { _, newValue in
+                guard let result = newValue else { return }
+                let title = LocalizationKeys.Reinstatement.totalFee.localized
+                AccessibilityNotification.Announcement("\(title): \(result.formattedTotalFee)").post()
+                proxy.revealFeeResult()
             }
         }
     }
@@ -184,11 +157,6 @@ struct ReinstatementSheet: View {
             ) { status in
                 Text(status.displayName)
             }
-            .onChange(of: viewModel.selectedAgreementStatus) { _, newValue in
-                if let status = newValue {
-                    viewModel.selectAgreementStatus(status)
-                }
-            }
 
             // Helper text - shows selected status with color
             if let selected = viewModel.selectedAgreementStatus {
@@ -213,7 +181,7 @@ struct ReinstatementSheet: View {
         .onAppear {
             // Auto-select first option if none selected (for better UX)
             if viewModel.selectedAgreementStatus == nil {
-                viewModel.selectAgreementStatus(.agreed)
+                viewModel.selectedAgreementStatus = .agreed
             }
         }
     }
@@ -313,9 +281,7 @@ struct ReinstatementSheet: View {
             isEnabled: viewModel.isCalculateButtonEnabled
         ) {
             focusedField = nil
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                viewModel.calculate()
-            }
+            viewModel.calculate()
         }
     }
 }
@@ -323,17 +289,21 @@ struct ReinstatementSheet: View {
 // MARK: - Preview
 
 @available(iOS 26.0, *)
-struct ReinstatementSheet_Previews: PreviewProvider {
+struct ReinstatementView_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            ReinstatementSheet(selectedYear: .year2026)
-                .injectTheme(LightTheme())
-                .previewDisplayName("2026 - Light Mode")
+            NavigationStack {
+                ReinstatementView(selectedYear: .year2026)
+            }
+            .injectTheme(LightTheme())
+            .previewDisplayName("2026 - Light Mode")
 
-            ReinstatementSheet(selectedYear: .year2025)
-                .injectTheme(DarkTheme())
-                .preferredColorScheme(.dark)
-                .previewDisplayName("2025 - Dark Mode")
+            NavigationStack {
+                ReinstatementView(selectedYear: .year2025)
+            }
+            .injectTheme(DarkTheme())
+            .preferredColorScheme(.dark)
+            .previewDisplayName("2025 - Dark Mode")
         }
     }
 }

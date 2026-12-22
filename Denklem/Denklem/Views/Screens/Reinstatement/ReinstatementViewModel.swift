@@ -9,7 +9,7 @@ import SwiftUI
 import Combine
 
 // MARK: - Reinstatement ViewModel
-/// ViewModel for ReinstatementSheet - manages input state and calculation
+/// ViewModel for ReinstatementView - manages input state and calculation
 /// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
 @MainActor
@@ -17,25 +17,39 @@ final class ReinstatementViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
+    // Any change to a calculation parameter invalidates the displayed result.
+
     /// Selected agreement status (nil = not selected yet)
-    @Published var selectedAgreementStatus: AgreementStatus?
+    @Published var selectedAgreementStatus: AgreementStatus? {
+        didSet { if oldValue != selectedAgreementStatus { invalidateResult() } }
+    }
 
     /// Non-reinstatement compensation input (İşe başlatılmama tazminatı)
-    @Published var compensationText: String = ""
+    @Published var compensationText: String = "" {
+        didSet { if oldValue != compensationText { invalidateResult() } }
+    }
 
     /// Idle period wage input (Boşta geçen süre ücreti)
-    @Published var idleWageText: String = ""
+    @Published var idleWageText: String = "" {
+        didSet { if oldValue != idleWageText { invalidateResult() } }
+    }
 
     /// Other rights input (Diğer haklar - optional)
-    @Published var otherRightsText: String = ""
+    @Published var otherRightsText: String = "" {
+        didSet { if oldValue != otherRightsText { invalidateResult() } }
+    }
 
     /// Party count input
-    @Published var partyCountText: String = ""
+    @Published var partyCountText: String = "" {
+        didSet { if oldValue != partyCountText { invalidateResult() } }
+    }
 
     /// Selected tariff year
-    @Published var selectedYear: TariffYear
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { invalidateResult() } }
+    }
 
-    /// Show result view
+    /// Show result sheet (opened from the result under the Calculate button)
     @Published var showResult: Bool = false
 
     /// Calculation result
@@ -152,17 +166,7 @@ final class ReinstatementViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Selects agreement status and resets inputs
-    func selectAgreementStatus(_ status: AgreementStatus) {
-        selectedAgreementStatus = status
-        errorMessage = nil
-
-        // Reset calculation result when changing status
-        calculationResult = nil
-        showResult = false
-    }
-
-    /// Performs calculation and shows result
+    /// Performs calculation; the view shows the result under the Calculate button
     func calculate() {
         // Clear previous error
         errorMessage = nil
@@ -221,7 +225,6 @@ final class ReinstatementViewModel: ObservableObject {
         case .success(let result):
             calculationResult = result
             isCalculating = false
-            showResult = true
 
         case .failure(let validation):
             errorMessage = validation.errorMessage ?? LocalizationKeys.ErrorMessage.calculationFailed.localized
@@ -239,13 +242,6 @@ final class ReinstatementViewModel: ObservableObject {
         calculationResult = nil
         errorMessage = nil
         showResult = false
-    }
-
-    /// Resets for recalculation (keeps agreement status)
-    func recalculate() {
-        showResult = false
-        calculationResult = nil
-        errorMessage = nil
     }
 
     // MARK: - Input Formatting
@@ -266,6 +262,13 @@ final class ReinstatementViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// Hides a result or an error that no longer matches the inputs
+    private func invalidateResult() {
+        calculationResult = nil
+        errorMessage = nil
+        showResult = false
+    }
 
     /// Whether the text is an amount the calculation accepts
     private func isValidAmount(_ text: String) -> Bool {

@@ -18,30 +18,45 @@ final class TenancySelectionViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
+    // Any change to a calculation parameter invalidates the displayed result.
+
     /// Selected mediation tariff year (mediation fee mode)
-    @Published var selectedYear: TariffYear
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { invalidateResult() } }
+    }
 
     /// Selected attorney fee tariff year (attorney fee mode).
     /// Independent of `selectedYear`; defaults to the attorney tariff in force today.
-    @Published var selectedAttorneyYear: AttorneyFeeTariffYear = .current
+    @Published var selectedAttorneyYear: AttorneyFeeTariffYear = .current {
+        didSet { if oldValue != selectedAttorneyYear { invalidateResult() } }
+    }
 
     /// Selected fee mode (segmented picker)
-    @Published var selectedFeeMode: TenancyCalculationConstants.TenancyFeeMode = .mediationFee
+    @Published var selectedFeeMode: TenancyCalculationConstants.TenancyFeeMode = .mediationFee {
+        didSet { if oldValue != selectedFeeMode { invalidateResult() } }
+    }
 
     /// Checkbox selections
-    @Published var isEvictionSelected: Bool = false
-    @Published var isDeterminationSelected: Bool = false
+    @Published var isEvictionSelected: Bool = false {
+        didSet { if oldValue != isEvictionSelected { invalidateResult() } }
+    }
+    @Published var isDeterminationSelected: Bool = false {
+        didSet { if oldValue != isDeterminationSelected { invalidateResult() } }
+    }
 
     /// Input texts
-    @Published var evictionAmountText: String = ""
-    @Published var determinationAmountText: String = ""
+    @Published var evictionAmountText: String = "" {
+        didSet { if oldValue != evictionAmountText { invalidateResult() } }
+    }
+    @Published var determinationAmountText: String = "" {
+        didSet { if oldValue != determinationAmountText { invalidateResult() } }
+    }
 
-    /// Result states - Attorney Fee
-    @Published var showAttorneyResultSheet: Bool = false
+    /// Show result sheet (opened from the result under the Calculate button)
+    @Published var showResult: Bool = false
+
+    /// Result of the selected fee mode; never both at once
     @Published var attorneyCalculationResult: TenancyAttorneyFeeResult?
-
-    /// Result states - Mediation Fee
-    @Published var showMediationResultSheet: Bool = false
     @Published var mediationCalculationResult: TenancyMediationFeeResult?
 
     /// Error state
@@ -54,7 +69,7 @@ final class TenancySelectionViewModel: ObservableObject {
 
     /// Screen title
     var screenTitle: String {
-        LocalizationKeys.RentSpecial.selectionScreenTitle.localized
+        LocalizationKeys.DisputeType.rent.localized
     }
 
     /// Available mediation tariff years for selection
@@ -80,6 +95,35 @@ final class TenancySelectionViewModel: ObservableObject {
     /// Whether at least one checkbox is selected
     var hasSelection: Bool {
         isEvictionSelected || isDeterminationSelected
+    }
+
+    /// Whether a result is on screen
+    var hasResult: Bool {
+        attorneyCalculationResult != nil || mediationCalculationResult != nil
+    }
+
+    /// Fees shown under the Calculate button.
+    /// Attorney mode with both choices gives two fees, like the details sheet, which shows no total.
+    var inlineFees: [(title: String, amount: Double)] {
+        if let result = mediationCalculationResult {
+            let title = result.hasBothTypes
+                ? LocalizationKeys.RentSpecial.totalMediationFee.localized
+                : LocalizationKeys.Result.mediationFee.localized
+            return [(title, result.totalFee)]
+        }
+
+        if let result = attorneyCalculationResult {
+            let title = LocalizationKeys.RentSpecial.attorneyFeeOption.localized
+            guard let evictionFee = result.evictionFee, let determinationFee = result.determinationFee else {
+                return [(title, result.fee)]
+            }
+            return [
+                ("\(LocalizationKeys.RentSpecial.eviction.localized) \(title)", evictionFee),
+                ("\(LocalizationKeys.RentSpecial.determination.localized) \(title)", determinationFee)
+            ]
+        }
+
+        return []
     }
 
     /// Whether calculate button should be enabled
@@ -121,7 +165,6 @@ final class TenancySelectionViewModel: ObservableObject {
         if !isEvictionSelected {
             evictionAmountText = ""
         }
-        errorMessage = nil
     }
 
     /// Toggle determination checkbox
@@ -130,16 +173,9 @@ final class TenancySelectionViewModel: ObservableObject {
         if !isDeterminationSelected {
             determinationAmountText = ""
         }
-        errorMessage = nil
     }
 
-    /// Switch fee mode via segmented picker
-    func switchFeeMode(_ mode: TenancyCalculationConstants.TenancyFeeMode) {
-        selectedFeeMode = mode
-        errorMessage = nil
-    }
-
-    /// Calculate fee based on selected mode
+    /// Calculate fee based on selected mode; the view shows the result under the Calculate button
     func calculate() {
         errorMessage = nil
         isCalculating = true
@@ -172,12 +208,10 @@ final class TenancySelectionViewModel: ObservableObject {
             case .attorneyFee:
                 if let attorneyResult = value as? TenancyAttorneyFeeResult {
                     attorneyCalculationResult = attorneyResult
-                    showAttorneyResultSheet = true
                 }
             case .mediationFee:
                 if let mediationResult = value as? TenancyMediationFeeResult {
                     mediationCalculationResult = mediationResult
-                    showMediationResultSheet = true
                 }
             }
         case .failure(let validation):
@@ -195,6 +229,14 @@ final class TenancySelectionViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// Hides a result or an error that no longer matches the inputs
+    private func invalidateResult() {
+        attorneyCalculationResult = nil
+        mediationCalculationResult = nil
+        errorMessage = nil
+        showResult = false
+    }
 
     /// Whether the text is an amount the calculation accepts
     private func isValidAmount(_ text: String) -> Bool {

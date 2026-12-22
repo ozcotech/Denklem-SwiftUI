@@ -301,7 +301,7 @@ struct AttorneyFeeView: View {
     // MARK: - Fee Result
 
     private func attorneyFeeCard(result: AttorneyFeeResult) -> some View {
-        InlineFeeResult(title: LocalizationKeys.DisputeCategory.attorneyFee.localized,
+        InlineFeeResult(title: LocalizationKeys.AttorneyFee.calculatedFee.localized,
                         amount: result.fee) {
             viewModel.showResult = true
         }

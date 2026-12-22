@@ -55,7 +55,7 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     /// Localized screen title
     var screenTitle: String {
-        LocalizationKeys.DisputeCategory.consumerDispute.localized
+        LocalizationKeys.DisputeType.consumer.localized
     }
 
     /// Localized calculate button label

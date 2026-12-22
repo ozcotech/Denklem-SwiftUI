@@ -17,6 +17,7 @@ enum TenancySelectionFocusedField: Hashable {
 /// Unified screen for tenancy fee calculation with segmented picker
 /// Combines attorney fee and mediation fee calculation in a single view
 /// Segmented picker switches between Attorney Fee / Mediation Fee modes
+/// The result appears under the Calculate button; a tap on it opens the details sheet
 @available(iOS 26.0, *)
 struct TenancySelectionView: View {
 
@@ -68,6 +69,13 @@ struct TenancySelectionView: View {
                         // Calculate Button
                         calculateButton
                             .id("calculateButton")
+
+                        // Fee under the Calculate button; opens the details
+                        if viewModel.hasResult {
+                            inlineResult
+                                .id("feeResult")
+                                .glassAppear()
+                        }
                     }
                     .padding(.horizontal, theme.spacingM)
                     .padding(.top, theme.spacingS)
@@ -75,6 +83,8 @@ struct TenancySelectionView: View {
                     // On the whole column: the rows below make room smoothly while an input appears
                     .animation(.glassAppear, value: viewModel.isEvictionSelected)
                     .animation(.glassAppear, value: viewModel.isDeterminationSelected)
+                    .animation(.glassAppear, value: viewModel.hasResult)
+                    .animation(.glassAppear, value: viewModel.errorMessage)
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .onChange(of: focusedField) { _, newValue in
@@ -90,6 +100,12 @@ struct TenancySelectionView: View {
                         }
                     }
                 }
+                .onChange(of: viewModel.hasResult) { _, hasResult in
+                    guard hasResult else { return }
+                    let fees = viewModel.inlineFees.map { "\($0.title): \(LocalizationHelper.formatCurrency($0.amount))" }
+                    AccessibilityNotification.Announcement(fees.joined(separator: ", ")).post()
+                    proxy.revealFeeResult()
+                }
             }
         }
         .onTapGesture {
@@ -98,17 +114,12 @@ struct TenancySelectionView: View {
         .animatedBackground()
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $viewModel.showAttorneyResultSheet, onDismiss: {
+        .sheet(isPresented: $viewModel.showResult, onDismiss: {
             focusedField = nil
         }) {
             if let result = viewModel.attorneyCalculationResult {
                 TenancyAttorneyFeeResultSheet(result: result)
-            }
-        }
-        .sheet(isPresented: $viewModel.showMediationResultSheet, onDismiss: {
-            focusedField = nil
-        }) {
-            if let result = viewModel.mediationCalculationResult {
+            } else if let result = viewModel.mediationCalculationResult {
                 TenancyMediationFeeResultSheet(result: result)
             }
         }
@@ -158,9 +169,6 @@ struct TenancySelectionView: View {
             Text(mode == .attorneyFee
                  ? LocalizationKeys.RentSpecial.pickerAttorneyFee.localized
                  : LocalizationKeys.RentSpecial.pickerMediationFee.localized)
-        }
-        .onChange(of: viewModel.selectedFeeMode) { _, newValue in
-            viewModel.switchFeeMode(newValue)
         }
     }
 
@@ -291,8 +299,18 @@ struct TenancySelectionView: View {
             isEnabled: viewModel.isCalculateButtonEnabled
         ) {
             focusedField = nil
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                viewModel.calculate()
+            viewModel.calculate()
+        }
+    }
+
+    // MARK: - Inline Result
+
+    private var inlineResult: some View {
+        VStack(spacing: theme.spacingXS) {
+            ForEach(viewModel.inlineFees, id: \.title) { fee in
+                InlineFeeResult(title: fee.title, amount: fee.amount) {
+                    viewModel.showResult = true
+                }
             }
         }
     }

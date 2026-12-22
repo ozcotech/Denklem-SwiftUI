@@ -10,7 +10,7 @@
 //  - TenancySelectionView (required enum selection)
 //  - MediationFeeView (optional enum selection + dynamic tint)
 //  - AttorneyFeeView (optional enum selection)
-//  - ReinstatementSheet (optional enum selection)
+//  - ReinstatementView (optional enum selection)
 //
 //  Intentionally not adopted yet:
 //  - AboutView (kept as-is without .large to preserve current UX)

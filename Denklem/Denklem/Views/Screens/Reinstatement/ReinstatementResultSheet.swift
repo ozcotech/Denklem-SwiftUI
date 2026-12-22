@@ -1,5 +1,5 @@
 //
-//  ReinstatementResultView.swift
+//  ReinstatementResultSheet.swift
 //  Denklem
 //
 //  Created by ozkan on 03.02.2026.
@@ -7,21 +7,21 @@
 
 import SwiftUI
 
-// MARK: - Reinstatement Result View
-/// View displaying reinstatement calculation result
-/// Shown inline within ReinstatementSheet after calculation
+// MARK: - Reinstatement Result Sheet
+/// Bottom sheet with the details of the reinstatement calculation
+/// Opened from the result under the Calculate button of ReinstatementView
 @available(iOS 26.0, *)
-struct ReinstatementResultView: View {
+struct ReinstatementResultSheet: View {
 
     // MARK: - Properties
 
     let result: ReinstatementResult
-    let theme: ThemeProtocol
-    let onDismiss: () -> Void
-    let onRecalculate: () -> Void
 
+    @Environment(\.theme) var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
+    @State private var showShareSheet = false
 
     // MARK: - Body
 
@@ -29,33 +29,66 @@ struct ReinstatementResultView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ScrollView {
-            VStack(spacing: theme.spacingL) {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: theme.spacingL) {
 
-                // Main Fee Card
-                mainFeeCard
+                    // Main Fee Card
+                    mainFeeCard
 
-                // Details Card - conditional based on agreement status
-                if result.agreementStatus == .agreed {
-                    agreementDetailsCard
-                } else {
-                    noAgreementDetailsCard
+                    // Details Card - conditional based on agreement status
+                    if result.agreementStatus == .agreed {
+                        agreementDetailsCard
+                    } else {
+                        noAgreementDetailsCard
+                    }
+
+                    // Warning Card (only for no agreement case)
+                    if result.agreementStatus == .notAgreed {
+                        warningCard
+                    }
+
+                    // Legal Reference Card
+                    legalReferenceCard
                 }
-
-                // Warning Card (only for no agreement case)
-                if result.agreementStatus == .notAgreed {
-                    warningCard
-                }
-
-                // Legal Reference Card
-                legalReferenceCard
-
-                // Recalculate Button
-                recalculateButton
+                .padding(.horizontal, theme.spacingM)
+                .padding(.bottom, theme.spacingXXL)
             }
-            .padding(.horizontal, theme.spacingM)
-            .padding(.bottom, theme.spacingXXL)
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showShareSheet = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(theme.body)
+                            .foregroundStyle(theme.textSecondary)
+                    }
+                    .accessibilityLabel(LocalizationKeys.Accessibility.share.localized)
+                    .accessibilityHint(LocalizationKeys.Accessibility.shareHint.localized)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "checkmark")
+                            .font(theme.body)
+                            .foregroundStyle(theme.textSecondary)
+                    }
+                    .accessibilityLabel(LocalizationKeys.Accessibility.done.localized)
+                    .accessibilityHint(LocalizationKeys.Accessibility.dismissHint.localized)
+                }
+            }
         }
+        .sheet(isPresented: $showShareSheet) {
+            ShareSheet(items: [ShareTextFile.url(for: result.shareText, name: "Denklem_Reinstatement")])
+        }
+        .animatedBackground()
+        .presentationBackground(.clear)
+        .presentationBackgroundInteraction(.enabled)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - Main Fee Card
@@ -268,12 +301,6 @@ struct ReinstatementResultView: View {
         LegalReferenceCard(text: result.fullLegalReference)
     }
 
-    // MARK: - Recalculate Button
-
-    private var recalculateButton: some View {
-        RecalculateButton(action: onRecalculate)
-    }
-
     // MARK: - Detail Row
 
     private func detailRow(label: String, value: String, isHighlighted: Bool = false) -> some View {
@@ -285,7 +312,7 @@ struct ReinstatementResultView: View {
 
 extension ReinstatementResult {
 
-    /// Plain-text summary for sharing; mirrors ReinstatementResultView
+    /// Plain-text summary for sharing; mirrors ReinstatementResultSheet
     var shareText: String {
         var lines: [String] = []
 
@@ -331,78 +358,51 @@ extension ReinstatementResult {
 // MARK: - Preview
 
 @available(iOS 26.0, *)
-struct ReinstatementResultView_Previews: PreviewProvider {
+struct ReinstatementResultSheet_Previews: PreviewProvider {
     static var previews: some View {
         Group {
             // Agreement Case - 2026
-            NavigationStack {
-                ReinstatementResultView(
-                    result: ReinstatementResult.agreed(
-                        totalFee: 9600,
-                        tariffYear: .year2026,
-                        partyCount: 2,
-                        breakdown: ReinstatementBreakdown(
-                            nonReinstatementCompensation: 100_000,
-                            idlePeriodWage: 50_000,
-                            otherRights: 10_000,
-                            totalAmount: 160_000,
-                            bracketFee: 9600,
-                            isMinimumApplied: false
-                        )
-                    ),
-                    theme: LightTheme(),
-                    onDismiss: {},
-                    onRecalculate: {}
+            ReinstatementResultSheet(result: ReinstatementResult.agreed(
+                totalFee: 9600,
+                tariffYear: .year2026,
+                partyCount: 2,
+                breakdown: ReinstatementBreakdown(
+                    nonReinstatementCompensation: 100_000,
+                    idlePeriodWage: 50_000,
+                    otherRights: 10_000,
+                    totalAmount: 160_000,
+                    bracketFee: 9600,
+                    isMinimumApplied: false
                 )
-                .navigationTitle(LocalizationKeys.Reinstatement.resultTitle.localized)
-                .navigationBarTitleDisplayMode(.inline)
-            }
+            ))
             .injectTheme(LightTheme())
             .previewDisplayName("Agreement 2026 - Light")
 
             // No Agreement Case - 2026
-            NavigationStack {
-                ReinstatementResultView(
-                    result: ReinstatementResult.notAgreed(
-                        totalFee: 4520,
-                        tariffYear: .year2026,
-                        partyCount: 2,
-                        fixedFeeUsed: 2260
-                    ),
-                    theme: DarkTheme(),
-                    onDismiss: {},
-                    onRecalculate: {}
-                )
-                .navigationTitle(LocalizationKeys.Reinstatement.resultTitle.localized)
-                .navigationBarTitleDisplayMode(.inline)
-            }
+            ReinstatementResultSheet(result: ReinstatementResult.notAgreed(
+                totalFee: 4520,
+                tariffYear: .year2026,
+                partyCount: 2,
+                fixedFeeUsed: 2260
+            ))
             .injectTheme(DarkTheme())
             .preferredColorScheme(.dark)
             .previewDisplayName("No Agreement 2026 - Dark")
 
             // Agreement Case with Minimum Fee Applied
-            NavigationStack {
-                ReinstatementResultView(
-                    result: ReinstatementResult.agreed(
-                        totalFee: 9000,
-                        tariffYear: .year2026,
-                        partyCount: 2,
-                        breakdown: ReinstatementBreakdown(
-                            nonReinstatementCompensation: 50_000,
-                            idlePeriodWage: 30_000,
-                            otherRights: nil,
-                            totalAmount: 80_000,
-                            bracketFee: 4800,
-                            isMinimumApplied: true
-                        )
-                    ),
-                    theme: LightTheme(),
-                    onDismiss: {},
-                    onRecalculate: {}
+            ReinstatementResultSheet(result: ReinstatementResult.agreed(
+                totalFee: 9000,
+                tariffYear: .year2026,
+                partyCount: 2,
+                breakdown: ReinstatementBreakdown(
+                    nonReinstatementCompensation: 50_000,
+                    idlePeriodWage: 30_000,
+                    otherRights: nil,
+                    totalAmount: 80_000,
+                    bracketFee: 4800,
+                    isMinimumApplied: true
                 )
-                .navigationTitle(LocalizationKeys.Reinstatement.resultTitle.localized)
-                .navigationBarTitleDisplayMode(.inline)
-            }
+            ))
             .injectTheme(LightTheme())
             .previewDisplayName("Min Fee Applied - Light")
         }

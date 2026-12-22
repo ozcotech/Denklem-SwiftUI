@@ -171,7 +171,7 @@ final class DisputeCategoryViewModel: ObservableObject {
         @Published var navigateToTenancySpecial: Bool = false
         @Published var navigateToConsumerDispute: Bool = false
         @Published var showSerialDisputesSheet: Bool = false
-        @Published var showReinstatementSheet: Bool = false
+        @Published var navigateToReinstatement: Bool = false
         /// Flips true to surface the "Coming Soon" alert for the .customCalculation placeholder.
         @Published var showComingSoonAlert: Bool = false
 
@@ -249,7 +249,7 @@ final class DisputeCategoryViewModel: ObservableObject {
         case .serialDisputes:
             showSerialDisputesSheet = true
         case .reinstatement:
-            showReinstatementSheet = true
+            navigateToReinstatement = true
         case .rentSpecial:
             navigateToTenancySpecial = true
         case .consumerDispute:
