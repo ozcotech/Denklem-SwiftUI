@@ -362,12 +362,6 @@ private struct OpenCalculationIllustration: View {
         .padding(.horizontal, 5)
         .frame(height: 28)
         .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(alignment: .bottomTrailing) {
-            Image(systemName: "chevron.right")
-                .font(.system(size: 4, weight: .bold))
-                .foregroundStyle(theme.textSecondary)
-                .padding(4)
-        }
         // Outline: in light mode the white button would vanish on the white screen
         .overlay(RoundedRectangle(cornerRadius: 8).stroke(theme.outline.opacity(0.3), lineWidth: 1))
     }

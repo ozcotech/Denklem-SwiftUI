@@ -8,7 +8,8 @@
 import SwiftUI
 
 /// A Liquid Glass button for the Calculations screen: a tinted rounded-square icon tile
-/// on the left, the title (and an optional small subtitle) on its right.
+/// on the left, the title (and an optional small subtitle) on its right. No chevron: only the
+/// Mediation Fee card has one.
 /// Sizes come from the caller (see DisputeCategoryLayout), so the content grows with the button.
 @available(iOS 26.0, *)
 struct RectangleButton: View {
@@ -27,8 +28,6 @@ struct RectangleButton: View {
     let subtitleFontSize: CGFloat
     let cornerRadius: CGFloat
     let action: () -> Void
-
-    private static let chevronSize: CGFloat = 11
 
     var body: some View {
         Button {
@@ -67,22 +66,11 @@ struct RectangleButton: View {
             // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout);
             // tile and text sit side by side, vertically centered
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            // An overlay: the chevron takes no room from the title
-            .overlay(alignment: .bottomTrailing) { chevron }
             .contentShape(Rectangle())
         }
         // Liquid Glass button style (clear when animated background is on)
         .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
         .buttonBorderShape(.roundedRectangle(radius: cornerRadius))
-    }
-
-    /// Small plain chevron at the bottom right: the button opens a screen.
-    /// (Not in the middle: there it would cover the end of one-line titles like "Süre Hesaplama".)
-    private var chevron: some View {
-        Image(systemName: "chevron.right")
-            .font(.system(size: Self.chevronSize, weight: .semibold))
-            .foregroundStyle(theme.textSecondary)
-            .accessibilityHidden(true)
     }
 }
 
