@@ -61,8 +61,11 @@ struct ToggleButtonPair: View {
                     .font(theme.subheadline)
                     .fontWeight(.medium)
                     .foregroundStyle(isSelected ? theme.textPrimary : theme.textSecondary)
-
-                Spacer()
+                    // Long words (Swedish "Överenskommelse") shrink a little instead of breaking
+                    .lineLimit(title.contains(" ") ? 2 : 1)
+                    .minimumScaleFactor(0.85)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, theme.spacingS)
             .frame(maxWidth: .infinity)

@@ -23,6 +23,9 @@ struct DetailRow: View {
             Text(label)
                 .font(theme.footnote)
                 .foregroundStyle(theme.textSecondary)
+                // A single long word (Swedish "Överenskommelsestatus") or amount shrinks instead of breaking
+                .lineLimit(label.contains(" ") ? nil : 1)
+                .minimumScaleFactor(0.85)
 
             Spacer()
 
@@ -30,6 +33,8 @@ struct DetailRow: View {
                 .font(isHighlighted ? theme.headline : theme.body)
                 .fontWeight(isHighlighted ? .bold : .medium)
                 .foregroundStyle(isHighlighted ? theme.primary : theme.textPrimary)
+                .lineLimit(value.contains(" ") ? nil : 1)
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.trailing)
         }
         .accessibilityElement(children: .combine)
