@@ -322,7 +322,7 @@ private struct OpenCalculationIllustration: View {
                 .font(.system(size: 6, weight: .bold))
                 .foregroundStyle(.black)
                 .frame(width: 14, height: 14)
-                .background(.white, in: Circle())
+                .background(.white.opacity(MediationFeeCard.chevronDiscOpacity), in: Circle())
         }
         .padding(.horizontal, 7)
         .frame(height: 28)
@@ -362,7 +362,7 @@ private struct OpenCalculationIllustration: View {
         .padding(.horizontal, 5)
         .frame(height: 28)
         .background(theme.surfaceElevated, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(alignment: .topTrailing) {
+        .overlay(alignment: .bottomTrailing) {
             Image(systemName: "chevron.right")
                 .font(.system(size: 4, weight: .bold))
                 .foregroundStyle(theme.textSecondary)

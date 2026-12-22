@@ -27,6 +27,7 @@ struct LightTheme: ThemeProtocol {
     var iconBlue: Color { Color("AppIconBlue") }
     var warning: Color { Color("AppWarning") }
     var error: Color { Color("AppError") }
+    var errorText: Color { Color("AppErrorText") }
     var outline: Color { Color("AppOutline") }
     var fill: Color { Color("AppFill") }
 

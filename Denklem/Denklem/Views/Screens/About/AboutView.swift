@@ -216,7 +216,7 @@ struct AboutView: View {
                 // Onboarding Replay Row
                 onboardingReplayRow
             }
-            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusM))
+            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
         }
     }
 
@@ -376,7 +376,7 @@ struct AboutSectionView: View {
                     }
                 }
             }
-            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusM))
+            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
         }
     }
 }

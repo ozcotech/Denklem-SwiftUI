@@ -28,7 +28,7 @@ struct RectangleButton: View {
     let cornerRadius: CGFloat
     let action: () -> Void
 
-    private static let chevronCircleSize: CGFloat = 18
+    private static let chevronSize: CGFloat = 11
 
     var body: some View {
         Button {
@@ -68,7 +68,7 @@ struct RectangleButton: View {
             // tile and text sit side by side, vertically centered
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             // An overlay: the chevron takes no room from the title
-            .overlay(alignment: .topTrailing) { cornerChevron }
+            .overlay(alignment: .bottomTrailing) { chevron }
             .contentShape(Rectangle())
         }
         // Liquid Glass button style (clear when animated background is on)
@@ -76,13 +76,12 @@ struct RectangleButton: View {
         .buttonBorderShape(.roundedRectangle(radius: cornerRadius))
     }
 
-    /// Small chevron in a faint circle at the top right corner: the button opens a screen
-    private var cornerChevron: some View {
+    /// Small plain chevron at the bottom right: the button opens a screen.
+    /// (Not in the middle: there it would cover the end of one-line titles like "Süre Hesaplama".)
+    private var chevron: some View {
         Image(systemName: "chevron.right")
-            .font(.system(size: Self.chevronCircleSize * 0.5, weight: .semibold))
+            .font(.system(size: Self.chevronSize, weight: .semibold))
             .foregroundStyle(theme.textSecondary)
-            .frame(width: Self.chevronCircleSize, height: Self.chevronCircleSize)
-            .background(theme.textSecondary.opacity(0.12), in: Circle())
             .accessibilityHidden(true)
     }
 }

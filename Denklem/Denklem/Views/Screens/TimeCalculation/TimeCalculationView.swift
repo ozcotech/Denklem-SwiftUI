@@ -132,11 +132,6 @@ struct ResultsSheet: View {
             }
 
             Spacer()
-
-            Image(systemName: "clock.badge.checkmark.fill")
-                .font(theme.largeTitle)
-                .foregroundStyle(theme.primary)
-                .accessibilityHidden(true)
         }
         .padding(theme.spacingM)
         .glassEffect(isAnimatedBackground ? .clear.interactive() : .regular.interactive())
@@ -177,7 +172,7 @@ struct DisputeTypeResultCard: View {
             DeadlineRow(
                 label: result.extendedWeekLabel,
                 date: result.formattedExtendedDeadline,
-                color: theme.error,
+                color: theme.errorText,
                 theme: theme
             )
         }

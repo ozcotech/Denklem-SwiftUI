@@ -52,6 +52,10 @@ protocol ThemeProtocol {
     /// Error state color - negative feedback
     var error: Color { get }
     
+    /// The error color for text: the same red in light mode, a lighter one in dark mode,
+    /// where `error` is too dark to read on the cards
+    var errorText: Color { get }
+
     /// Outline color for borders and dividers
     var outline: Color { get }
     

@@ -31,6 +31,9 @@ struct MediationFeeCard: View {
     /// Short pause after the screen appears, so the nudge is seen and not lost in the transition
     private static let nudgeDelay: Duration = .milliseconds(500)
 
+    /// The disc behind the chevron: clearly white, but the photo shines through a little
+    static let chevronDiscOpacity = 0.75
+
     private var cardShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: DisputeCategoryLayout.cornerRadius, style: .continuous)
     }
@@ -58,7 +61,7 @@ struct MediationFeeCard: View {
                     .foregroundStyle(.black)
                     .symbolEffect(.wiggle.forward, value: chevronNudge)
                     .frame(width: layout.cardChevronSize, height: layout.cardChevronSize)
-                    .background(.white, in: Circle())
+                    .background(.white.opacity(Self.chevronDiscOpacity), in: Circle())
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, theme.spacingM)
