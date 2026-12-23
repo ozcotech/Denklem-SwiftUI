@@ -16,6 +16,13 @@ struct StartScreenView: View {
     @Environment(\.theme) var theme
     @Environment(\.colorScheme) var colorScheme
 
+    /// Tells the tab bar that an opened screen covers the photo (title color of the selected tab)
+    @Binding var isPhotoCovered: Bool
+
+    init(isPhotoCovered: Binding<Bool> = .constant(false)) {
+        _isPhotoCovered = isPhotoCovered
+    }
+
     // MARK: - Body
     
     var body: some View {
@@ -98,6 +105,9 @@ struct StartScreenView: View {
         }
         .navigationDestination(isPresented: $viewModel.navigateToSurvey) {
             SurveyView()
+        }
+        .onChange(of: viewModel.navigateToDisputeType || viewModel.navigateToSurvey) { _, isOpen in
+            isPhotoCovered = isOpen
         }
     }
     

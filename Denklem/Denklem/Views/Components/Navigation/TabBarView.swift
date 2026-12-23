@@ -79,6 +79,9 @@ struct TabBarView: View {
     /// Currently selected tab — first launch: home, subsequent: tools
     @State private var selectedTab: TabItem = .home
 
+    /// A screen opened from the start screen (mediation fee, quiz) covers its photo
+    @State private var isHomePhotoCovered = false
+
     /// Selected tariff year (passed from StartScreen or managed here)
     @State private var selectedYear: TariffYear = .current
     
@@ -92,7 +95,7 @@ struct TabBarView: View {
             // MARK: - Home Tab
             Tab(value: .home) {
                 NavigationStack {
-                    StartScreenView()
+                    StartScreenView(isPhotoCovered: $isHomePhotoCovered)
                 }
                 .tint(theme.primary)
             } label: {
@@ -144,9 +147,10 @@ struct TabBarView: View {
     }
 
     /// The start screen has a dark photo behind the tab bar. In light mode iOS darkens a blue title
-    /// on that gray glass until it is hard to read; white stays white.
+    /// on that gray glass until it is hard to read; white stays white. The screens opened from it have
+    /// a light background and need the blue title again.
     private var selectedTabColor: Color {
-        selectedTab == .home && colorScheme == .light ? .white : theme.tabSelected
+        selectedTab == .home && !isHomePhotoCovered && colorScheme == .light ? .white : theme.tabSelected
     }
 
     /// Title and icon of a tab; the icon keeps its own colors (rendering mode "original" in the catalog)
