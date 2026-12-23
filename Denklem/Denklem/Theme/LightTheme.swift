@@ -15,6 +15,7 @@ struct LightTheme: ThemeProtocol {
     // MARK: - Colors
 
     var primary: Color { Color("AppPrimary") }
+    var primaryText: Color { tabSelected }
     var secondary: Color { Color("AppSecondary") }
     var background: Color { Color("AppBackground") }
     var surface: Color { Color("AppSurface") }

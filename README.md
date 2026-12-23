@@ -484,7 +484,7 @@ This project is licensed under the MIT License.
 
 ### v2.6.6 (December 2026) - New Calculations Screen
 - 🧮 **Calculations Screen**: Mediation Fee as a large photo card with a glass button; the other calculations as buttons with colored icons in two groups; sizes adapt to every iPhone, from SE to Air, without scrolling
-- ✨ **Mediation Fee Button**: Reacts to touch like the other Liquid Glass buttons; its arrow nudges once when the screen opens
+- ✨ **Mediation Fee Button**: Reacts to touch like the other Liquid Glass buttons
 - ➡️ **Calculate Button**: A plain arrow instead of the tailed one
 - 🌫️ **Navigation Bar**: Soft fade under the title on every screen when the content scrolls
 - 👋 **Introduction**: Pictures updated for the new Calculations screen; faster second step

@@ -70,7 +70,7 @@ private struct AnimatedBackgroundModifier: ViewModifier {
 
 /// Large text in the primary color (the amount under the Calculate button).
 /// Light mode with the animated sky: the light blue would vanish on the blue sky, so the text is
-/// white with a soft shadow. Everywhere else (dark mode, plain background) it is theme.primary.
+/// white with a soft shadow. Everywhere else (dark mode, plain background) it is theme.primaryText.
 @available(iOS 26.0, *)
 private struct AccentTextModifier: ViewModifier {
     @Environment(\.theme) private var theme
@@ -80,7 +80,7 @@ private struct AccentTextModifier: ViewModifier {
     func body(content: Content) -> some View {
         let isOnLightSky = isAnimatedBackground && colorScheme == .light
         content
-            .foregroundStyle(isOnLightSky ? Color.white : theme.primary)
+            .foregroundStyle(isOnLightSky ? Color.white : theme.primaryText)
             .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 2, y: 1)
     }
 }

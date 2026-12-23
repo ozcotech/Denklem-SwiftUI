@@ -398,7 +398,7 @@ struct MediationFeeResultSheet: View {
                     HStack(spacing: theme.spacingXS) {
                         Image(systemName: "info.circle.fill")
                             .font(theme.footnote)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                             .accessibilityHidden(true)
 
                         Text(breakdown.usedMinimumFee

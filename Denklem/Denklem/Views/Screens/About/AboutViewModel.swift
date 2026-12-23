@@ -80,11 +80,6 @@ final class AboutViewModel: ObservableObject {
     
     // MARK: - Computed Properties
     
-    /// App version string
-    var appVersion: String {
-        return AboutData.fullVersionString
-    }
-    
     /// App name
     var appName: String {
         return AboutData.localizedAppName

@@ -140,12 +140,6 @@ struct AboutView: View {
                 .font(theme.body)
                 .foregroundStyle(theme.textSecondary)
                 .multilineTextAlignment(.center)
-
-            // Version Badge
-            Text("v\(viewModel.appVersion)")
-                .font(theme.caption)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.primary)
         }
     }
 
@@ -226,7 +220,7 @@ struct AboutView: View {
         HStack(spacing: theme.spacingM) {
             Image(systemName: "cloud.sun")
                 .font(theme.body)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
                 .frame(width: 30)
                 .accessibilityHidden(true)
 
@@ -252,7 +246,7 @@ struct AboutView: View {
             HStack(spacing: theme.spacingM) {
                 Image(systemName: "play.circle")
                     .font(theme.body)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .frame(width: 30)
                     .accessibilityHidden(true)
 
@@ -281,7 +275,7 @@ struct AboutView: View {
             HStack(spacing: theme.spacingM) {
                 Image(systemName: "globe")
                     .font(theme.body)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .frame(width: 30)
                     .accessibilityHidden(true)
 
@@ -314,7 +308,7 @@ struct AboutView: View {
             HStack(spacing: theme.spacingM) {
                 Image(systemName: "wand.and.sparkles")
                     .font(theme.body)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .frame(width: 30)
                     .accessibilityHidden(true)
 
@@ -413,7 +407,7 @@ struct AboutItemRow: View {
                 if let systemImage = item.systemImage {
                     Image(systemName: systemImage)
                         .font(theme.body)
-                        .foregroundStyle(theme.primary)
+                        .foregroundStyle(theme.primaryText)
                         .frame(width: 30)
                         .accessibilityHidden(true)
                 }
@@ -513,7 +507,7 @@ struct SupportedLanguagesPopoverContent: View {
             HStack(spacing: theme.spacingS) {
                 Image(systemName: "globe")
                     .font(theme.title3)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
 
                 Text(LocalizationKeys.About.supportedLanguages.localized)
                     .font(theme.headline)

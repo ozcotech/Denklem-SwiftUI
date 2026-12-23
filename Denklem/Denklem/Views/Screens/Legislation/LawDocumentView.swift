@@ -54,7 +54,7 @@ struct LawDocumentView: View {
 
             Text("legislation.law.gazette".localized(content.gazetteDate, content.gazetteNumber))
                 .font(theme.caption)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
 
             Text("legislation.law.acceptance".localized(content.acceptanceDate))
                 .font(theme.caption)

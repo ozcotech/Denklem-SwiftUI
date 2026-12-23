@@ -16,6 +16,10 @@ protocol ThemeProtocol {
     /// Primary brand color - used for main actions and highlights
     var primary: Color { get }
     
+    /// The primary color for text and small line icons: dark blue in light mode, where the light blue
+    /// is too pale on white and on the animated sky; the same as `primary` in dark mode
+    var primaryText: Color { get }
+    
     /// Secondary brand color - used for supporting elements
     var secondary: Color { get }
     
@@ -196,6 +200,7 @@ extension ThemeProtocol {
 
     // MARK: - Card Colors
 
+    var primaryText: Color { primary }
     var cardMain: Color { primary.opacity(0.12) }
     var cardSpecial: Color { secondary.opacity(0.12) }
     var cardOther: Color { fill.opacity(0.5) }

@@ -268,7 +268,7 @@ struct SMMResultSheet: View {
             Text(LocalizationHelper.formatCurrency(result.input.amount))
                 .font(theme.title2)
                 .fontWeight(.bold)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
             
             Text(result.input.calculationType.displayName)
                 .font(theme.footnote)
@@ -342,14 +342,14 @@ struct SMMResultSheet: View {
             Text(label)
                 .font(isHighlighted ? theme.headline : theme.body)
                 .fontWeight(isHighlighted ? .semibold : .regular)
-                .foregroundStyle(isHighlighted ? theme.primary : theme.textSecondary)
+                .foregroundStyle(isHighlighted ? theme.primaryText : theme.textSecondary)
             
             Spacer()
             
             Text(value)
                 .font(isHighlighted ? theme.headline : theme.body)
                 .fontWeight(isHighlighted ? .bold : .medium)
-                .foregroundStyle(isHighlighted ? theme.primary : theme.textPrimary)
+                .foregroundStyle(isHighlighted ? theme.primaryText : theme.textPrimary)
         }
         .accessibilityElement(children: .combine)
     }

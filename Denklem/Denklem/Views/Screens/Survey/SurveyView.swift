@@ -112,6 +112,7 @@ struct SurveyView: View {
                          ? LocalizationKeys.Survey.closeButton.localized
                          : LocalizationKeys.Survey.nextQuestion.localized)
                         .font(theme.headline)
+                        .foregroundStyle(theme.primaryText)
                         .frame(maxWidth: .infinity)
                         .frame(height: theme.buttonHeight)
                 }
@@ -279,6 +280,7 @@ struct SurveyView: View {
             } label: {
                 Text(LocalizationKeys.Survey.closeButton.localized)
                     .font(theme.headline)
+                    .foregroundStyle(theme.primaryText)
                     .frame(maxWidth: .infinity)
                     .frame(height: theme.buttonHeight)
             }

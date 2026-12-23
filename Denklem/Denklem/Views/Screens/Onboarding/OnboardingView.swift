@@ -65,7 +65,7 @@ struct OnboardingView: View {
                 Spacer()
                 Button(LocalizationKeys.Onboarding.skip.localized, action: onFinish)
                     .font(theme.body)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .frame(minWidth: 44, minHeight: 44)
             }
 
@@ -138,7 +138,7 @@ private struct OnboardingPage<Illustration: View>: View {
                     Text("\(number)")
                         .font(theme.subheadline)
                         .fontWeight(.bold)
-                        .foregroundStyle(theme.primary)
+                        .foregroundStyle(theme.primaryText)
                         .frame(width: 28, height: 28)
                         .background(theme.primary.opacity(0.16), in: Circle())
                         .accessibilityHidden(true)
@@ -311,7 +311,7 @@ private struct OpenCalculationIllustration: View {
         .overlay(RoundedRectangle(cornerRadius: 28).stroke(theme.outline.opacity(0.3), lineWidth: 1))
     }
 
-    /// Mediation Fee card: a light glass tone with the title and the white round chevron
+    /// Mediation Fee card: a light glass tone with the title and the round clay arrow
     private var mediationCard: some View {
         HStack(spacing: 4) {
             Text(DisputeCategoryType.mediationFee.displayName)
@@ -320,11 +320,11 @@ private struct OpenCalculationIllustration: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 6, weight: .bold))
-                .foregroundStyle(.black)
-                .frame(width: 14, height: 14)
-                .background(.white.opacity(MediationFeeCard.chevronDiscOpacity), in: Circle())
+            Image(decorative: MediationFeeCard.arrowImageName)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(width: 15, height: 15)
         }
         .padding(.horizontal, 7)
         .frame(height: 28)

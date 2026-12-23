@@ -32,7 +32,7 @@ struct DetailRow: View {
             Text(value)
                 .font(isHighlighted ? theme.headline : theme.body)
                 .fontWeight(isHighlighted ? .bold : .medium)
-                .foregroundStyle(isHighlighted ? theme.primary : theme.textPrimary)
+                .foregroundStyle(isHighlighted ? theme.primaryText : theme.textPrimary)
                 .lineLimit(value.contains(" ") ? nil : 1)
                 .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.trailing)

@@ -229,7 +229,7 @@ struct TenancyAttorneyFeeResultSheet: View {
                 HStack {
                     Image(systemName: "info.circle.fill")
                         .font(theme.footnote)
-                        .foregroundStyle(theme.primary)
+                        .foregroundStyle(theme.primaryText)
                         .accessibilityHidden(true)
 
                     Text(LocalizationKeys.RentSpecial.attorneyMinimumApplied.localized)

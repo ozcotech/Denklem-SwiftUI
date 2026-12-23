@@ -434,7 +434,7 @@ struct ConsumerDisputeResultSheet: View {
                     HStack(spacing: theme.spacingXS) {
                         Image(systemName: "info.circle.fill")
                             .font(theme.footnote)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                             .accessibilityHidden(true)
                         Text(result.usedMinimumFee
                              ? LocalizationKeys.Result.minimumFeeApplied.localized

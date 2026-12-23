@@ -157,7 +157,7 @@ struct FilterChip: View {
             }
             .padding(.horizontal, theme.spacingXS)
             .padding(.vertical, theme.spacingS)
-            .foregroundStyle(isSelected ? theme.primary : theme.textSecondary)
+            .foregroundStyle(isSelected ? theme.primaryText : theme.textSecondary)
         }
         // Liquid Glass button style (clear when animated background is on)
         .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
@@ -191,7 +191,7 @@ struct DocumentCard: View {
 
                     Image(systemName: document.type.systemImage)
                         .font(theme.title2)
-                        .foregroundStyle(theme.primary)
+                        .foregroundStyle(theme.primaryText)
                 }
                 .accessibilityHidden(true)
 
@@ -213,7 +213,7 @@ struct DocumentCard: View {
                     HStack(spacing: theme.spacingS) {
                         DocumentTag(
                             text: document.type.displayName,
-                            color: theme.primary
+                            color: theme.primaryText
                         )
                         
                         if document.isOfficial {
@@ -472,7 +472,7 @@ struct DocumentDetailSheet: View {
 
                 Image(systemName: document.type.systemImage)
                     .font(theme.largeTitle)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
             }
             .accessibilityHidden(true)
 
@@ -523,6 +523,7 @@ struct DocumentDetailSheet: View {
                         systemImage: "safari"
                     )
                     .font(theme.headline)
+                    .foregroundStyle(theme.primaryText)
                     .frame(maxWidth: .infinity, minHeight: theme.buttonHeightLarge)
                 }
                 .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))

@@ -96,7 +96,7 @@ struct TariffDocumentView: View {
 
             Text("legislation.tariff.effectiveDate".localized(content.effectiveDate))
                 .font(theme.caption)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(theme.spacingM)
@@ -212,7 +212,7 @@ struct TariffDocumentView: View {
                         HighlightedText(text: bracket.singleRate, blockID: TariffBlockID.bracketSingle(index))
                             .font(theme.caption)
                             .fontWeight(.medium)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                             .frame(width: 50, alignment: .trailing)
 
                         HighlightedText(text: bracket.multipleRate, blockID: TariffBlockID.bracketMultiple(index))
@@ -264,7 +264,7 @@ private struct FirstPartCategoryRow: View {
             Text("\(category.number).")
                 .font(theme.caption)
                 .fontWeight(.bold)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
                 .frame(width: 24, alignment: .leading)
 
             HighlightedText(text: category.title, blockID: TariffBlockID.categoryTitle(categoryIndex))
@@ -293,7 +293,7 @@ private struct FirstPartCategoryRow: View {
                         HighlightedText(text: tier.amount, blockID: TariffBlockID.tierAmount(categoryIndex, index))
                             .font(theme.caption)
                             .fontWeight(.semibold)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                     }
                     .textSelection(.enabled)
                     .padding(.horizontal, theme.spacingM)

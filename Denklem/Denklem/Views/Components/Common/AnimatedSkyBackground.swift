@@ -61,6 +61,13 @@ struct AnimatedSkyBackground: View {
             (0.72, 0.90, 12, 0.55, 0.55, 1),
         ]
 
+        // Low clouds: pass behind the tab bar, so its Liquid Glass shows — 3 clouds
+        let tabBarConfigs: [(baseY: CGFloat, scale: CGFloat, speed: CGFloat, opacity: Double, seed: CGFloat, variant: Int)] = [
+            (0.93, 0.60, 8,  0.50, 0.30, 2),
+            (0.90, 0.85, 11, 0.55, 0.75, 0),
+            (0.92, 0.75, 9,  0.55, 0.05, 1),
+        ]
+
         for config in layer0Configs {
             result.append(Cloud(layer: 0, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
         }
@@ -68,6 +75,9 @@ struct AnimatedSkyBackground: View {
             result.append(Cloud(layer: 1, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
         }
         for config in layer2Configs {
+            result.append(Cloud(layer: 2, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
+        }
+        for config in tabBarConfigs {
             result.append(Cloud(layer: 2, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
         }
 

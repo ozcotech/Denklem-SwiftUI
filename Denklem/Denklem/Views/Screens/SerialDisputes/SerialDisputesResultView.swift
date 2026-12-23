@@ -71,7 +71,7 @@ struct SerialDisputesResultView: View {
             HStack {
                 Image(systemName: "info.circle.fill")
                     .font(theme.headline)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .accessibilityHidden(true)
 
                 Text(LocalizationKeys.Result.calculationInfo.localized)

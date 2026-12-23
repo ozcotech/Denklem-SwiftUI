@@ -40,10 +40,6 @@ struct DisputeCategoryLayout {
     static let iconFontRatio: CGFloat = 2.8
     static let iconSizeRange: ClosedRange<CGFloat> = 36...44
 
-    /// Round chevron of the Mediation Fee card: 2.5 × the title size
-    static let chevronFontRatio: CGFloat = 2.5
-    static let chevronSizeRange: ClosedRange<CGFloat> = 30...42
-
     /// SF line height is about 1.2 × the font size. Titles are one or two lines; the one Swedish
     /// three-line title ("Åter- / insättning / av anställd") shrinks slightly to fit.
     static let lineHeightFactor: CGFloat = 1.2
@@ -88,11 +84,11 @@ struct DisputeCategoryLayout {
         max(iconSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
-    /// Mediation Fee card: as tall as a button; title, subtitle and round chevron grow with the buttons
+    /// Mediation Fee card: as tall as a button; title and subtitle grow with the buttons,
+    /// the round arrow is as large as their icons (iconSize)
     var cardHeight: CGFloat { min(rowHeight, headerHeight - Self.photoMargin) }
     var cardTitleFontSize: CGFloat { titleFontSize + 4 }
     var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
-    let cardChevronSize: CGFloat
 
     // Gaps and padding, taken from the theme and used by the view as well
 
@@ -142,7 +138,6 @@ struct DisputeCategoryLayout {
         titleFontSize = title
         subtitleFontSize = max(11, (title * 0.8).rounded(.down))
         iconSize = Self.clamp((title * Self.iconFontRatio).rounded(.down), to: Self.iconSizeRange)
-        cardChevronSize = Self.clamp((title * Self.chevronFontRatio).rounded(.down), to: Self.chevronSizeRange)
 
         // 2. Rows as tall as a two-line title needs, plus air
         let rowNeed = max(

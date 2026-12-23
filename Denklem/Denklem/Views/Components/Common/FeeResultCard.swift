@@ -45,7 +45,7 @@ struct FeeResultCard<Badge: View>: View {
 
             Text(formattedAmount)
                 .font(.system(size: amountFontSize, weight: .bold, design: .rounded))
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
 
             badge
         }
