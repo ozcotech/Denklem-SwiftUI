@@ -93,6 +93,7 @@ struct TabBarView: View {
                 NavigationStack {
                     StartScreenView()
                 }
+                .tint(theme.primary)
             } label: {
                 tabLabel(.home)
             }
@@ -102,6 +103,7 @@ struct TabBarView: View {
                 NavigationStack {
                     DisputeCategoryView(selectedYear: selectedYear, openMediationFee: $openMediationFee)
                 }
+                .tint(theme.primary)
             } label: {
                 tabLabel(.tools)
             }
@@ -111,6 +113,7 @@ struct TabBarView: View {
                 NavigationStack {
                     LegislationView()
                 }
+                .tint(theme.primary)
             } label: {
                 tabLabel(.legislation)
             }
@@ -120,11 +123,13 @@ struct TabBarView: View {
                 NavigationStack {
                     AboutView(onReplayOnboarding: { showOnboarding = true })
                 }
+                .tint(theme.primary)
             } label: {
                 tabLabel(.settings)
             }
         }
-        .tint(theme.primary)
+        // Colors only the title of the selected tab: the contents set their own tint above
+        .tint(selectedTabColor)
         .onAppear {
             if hasSeenOnboarding {
                 selectedTab = .tools
@@ -135,6 +140,11 @@ struct TabBarView: View {
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView(onFinish: finishOnboarding)
         }
+    }
+
+    /// The start screen has a dark photo behind the tab bar in light mode too: dark blue would vanish there
+    private var selectedTabColor: Color {
+        selectedTab == .home ? theme.primary : theme.tabSelected
     }
 
     /// Title and icon of a tab; the icon keeps its own colors (rendering mode "original" in the catalog)

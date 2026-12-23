@@ -45,6 +45,10 @@ protocol ThemeProtocol {
     
     /// Vivid sky blue (time calculation results), the partner of `success`
     var iconBlue: Color { get }
+
+    /// Title of the selected tab: dark blue in light mode (readable on the gray capsule),
+    /// the same light blue as `primary` in dark mode
+    var tabSelected: Color { get }
     
     /// Warning state color - caution feedback
     var warning: Color { get }

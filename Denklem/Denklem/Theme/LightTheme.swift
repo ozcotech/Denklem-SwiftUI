@@ -25,6 +25,7 @@ struct LightTheme: ThemeProtocol {
     var border: Color { Color("AppOutline") }
     var success: Color { Color("AppSuccess") }
     var iconBlue: Color { Color("AppIconBlue") }
+    var tabSelected: Color { Color("AppTabSelected") }
     var warning: Color { Color("AppWarning") }
     var error: Color { Color("AppError") }
     var errorText: Color { Color("AppErrorText") }
