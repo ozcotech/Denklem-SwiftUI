@@ -62,6 +62,7 @@ struct TabBarView: View {
 
     @StateObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Tracks whether the user has opened the app before
     @AppStorage(AppConstants.UserDefaultsKeys.hasSeenOnboarding) private var hasSeenOnboarding: Bool = false
@@ -142,9 +143,10 @@ struct TabBarView: View {
         }
     }
 
-    /// The start screen has a dark photo behind the tab bar in light mode too: dark blue would vanish there
+    /// The start screen has a dark photo behind the tab bar. In light mode iOS darkens a blue title
+    /// on that gray glass until it is hard to read; white stays white.
     private var selectedTabColor: Color {
-        selectedTab == .home ? theme.primary : theme.tabSelected
+        selectedTab == .home && colorScheme == .light ? .white : theme.tabSelected
     }
 
     /// Title and icon of a tab; the icon keeps its own colors (rendering mode "original" in the catalog)
