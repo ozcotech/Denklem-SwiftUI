@@ -9,9 +9,9 @@ import CoreGraphics
 
 // MARK: - Dispute Category Layout
 /// Sizes of the Calculations screen, derived from the available height:
-/// - Text and icon tiles grow from iPhone SE to iPhone Air (they cannot grow more: the width is used up).
+/// - Text and icons grow from iPhone SE to iPhone Air (they cannot grow more: the width is used up).
 /// - Button rows are only as tall as their content needs plus some air, so there are no empty bands
-///   inside the buttons (as in the reference: tile and title with even margins).
+///   inside the buttons (as in the reference: icon and title with even margins).
 /// - The header (the visible photo with the Mediation Fee card at its lower end) takes the rest of
 ///   the height (up to a share of the screen), so nothing scrolls on iPhone SE and nothing is left
 ///   empty on large phones.
@@ -23,22 +23,26 @@ struct DisputeCategoryLayout {
     /// Button rows below the header (2 columns)
     static let rowCount = 4
 
-    /// The rows come in groups (blue rows, then green rows) with a wider gap between the groups
+    /// The rows come in two groups with a wider gap between them
     static let rowsPerGroup = 2
     static var groupCount: Int { rowCount / rowsPerGroup }
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
-    /// text and tiles grow between them
+    /// text and icons grow between them
     static let growthHeights: ClosedRange<CGFloat> = 510...707
 
     /// Button title size (SE … Air)
     static let titleFontRange: ClosedRange<CGFloat> = 13...17
 
-    /// Icon tile edge (rounded square left of the title): 2.5 × the title size.
-    /// Kept modest so the title keeps its width: the widest word ("Konsument-") must fit
-    /// next to the tile at the largest font on every iPhone.
-    static let tileFontRatio: CGFloat = 2.5
-    static let tileSizeRange: ClosedRange<CGFloat> = 30...42
+    /// Icon edge (clay icon left of the title): 2.8 × the title size, up to the 44 pt it is drawn for.
+    /// Smaller on small screens so the title keeps its width: the widest word ("Konsument-") must
+    /// fit next to the icon at the largest font on every iPhone.
+    static let iconFontRatio: CGFloat = 2.8
+    static let iconSizeRange: ClosedRange<CGFloat> = 36...44
+
+    /// Round chevron of the Mediation Fee card: 2.5 × the title size
+    static let chevronFontRatio: CGFloat = 2.5
+    static let chevronSizeRange: ClosedRange<CGFloat> = 30...42
 
     /// SF line height is about 1.2 × the font size. Titles are one or two lines; the one Swedish
     /// three-line title ("Åter- / insättning / av anställd") shrinks slightly to fit.
@@ -73,22 +77,22 @@ struct DisputeCategoryLayout {
     let rowHeight: CGFloat
 
     /// Button content
-    let tileSize: CGFloat
+    let iconSize: CGFloat
     let titleFontSize: CGFloat
     let subtitleFontSize: CGFloat
-    /// Gap between the icon tile and the title
-    let tileSpacing: CGFloat
+    /// Gap between the icon and the title
+    let iconSpacing: CGFloat
 
-    /// Height of a two-line title or the tile, whichever is taller (fits in rowHeight − glass padding)
+    /// Height of a two-line title or the icon, whichever is taller (fits in rowHeight − glass padding)
     var buttonContentHeight: CGFloat {
-        max(tileSize, Self.twoLineHeight(titleFontSize: titleFontSize))
+        max(iconSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
     /// Mediation Fee card: as tall as a button; title, subtitle and round chevron grow with the buttons
     var cardHeight: CGFloat { min(rowHeight, headerHeight - Self.photoMargin) }
     var cardTitleFontSize: CGFloat { titleFontSize + 4 }
     var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
-    var cardChevronSize: CGFloat { tileSize }
+    let cardChevronSize: CGFloat
 
     // Gaps and padding, taken from the theme and used by the view as well
 
@@ -96,7 +100,7 @@ struct DisputeCategoryLayout {
     let sectionSpacing: CGFloat
     /// Between the button rows; also the column gap, so the buttons form an even grid
     let rowSpacing: CGFloat
-    /// Between the blue and the green group: the same as between the header and the buttons,
+    /// Between the two groups: the same as between the header and the buttons,
     /// a little wider than rowSpacing, so the groups stand apart without a line or a header
     /// (user's choice; 24 pt was too wide)
     let groupSpacing: CGFloat
@@ -120,14 +124,14 @@ struct DisputeCategoryLayout {
         // The header starts right under the navigation bar; the last row keeps the same 16 pt from the tab bar as the other section gaps
         topPadding = 0
         bottomPadding = sectionSpacing
-        tileSpacing = theme.spacingS
+        iconSpacing = theme.spacingS
         // Row gaps inside the groups, then the wider gaps between the groups
         fixedHeight = topPadding + sectionSpacing
             + rowSpacing * CGFloat(Self.rowCount - Self.groupCount)
             + groupSpacing * CGFloat(Self.groupCount - 1)
             + bottomPadding
 
-        // 1. Text and tile by screen size, title in half points
+        // 1. Text and icon by screen size, title in half points
         let growth = Self.clamp(
             (availableHeight - Self.growthHeights.lowerBound)
                 / (Self.growthHeights.upperBound - Self.growthHeights.lowerBound),
@@ -137,7 +141,8 @@ struct DisputeCategoryLayout {
         let title = ((fonts.lowerBound + (fonts.upperBound - fonts.lowerBound) * growth) * 2).rounded(.down) / 2
         titleFontSize = title
         subtitleFontSize = max(11, (title * 0.8).rounded(.down))
-        tileSize = Self.clamp((title * Self.tileFontRatio).rounded(.down), to: Self.tileSizeRange)
+        iconSize = Self.clamp((title * Self.iconFontRatio).rounded(.down), to: Self.iconSizeRange)
+        cardChevronSize = Self.clamp((title * Self.chevronFontRatio).rounded(.down), to: Self.chevronSizeRange)
 
         // 2. Rows as tall as a two-line title needs, plus air
         let rowNeed = max(

@@ -91,42 +91,28 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         }
     }
 
-    /// System image name. The Calculations screen buttons show these as outline symbols
-    /// inside a tinted square tile.
-    var systemImage: String {
+    /// Clay icon of the Calculations screen button (DenklemCardIcons.xcassets), drawn by CardIcon.
+    /// nil: the category has no button in the grid.
+    var cardImageName: String? {
         switch self {
-        case .monetary:
-            return "turkishlirasign.circle.fill"
-        case .nonMonetary:
-            return "document.circle.fill"
-        case .mediationFee:
-            return "plusminus.circle.fill"
+        case .monetary, .nonMonetary, .mediationFee:
+            return nil
         case .timeCalculation:
-            return "calendar"
+            return "card-time"
         case .smmCalculation:
-            return "doc.text"
+            return "card-receipt"
         case .attorneyFee:
-            return "building.columns"
+            return "card-attorney-fee"
         case .rentSpecial:
-            return "house"
+            return "card-tenancy"
         case .reinstatement:
-            return "arrow.uturn.backward"
+            return "card-reinstatement"
         case .serialDisputes:
-            return "square.stack"
+            return "card-serial"
         case .consumerDispute:
-            return "cart"
+            return "card-consumer"
         case .customCalculation:
-            return "slider.horizontal.3"
-        }
-    }
-
-    /// Calculations screen button icon (same as systemImage, except Time shows today's date)
-    var capsuleSystemImage: String {
-        switch self {
-        case .timeCalculation:
-            return "\(Calendar.current.component(.day, from: Date())).calendar"
-        default:
-            return systemImage
+            return "card-custom"
         }
     }
 

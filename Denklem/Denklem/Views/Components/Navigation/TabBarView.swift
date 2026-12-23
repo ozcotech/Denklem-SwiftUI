@@ -31,18 +31,20 @@ enum TabItem: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// SF Symbol name for the tab icon (filled variant for iOS 26 Liquid Glass consistency)
-    var systemImage: String {
+    /// Clay icon of the tab (DenklemTabIcons.xcassets): gray, the selected tab in color
+    func imageName(isSelected: Bool) -> String {
+        let name: String
         switch self {
         case .home:
-            return "house.fill"
+            name = "tab-home"
         case .tools:
-            return "plus.forwardslash.minus"
+            name = "tab-calculate"
         case .legislation:
-            return "books.vertical.fill"
+            name = "tab-legislation"
         case .settings:
-            return "gear.circle.fill"
+            name = "tab-settings"
         }
+        return isSelected ? "\(name)-on" : name
     }
 
     /// Accessibility label for the tab
@@ -92,7 +94,7 @@ struct TabBarView: View {
                     StartScreenView()
                 }
             } label: {
-                Label(TabItem.home.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.home.systemImage)
+                tabLabel(.home)
             }
 
             // MARK: - Tools Tab
@@ -101,7 +103,7 @@ struct TabBarView: View {
                     DisputeCategoryView(selectedYear: selectedYear, openMediationFee: $openMediationFee)
                 }
             } label: {
-                Label(TabItem.tools.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.tools.systemImage)
+                tabLabel(.tools)
             }
 
             // MARK: - Legislation Tab
@@ -110,7 +112,7 @@ struct TabBarView: View {
                     LegislationView()
                 }
             } label: {
-                Label(TabItem.legislation.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.legislation.systemImage)
+                tabLabel(.legislation)
             }
 
             // MARK: - Settings Tab
@@ -119,7 +121,7 @@ struct TabBarView: View {
                     AboutView(onReplayOnboarding: { showOnboarding = true })
                 }
             } label: {
-                Label(TabItem.settings.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.settings.systemImage)
+                tabLabel(.settings)
             }
         }
         .tint(theme.primary)
@@ -132,6 +134,15 @@ struct TabBarView: View {
         }
         .fullScreenCover(isPresented: $showOnboarding) {
             OnboardingView(onFinish: finishOnboarding)
+        }
+    }
+
+    /// Title and icon of a tab; the icon keeps its own colors (rendering mode "original" in the catalog)
+    private func tabLabel(_ tab: TabItem) -> some View {
+        Label {
+            Text(tab.title(currentLanguage: localeManager.currentLanguage))
+        } icon: {
+            Image(tab.imageName(isSelected: selectedTab == tab))
         }
     }
 

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// The 2-column button grid of the Calculations screen, in two groups (blue rows, green rows)
+/// The 2-column button grid of the Calculations screen, in two groups
 /// with a wider gap between them. Sizes come from DisputeCategoryLayout.
 @available(iOS 26.0, *)
 struct DisputeSectionCard: View {
@@ -26,18 +26,15 @@ struct DisputeSectionCard: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        // Indexes run over the whole list, so the row colors stay the same in both groups
-        let indexed = Array(categories.enumerated())
-
         VStack(spacing: layout.groupSpacing) {
-            ForEach(Array(stride(from: 0, to: indexed.count, by: Self.groupSize)), id: \.self) { start in
-                buttonGrid(Array(indexed[start..<min(start + Self.groupSize, indexed.count)]))
+            ForEach(Array(stride(from: 0, to: categories.count, by: Self.groupSize)), id: \.self) { start in
+                buttonGrid(Array(categories[start..<min(start + Self.groupSize, categories.count)]))
             }
         }
     }
 
     /// One group: rows of two buttons
-    private func buttonGrid(_ items: [(offset: Int, element: DisputeCategoryType)]) -> some View {
+    private func buttonGrid(_ items: [DisputeCategoryType]) -> some View {
         LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: layout.rowSpacing),
@@ -45,16 +42,14 @@ struct DisputeSectionCard: View {
             ],
             spacing: layout.rowSpacing
         ) {
-            ForEach(items, id: \.element) { index, category in
+            ForEach(items) { category in
                 RectangleButton(
-                    // Time shows today's date on its calendar icon
-                    systemImage: category.capsuleSystemImage,
-                    iconColor: Self.iconColor(at: index, theme: theme),
+                    category: category,
                     text: category.displayName,
                     subtitle: category.subtitle,
                     textColor: theme.textPrimary,
-                    tileSize: layout.tileSize,
-                    tileSpacing: layout.tileSpacing,
+                    iconSize: layout.iconSize,
+                    iconSpacing: layout.iconSpacing,
                     titleFontSize: layout.titleFontSize,
                     subtitleFontSize: layout.subtitleFontSize,
                     cornerRadius: DisputeCategoryLayout.cornerRadius,
@@ -64,13 +59,6 @@ struct DisputeSectionCard: View {
                 .accessibilityHint(accessibilityHint(for: category))
             }
         }
-    }
-
-    /// Icon color by group: the first group's rows vivid blue (theme.iconBlue), the second group's
-    /// green (theme.success, the green of the agreement cables on the mediation fee screen).
-    /// Also used by the onboarding's miniature of this screen.
-    static func iconColor(at index: Int, theme: ThemeProtocol) -> Color {
-        index < groupSize ? theme.iconBlue : theme.success
     }
 
     /// Returns the VoiceOver hint for a category. Most categories rely on their displayed

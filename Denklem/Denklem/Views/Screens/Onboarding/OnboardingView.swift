@@ -268,6 +268,8 @@ private struct OpenCalculationIllustration: View {
                     .overlay(Capsule().stroke(.white.opacity(0.3), lineWidth: 1))
                     .modifier(TapHint(isActive: step == 0 || reduceMotion, cornerRadius: 18))
                 miniTabBar(selected: .home, background: .black.opacity(0.4))
+                    // On the dark photo: the light gray icons of dark mode
+                    .environment(\.colorScheme, .dark)
             }
             .padding(12)
         }
@@ -276,7 +278,7 @@ private struct OpenCalculationIllustration: View {
     }
 
     /// The Calculations screen in miniature: the header photo with the glass card, then the 2 × 4
-    /// buttons (icon tiles in the screen's row colors, bars in place of the titles)
+    /// buttons (the screen's own icons, bars in place of the titles)
     private var toolsScreen: some View {
         VStack(spacing: 6) {
             Text(LocalizationKeys.Tools.title.localized)
@@ -289,7 +291,7 @@ private struct OpenCalculationIllustration: View {
                 .padding(.bottom, 5)
                 .frame(height: 84, alignment: .bottom)
 
-            // Blue group, slightly wider gap, green group (as on the screen)
+            // Two groups with a slightly wider gap (as on the screen)
             VStack(spacing: 7) {
                 let groupSize = 2 * DisputeCategoryLayout.rowsPerGroup
                 miniGrid(Array(categories.prefix(groupSize)))
@@ -330,28 +332,20 @@ private struct OpenCalculationIllustration: View {
         .overlay(RoundedRectangle(cornerRadius: 9).stroke(.white.opacity(0.45), lineWidth: 0.5))
     }
 
-    /// The screen's buttons with their indexes (the row colors follow the index)
-    private var categories: [(offset: Int, element: DisputeCategoryType)] {
-        Array(DisputeCategoryViewModel.calculationCategories.enumerated())
-    }
+    private var categories: [DisputeCategoryType] { DisputeCategoryViewModel.calculationCategories }
 
-    private func miniGrid(_ items: [(offset: Int, element: DisputeCategoryType)]) -> some View {
+    private func miniGrid(_ items: [DisputeCategoryType]) -> some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 5), GridItem(.flexible())], spacing: 5) {
-            ForEach(items, id: \.element) { index, category in
-                miniButton(systemImage: category.capsuleSystemImage,
-                           color: DisputeSectionCard.iconColor(at: index, theme: theme))
+            ForEach(items) { category in
+                miniButton(category)
             }
         }
     }
 
-    /// One small button: tinted icon tile and two bars in place of the title
-    private func miniButton(systemImage: String, color: Color) -> some View {
+    /// One small button: the icon and two bars in place of the title
+    private func miniButton(_ category: DisputeCategoryType) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: systemImage)
-                .font(.system(size: 7, weight: .semibold))
-                .foregroundStyle(color)
-                .frame(width: 15, height: 15)
-                .background(color.opacity(0.22), in: RoundedRectangle(cornerRadius: 4))
+            CardIcon(category: category, size: 18)
             VStack(alignment: .leading, spacing: 3) {
                 Capsule().frame(width: 26, height: 3)
                 Capsule().frame(width: 16, height: 3)
@@ -369,9 +363,11 @@ private struct OpenCalculationIllustration: View {
     private func miniTabBar(selected: TabItem, background: Color) -> some View {
         HStack(spacing: 0) {
             ForEach(TabItem.allCases) { tab in
-                Image(systemName: tab.systemImage)
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(tab == selected ? theme.primary : theme.textSecondary)
+                Image(decorative: tab.imageName(isSelected: tab == selected))
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: 16, height: 16)
                     .frame(maxWidth: .infinity)
             }
         }

@@ -71,19 +71,19 @@ final class DenklemTests: XCTestCase {
             XCTAssertTrue(DisputeCategoryLayout.headerHeightRange.contains(layout.headerHeight))
             // The glass card lies on the header photo, with photo left above it
             XCTAssertLessThan(layout.cardHeight + DisputeCategoryLayout.photoMargin, layout.headerHeight)
-            // The blue and green groups stand apart by a wider gap than the rows
+            // The two groups stand apart by a wider gap than the rows
             XCTAssertGreaterThan(layout.groupSpacing, layout.rowSpacing)
-            // Tile and two title lines fit inside the button (glass padding excluded)…
+            // Icon and two title lines fit inside the button (glass padding excluded)…
             let inner = layout.rowHeight - DisputeCategoryLayout.glassVerticalPadding
             XCTAssertLessThanOrEqual(layout.buttonContentHeight, inner + 0.001, "button content fits in \(availableHeight) pt")
             // …without empty bands: at most 20 pt of air above and below a two-line title
             XCTAssertLessThanOrEqual((inner - layout.buttonContentHeight) / 2, 20, "no empty bands in \(availableHeight) pt")
             XCTAssertTrue(DisputeCategoryLayout.titleFontRange.contains(layout.titleFontSize))
-            XCTAssertTrue(DisputeCategoryLayout.tileSizeRange.contains(layout.tileSize))
+            XCTAssertTrue(DisputeCategoryLayout.iconSizeRange.contains(layout.iconSize))
             if let previous {
                 XCTAssertGreaterThanOrEqual(layout.rowHeight, previous.rowHeight, "rows grow with the screen")
                 XCTAssertGreaterThanOrEqual(layout.titleFontSize, previous.titleFontSize, "text grows with the rows")
-                XCTAssertGreaterThanOrEqual(layout.tileSize, previous.tileSize, "tiles grow with the rows")
+                XCTAssertGreaterThanOrEqual(layout.iconSize, previous.iconSize, "icons grow with the rows")
             }
             previous = layout
         }

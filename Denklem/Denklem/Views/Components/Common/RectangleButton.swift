@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A Liquid Glass button for the Calculations screen: a tinted rounded-square icon tile
+/// A Liquid Glass button for the Calculations screen: the category's clay icon
 /// on the left, the title (and an optional small subtitle) on its right. No chevron: only the
 /// Mediation Fee card has one.
 /// Sizes come from the caller (see DisputeCategoryLayout), so the content grows with the button.
@@ -16,14 +16,13 @@ struct RectangleButton: View {
     @Environment(\.theme) var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
-    let systemImage: String
-    let iconColor: Color
+    let category: DisputeCategoryType
     let text: String
     /// Optional small second line under the text (e.g. "Tahliye / Tespit" under "Kira")
     var subtitle: String? = nil
     let textColor: Color
-    let tileSize: CGFloat
-    let tileSpacing: CGFloat
+    let iconSize: CGFloat
+    let iconSpacing: CGFloat
     let titleFontSize: CGFloat
     let subtitleFontSize: CGFloat
     let cornerRadius: CGFloat
@@ -33,17 +32,8 @@ struct RectangleButton: View {
         Button {
             action()
         } label: {
-            HStack(alignment: .center, spacing: tileSpacing) {
-                // Icon tile: outline symbol in full color on a tint of the same color
-                Image(systemName: systemImage)
-                    .font(.system(size: tileSize * 0.5, weight: .semibold))
-                    .foregroundStyle(iconColor)
-                    .frame(width: tileSize, height: tileSize)
-                    .background(
-                        iconColor.opacity(0.22),
-                        in: RoundedRectangle(cornerRadius: tileSize * 0.28, style: .continuous)
-                    )
-                    .accessibilityHidden(true)
+            HStack(alignment: .center, spacing: iconSpacing) {
+                CardIcon(category: category, size: iconSize)
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(text)
@@ -64,7 +54,7 @@ struct RectangleButton: View {
                 }
             }
             // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout);
-            // tile and text sit side by side, vertically centered
+            // icon and text sit side by side, vertically centered
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -80,25 +70,23 @@ struct RectangleButton: View {
 #Preview {
     HStack(spacing: 8) {
         RectangleButton(
-            systemImage: "house",
-            iconColor: .blue,
+            category: .rentSpecial,
             text: "Kira",
             subtitle: "Tahliye / Tespit",
             textColor: .primary,
-            tileSize: 40,
-            tileSpacing: 6,
+            iconSize: 44,
+            iconSpacing: 8,
             titleFontSize: 16,
             subtitleFontSize: 12,
             cornerRadius: 16,
             action: {}
         )
         RectangleButton(
-            systemImage: "doc.text",
-            iconColor: .green,
+            category: .smmCalculation,
             text: "SMM Hesaplama",
             textColor: .primary,
-            tileSize: 40,
-            tileSpacing: 6,
+            iconSize: 44,
+            iconSpacing: 8,
             titleFontSize: 16,
             subtitleFontSize: 12,
             cornerRadius: 16,
