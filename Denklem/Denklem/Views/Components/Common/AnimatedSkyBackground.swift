@@ -10,19 +10,23 @@ import SwiftUI
 // MARK: - Cloud Model
 
 private struct Cloud {
-    let layer: Int
+    /// Upper edge as a share of the screen height
     let baseY: CGFloat
-    let scale: CGFloat
+    /// Width in points; the height follows the image
+    let width: CGFloat
+    /// Points per second
     let speed: CGFloat
     let opacity: Double
+    /// Start position as a share of the way
     let seed: CGFloat
-    let variant: Int
+    /// Index in `CloudShape.all`
+    let shape: Int
 }
 
 // MARK: - Animated Sky Background
 
 /// A reusable animated sky background with parallax cloud layers.
-/// Uses `TimelineView` + `Canvas` for GPU-accelerated rendering.
+/// Uses `TimelineView` + `Canvas`; the clouds are calculated once (`CloudImages`), so a frame only moves them.
 ///
 /// Usage:
 /// ```swift
@@ -36,53 +40,30 @@ struct AnimatedSkyBackground: View {
     // MARK: - Properties
 
     @Environment(\.colorScheme) var colorScheme
+    @ObservedObject private var cloudImages = CloudImages.shared
 
     // MARK: - Cloud Data
 
-    private let clouds: [Cloud] = {
-        var result: [Cloud] = []
+    /// Seconds
+    private static let cloudFadeIn: TimeInterval = 0.8
 
-        // Layer 0: Distant clouds (small, very slow, faint) — 2 clouds
-        let layer0Configs: [(baseY: CGFloat, scale: CGFloat, speed: CGFloat, opacity: Double, seed: CGFloat, variant: Int)] = [
-            (0.15, 0.35, 3,  0.20, 0.0,  0),
-            (0.25, 0.30, 4,  0.18, 0.35, 1),
-        ]
-
-        // Layer 1: Mid clouds (medium, slow) — 3 clouds
-        let layer1Configs: [(baseY: CGFloat, scale: CGFloat, speed: CGFloat, opacity: Double, seed: CGFloat, variant: Int)] = [
-            (0.35, 0.55, 6,  0.35, 0.10, 1),
-            (0.50, 0.50, 7,  0.30, 0.45, 2),
-            (0.42, 0.60, 5.5, 0.38, 0.70, 0),
-        ]
-
-        // Layer 2: Near clouds (large, moderate) — 2 clouds
-        let layer2Configs: [(baseY: CGFloat, scale: CGFloat, speed: CGFloat, opacity: Double, seed: CGFloat, variant: Int)] = [
-            (0.60, 0.85, 10, 0.50, 0.20, 0),
-            (0.72, 0.90, 12, 0.55, 0.55, 1),
-        ]
-
-        // Low clouds: pass behind the tab bar, so its Liquid Glass shows — 3 clouds
-        let tabBarConfigs: [(baseY: CGFloat, scale: CGFloat, speed: CGFloat, opacity: Double, seed: CGFloat, variant: Int)] = [
-            (0.93, 0.60, 8,  0.50, 0.30, 2),
-            (0.90, 0.85, 11, 0.55, 0.75, 0),
-            (0.92, 0.75, 9,  0.55, 0.05, 1),
-        ]
-
-        for config in layer0Configs {
-            result.append(Cloud(layer: 0, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
-        }
-        for config in layer1Configs {
-            result.append(Cloud(layer: 1, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
-        }
-        for config in layer2Configs {
-            result.append(Cloud(layer: 2, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
-        }
-        for config in tabBarConfigs {
-            result.append(Cloud(layer: 2, baseY: config.baseY, scale: config.scale, speed: config.speed, opacity: config.opacity, seed: config.seed, variant: config.variant))
-        }
-
-        return result
-    }()
+    private static let clouds: [Cloud] = [
+        // Distant clouds: small, very slow, faint
+        Cloud(baseY: 0.15, width: 58, speed: 3, opacity: 0.50, seed: 0.0, shape: 0),
+        Cloud(baseY: 0.25, width: 50, speed: 4, opacity: 0.45, seed: 0.35, shape: 1),
+        // Mid clouds: medium, slow
+        Cloud(baseY: 0.35, width: 96, speed: 6, opacity: 0.75, seed: 0.10, shape: 2),
+        Cloud(baseY: 0.50, width: 88, speed: 7, opacity: 0.70, seed: 0.45, shape: 3),
+        Cloud(baseY: 0.42, width: 108, speed: 5.5, opacity: 0.80, seed: 0.70, shape: 1),
+        // Near clouds: large, moderate
+        Cloud(baseY: 0.60, width: 150, speed: 10, opacity: 0.90, seed: 0.20, shape: 0),
+        Cloud(baseY: 0.72, width: 165, speed: 12, opacity: 0.92, seed: 0.55, shape: 2),
+        // Low clouds: pass behind the tab bar, so its Liquid Glass shows.
+        // Light mode only: at night the lower edge stays free (see NightClouds)
+        Cloud(baseY: 0.93, width: 100, speed: 8, opacity: 0.85, seed: 0.30, shape: 3),
+        Cloud(baseY: 0.90, width: 150, speed: 11, opacity: 0.90, seed: 0.75, shape: 0),
+        Cloud(baseY: 0.92, width: 130, speed: 9, opacity: 0.90, seed: 0.05, shape: 1),
+    ]
 
     // MARK: - Body
 
@@ -92,15 +73,24 @@ struct AnimatedSkyBackground: View {
 
             Canvas { context, size in
                 drawSkyGradient(in: &context, size: size)
-                drawCelestialGlow(in: &context, size: size)
+                if colorScheme == .dark {
+                    drawStars(in: context, size: size, elapsed: elapsed)
+                    drawCrescentMoon(in: context, size: size)
+                }
 
-                for cloud in clouds {
-                    drawCloud(in: &context, size: size, cloud: cloud, elapsed: elapsed)
+                // Empty for a moment after the first start; then the clouds fade in
+                guard !cloudImages.images.isEmpty else { return }
+                let images = cloudImages.images.map { context.resolve(Image(decorative: $0, scale: 1)) }
+                var cloudContext = context
+                cloudContext.opacity = min(max((elapsed - cloudImages.readyTime) / Self.cloudFadeIn, 0), 1)
+                for cloud in Self.clouds {
+                    drawCloud(in: cloudContext, size: size, cloud: cloud, image: images[cloud.shape], elapsed: elapsed)
                 }
             }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+        .onAppear { cloudImages.load() }
     }
 
     // MARK: - Sky Gradient
@@ -137,250 +127,123 @@ struct AnimatedSkyBackground: View {
         )
     }
 
-    // MARK: - Celestial Glow (Sun Rays / Crescent Moon)
+    // MARK: - Night Sky (Stars / Crescent Moon)
 
-    private func drawCelestialGlow(in context: inout GraphicsContext, size: CGSize) {
-        if colorScheme == .dark {
-            drawCrescentMoon(in: &context, size: size)
-        } else {
-            drawSunRays(in: &context, size: size)
+    /// Position as a share of the screen, brightness 0…1.
+    /// None behind the navigation title or left of the form labels: next to letters a star looks like a stray dot
+    private static let stars: [(x: CGFloat, y: CGFloat, brightness: Double)] = [
+        (0.06, 0.035, 0.55), (0.36, 0.122, 0.90), (0.47, 0.030, 0.50), (0.62, 0.128, 0.70),
+        (0.78, 0.060, 0.85), (0.94, 0.120, 0.55), (0.48, 0.168, 0.60), (0.86, 0.195, 0.75),
+        (0.55, 0.235, 0.50), (0.21, 0.265, 0.70), (0.95, 0.310, 0.60),
+    ]
+
+    /// A few small stars in the upper third; their light changes very slowly
+    private func drawStars(in context: GraphicsContext, size: CGSize, elapsed: TimeInterval) {
+        let color = Color(red: 0.89, green: 0.92, blue: 1)
+        for (index, star) in Self.stars.enumerated() {
+            let center = CGPoint(x: star.x * size.width, y: star.y * size.height)
+            let glimmer = 0.85 + 0.15 * sin(elapsed * 0.8 + Double(index) * 2.4)
+            let brightness = star.brightness * glimmer
+            drawGlow(in: context, center: center, radius: 4, color: color, opacity: brightness * 0.28, falloff: 2)
+            context.fill(circle(center: center, radius: 0.8), with: .color(color.opacity(brightness)))
         }
     }
 
-    // MARK: - Sun with Light Beams
+    /// Thin crescent in the gap between the back button and the navigation title
+    private func drawCrescentMoon(in context: GraphicsContext, size: CGSize) {
+        let center = CGPoint(x: size.width * 0.24, y: size.height * 0.09)
+        let radius: CGFloat = 16
+        let disc = circle(center: center, radius: radius)
 
-    private func drawSunRays(in context: inout GraphicsContext, size: CGSize) {
-        // Sun position: partially hidden behind top-left corner
-        let sunCenter = CGPoint(x: size.width * 0.05, y: -size.height * 0.01)
-
-        // Layer 1: Wide atmospheric glow (very soft, large)
-        let atmosphereRadius = size.width * 0.6
-        let atmosphereGradient = Gradient(stops: [
-            .init(color: Color.white.opacity(0.18), location: 0),
-            .init(color: Color.white.opacity(0.06), location: 0.3),
-            .init(color: Color.white.opacity(0.02), location: 0.6),
-            .init(color: Color.clear, location: 1.0),
-        ])
-        context.fill(
-            Path(ellipseIn: CGRect(
-                x: sunCenter.x - atmosphereRadius,
-                y: sunCenter.y - atmosphereRadius,
-                width: atmosphereRadius * 2,
-                height: atmosphereRadius * 2
-            )),
-            with: .radialGradient(atmosphereGradient, center: sunCenter, startRadius: 0, endRadius: atmosphereRadius)
-        )
-
-        // Layer 2: Inner bright glow (blurred sun core)
-        let coreRadius: CGFloat = 50
-        let coreGradient = Gradient(stops: [
-            .init(color: Color.white.opacity(0.55), location: 0),
-            .init(color: Color.white.opacity(0.25), location: 0.3),
-            .init(color: Color.white.opacity(0.08), location: 0.6),
-            .init(color: Color.clear, location: 1.0),
-        ])
-        context.fill(
-            Path(ellipseIn: CGRect(
-                x: sunCenter.x - coreRadius,
-                y: sunCenter.y - coreRadius,
-                width: coreRadius * 2,
-                height: coreRadius * 2
-            )),
-            with: .radialGradient(coreGradient, center: sunCenter, startRadius: 0, endRadius: coreRadius)
-        )
-
-        // Layer 3: Light beams (wide, soft, fading out like real sun rays)
-        // Each beam is a wide triangle with gradient opacity, drawn with blur
-        let beams: [(angle: CGFloat, length: CGFloat, width: CGFloat, opacity: Double)] = [
-            (0.4,  180, 6,  0.12),
-            (0.75, 220, 8,  0.15),
-            (1.1,  260, 10, 0.18),
-            (1.45, 200, 7,  0.14),
-            (1.8,  240, 9,  0.16),
-            (2.15, 190, 5,  0.10),
-            (2.55, 210, 7,  0.13),
-        ]
-
-        for beam in beams {
-            var beamContext = context
-            beamContext.opacity = beam.opacity
-            beamContext.addFilter(.blur(radius: 8))
-
-            let endX = sunCenter.x + cos(beam.angle) * beam.length
-            let endY = sunCenter.y + sin(beam.angle) * beam.length
-
-            // Wide base at sun, tapering to point
-            let perpX = -sin(beam.angle) * beam.width
-            let perpY = cos(beam.angle) * beam.width
-
-            var beamPath = Path()
-            beamPath.move(to: CGPoint(x: sunCenter.x + perpX, y: sunCenter.y + perpY))
-            beamPath.addLine(to: CGPoint(x: sunCenter.x - perpX, y: sunCenter.y - perpY))
-            beamPath.addLine(to: CGPoint(x: endX, y: endY))
-            beamPath.closeSubpath()
-
-            beamContext.fill(beamPath, with: .color(.white))
+        // Moonlight comes from the lit lower left edge; the dark part of the disc gets little of it
+        context.drawLayer { layer in
+            drawGlow(in: layer, center: CGPoint(x: center.x - 7, y: center.y + 4), radius: 84,
+                     color: Color(red: 0.69, green: 0.77, blue: 0.92), opacity: 0.16, falloff: 2)
+            drawGlow(in: layer, center: CGPoint(x: center.x - 11, y: center.y + 7), radius: 30,
+                     color: Color(red: 0.86, green: 0.89, blue: 0.98), opacity: 0.28, falloff: 2)
+            layer.blendMode = .destinationOut
+            layer.addFilter(.blur(radius: 2))
+            layer.fill(disc, with: .color(.white.opacity(0.55)))
         }
-    }
 
-    // MARK: - Crescent Moon
-
-    private func drawCrescentMoon(in context: inout GraphicsContext, size: CGSize) {
-        // Position: near the navigation title area, slightly to the left
-        let moonCenter = CGPoint(x: size.width * 0.12, y: size.height * 0.09)
-        let moonRadius: CGFloat = 16
-
-        // Subtle atmospheric glow
-        let glowRadius: CGFloat = 55
-        let glowGradient = Gradient(stops: [
-            .init(color: Color(white: 0.85).opacity(0.08), location: 0),
-            .init(color: Color(white: 0.8).opacity(0.03), location: 0.5),
-            .init(color: Color.clear, location: 1.0),
-        ])
-        context.fill(
-            Path(ellipseIn: CGRect(
-                x: moonCenter.x - glowRadius,
-                y: moonCenter.y - glowRadius,
-                width: glowRadius * 2,
-                height: glowRadius * 2
-            )),
-            with: .radialGradient(glowGradient, center: moonCenter, startRadius: 0, endRadius: glowRadius)
-        )
-
-        // Crescent using drawLayer + destinationOut (cookie cutter approach)
-        // This draws the full moon, then cuts out a circle to leave only the crescent
-        context.drawLayer { layerContext in
-            // Step 1: Draw full moon disc
-            let moonPath = Path(ellipseIn: CGRect(
-                x: moonCenter.x - moonRadius,
-                y: moonCenter.y - moonRadius,
-                width: moonRadius * 2,
-                height: moonRadius * 2
-            ))
-
-            layerContext.addFilter(.blur(radius: 0.8))
-            layerContext.fill(moonPath, with: .color(Color(white: 0.92).opacity(0.65)))
-
-            // Step 2: Cut out shadow circle — first crescent (very thin)
-            // Shadow shifted RIGHT with slight UP → thin sliver on left, horns slightly upward-right
-            let shadowRadius = moonRadius * 1.35
-            let shadowCenter = CGPoint(
-                x: moonCenter.x + moonRadius * 0.40,
-                y: moonCenter.y - moonRadius * 0.22
+        // The full disc, then a larger circle cut out of it, shifted to the upper right:
+        // only a thin crescent remains
+        context.drawLayer { layer in
+            layer.addFilter(.blur(radius: 0.4))
+            layer.fill(disc, with: .color(Color(red: 1, green: 0.98, blue: 0.92)))
+            layer.blendMode = .destinationOut
+            layer.fill(
+                circle(center: CGPoint(x: center.x + radius * 0.40, y: center.y - radius * 0.22), radius: radius * 1.35),
+                with: .color(.white)
             )
-
-            let shadowPath = Path(ellipseIn: CGRect(
-                x: shadowCenter.x - shadowRadius,
-                y: shadowCenter.y - shadowRadius,
-                width: shadowRadius * 2,
-                height: shadowRadius * 2
-            ))
-
-            // destinationOut erases the moon where shadow overlaps → thin crescent remains
-            layerContext.blendMode = .destinationOut
-            layerContext.fill(shadowPath, with: .color(.white))
         }
+    }
+
+    /// Round glow that fades out as (1 − distance)^falloff
+    private func drawGlow(in context: GraphicsContext, center: CGPoint, radius: CGFloat,
+                          color: Color, opacity: Double, falloff: Double) {
+        let steps = 8
+        let stops = (0...steps).map { step in
+            let distance = Double(step) / Double(steps)
+            return Gradient.Stop(color: color.opacity(opacity * pow(1 - distance, falloff)), location: distance)
+        }
+        context.fill(
+            circle(center: center, radius: radius),
+            with: .radialGradient(Gradient(stops: stops), center: center, startRadius: 0, endRadius: radius)
+        )
+    }
+
+    private func circle(center: CGPoint, radius: CGFloat) -> Path {
+        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
     }
 
     // MARK: - Cloud Drawing
 
-    private func drawCloud(in context: inout GraphicsContext, size: CGSize, cloud: Cloud, elapsed: TimeInterval) {
-        let baseCloudWidth: CGFloat = 120
-        let cloudWidth = baseCloudWidth * cloud.scale
-        let totalTravel = size.width + cloudWidth * 2
+    /// Dark mode: faint bluish clouds that fade out above the grass and the tab bar
+    private enum NightClouds {
+        static let color = Color(red: 138 / 255, green: 155 / 255, blue: 184 / 255)
+        /// Share of the light mode opacity: the texts stay readable while a cloud passes behind them
+        static let opacityFactor = 0.33
+        /// No clouds in this strip at the lower edge
+        static let clearHeight: CGFloat = 120
+        /// Above the strip they fade in over this distance
+        static let fadeHeight: CGFloat = 80
+    }
 
-        let rawX = (cloud.seed * totalTravel + CGFloat(elapsed) * cloud.speed)
-        let x = rawX.truncatingRemainder(dividingBy: totalTravel) - cloudWidth
-        let y = cloud.baseY * size.height
-
-        let cloudColor: Color = colorScheme == .dark
-            ? Color(white: 0.65)
-            : .white
+    private func drawCloud(in context: GraphicsContext, size: CGSize, cloud: Cloud,
+                           image: GraphicsContext.ResolvedImage, elapsed: TimeInterval) {
+        let totalTravel = size.width + cloud.width * 2
+        let distance = cloud.seed * totalTravel + CGFloat(elapsed) * cloud.speed
+        let rect = CGRect(
+            x: distance.truncatingRemainder(dividingBy: totalTravel) - cloud.width,
+            y: cloud.baseY * size.height,
+            width: cloud.width,
+            height: cloud.width * image.size.height / image.size.width
+        )
 
         var cloudContext = context
-        cloudContext.opacity = cloud.opacity
-        // Soft blur for natural cloud edges (more blur for closer clouds)
-        let blurRadius: CGFloat = cloud.layer == 0 ? 2 : cloud.layer == 1 ? 3 : 4
-        cloudContext.addFilter(.blur(radius: blurRadius * cloud.scale))
+        cloudContext.opacity *= cloud.opacity
 
-        let ellipses = cloudEllipses(variant: cloud.variant, scale: cloud.scale)
+        if colorScheme == .dark {
+            let fadeEnd = size.height - NightClouds.clearHeight
+            let fadeStart = fadeEnd - NightClouds.fadeHeight
+            // Completely inside the clear strip: nothing to draw
+            guard rect.minY < fadeEnd else { return }
 
-        for ellipse in ellipses {
-            let ellipseRect = CGRect(
-                x: x + ellipse.offsetX,
-                y: y + ellipse.offsetY,
-                width: ellipse.width,
-                height: ellipse.height
-            )
-            cloudContext.fill(
-                Path(ellipseIn: ellipseRect),
-                with: .color(cloudColor)
-            )
+            cloudContext.opacity *= NightClouds.opacityFactor
+            if rect.maxY > fadeStart {
+                cloudContext.clipToLayer { mask in
+                    mask.fill(Path(rect), with: .linearGradient(
+                        Gradient(colors: [.black, .clear]),
+                        startPoint: CGPoint(x: 0, y: fadeStart),
+                        endPoint: CGPoint(x: 0, y: fadeEnd)
+                    ))
+                }
+            }
+            cloudContext.addFilter(.colorMultiply(NightClouds.color))
         }
-    }
 
-    // MARK: - Cloud Shape Variants
-
-    private struct CloudEllipse {
-        let offsetX: CGFloat
-        let offsetY: CGFloat
-        let width: CGFloat
-        let height: CGFloat
-    }
-
-    private func cloudEllipses(variant: Int, scale: CGFloat) -> [CloudEllipse] {
-        let s = scale
-
-        switch variant {
-        case 0:
-            // Cumulus cloud - flat base with puffy top bumps
-            return [
-                // Base body
-                CloudEllipse(offsetX: 5 * s,   offsetY: 20 * s, width: 120 * s, height: 26 * s),
-                // Main bumps (top)
-                CloudEllipse(offsetX: 15 * s,  offsetY: 6 * s,  width: 42 * s,  height: 36 * s),
-                CloudEllipse(offsetX: 40 * s,  offsetY: -2 * s, width: 48 * s,  height: 40 * s),
-                CloudEllipse(offsetX: 72 * s,  offsetY: 4 * s,  width: 38 * s,  height: 32 * s),
-                // Small detail bumps
-                CloudEllipse(offsetX: 0 * s,   offsetY: 14 * s, width: 28 * s,  height: 22 * s),
-                CloudEllipse(offsetX: 30 * s,  offsetY: 0 * s,  width: 24 * s,  height: 20 * s),
-                CloudEllipse(offsetX: 58 * s,  offsetY: -4 * s, width: 20 * s,  height: 18 * s),
-                CloudEllipse(offsetX: 95 * s,  offsetY: 12 * s, width: 26 * s,  height: 20 * s),
-            ]
-        case 1:
-            // Towering cumulus - tall and puffy
-            return [
-                // Wide flat base
-                CloudEllipse(offsetX: 0 * s,   offsetY: 28 * s, width: 110 * s, height: 22 * s),
-                // Large central bumps
-                CloudEllipse(offsetX: 12 * s,  offsetY: 8 * s,  width: 44 * s,  height: 38 * s),
-                CloudEllipse(offsetX: 35 * s,  offsetY: -8 * s, width: 50 * s,  height: 48 * s),
-                CloudEllipse(offsetX: 62 * s,  offsetY: 2 * s,  width: 40 * s,  height: 36 * s),
-                // Top detail bumps for irregular edge
-                CloudEllipse(offsetX: 22 * s,  offsetY: -2 * s, width: 22 * s,  height: 20 * s),
-                CloudEllipse(offsetX: 48 * s,  offsetY: -12 * s, width: 26 * s, height: 22 * s),
-                CloudEllipse(offsetX: 70 * s,  offsetY: 6 * s,  width: 20 * s,  height: 18 * s),
-                CloudEllipse(offsetX: 82 * s,  offsetY: 16 * s, width: 24 * s,  height: 20 * s),
-                // Side wisps
-                CloudEllipse(offsetX: -4 * s,  offsetY: 22 * s, width: 22 * s,  height: 16 * s),
-                CloudEllipse(offsetX: 92 * s,  offsetY: 22 * s, width: 20 * s,  height: 14 * s),
-            ]
-        default:
-            // Stratocumulus - elongated with subtle bumps
-            return [
-                // Long flat base
-                CloudEllipse(offsetX: 0 * s,   offsetY: 16 * s, width: 140 * s, height: 20 * s),
-                // Gentle bumps along top
-                CloudEllipse(offsetX: 10 * s,  offsetY: 6 * s,  width: 36 * s,  height: 26 * s),
-                CloudEllipse(offsetX: 38 * s,  offsetY: 2 * s,  width: 42 * s,  height: 28 * s),
-                CloudEllipse(offsetX: 72 * s,  offsetY: 4 * s,  width: 38 * s,  height: 24 * s),
-                CloudEllipse(offsetX: 102 * s, offsetY: 8 * s,  width: 32 * s,  height: 22 * s),
-                // Small accent bumps
-                CloudEllipse(offsetX: 25 * s,  offsetY: 0 * s,  width: 18 * s,  height: 16 * s),
-                CloudEllipse(offsetX: 55 * s,  offsetY: -2 * s, width: 20 * s,  height: 16 * s),
-                CloudEllipse(offsetX: 88 * s,  offsetY: 4 * s,  width: 16 * s,  height: 14 * s),
-            ]
-        }
+        cloudContext.draw(image, in: rect)
     }
 }
 

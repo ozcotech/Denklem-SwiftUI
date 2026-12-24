@@ -81,7 +81,9 @@ private struct AccentTextModifier: ViewModifier {
         let isOnLightSky = isAnimatedBackground && colorScheme == .light
         content
             .foregroundStyle(isOnLightSky ? Color.white : theme.primaryText)
-            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 2, y: 1)
+            // Two layers, a tight edge and a soft one: readable also while a white cloud passes behind
+            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 1, y: 0.5)
+            .shadow(color: isOnLightSky ? .black.opacity(0.35) : .clear, radius: 4, y: 1)
     }
 }
 
