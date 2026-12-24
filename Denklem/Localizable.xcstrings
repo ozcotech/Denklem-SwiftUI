@@ -1004,30 +1004,6 @@
         }
       }
     },
-    "a11y.hint.filter_chip" : {
-      "comment" : "VoiceOver accessibility",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Double tap to filter"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dubbeltryck för att filtrera"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Filtrelemek için çift dokunun"
-          }
-        }
-      }
-    },
     "a11y.hint.mediation_fee_button" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -7209,30 +7185,6 @@
         }
       }
     },
-    "legislation.filter.all" : {
-      "comment" : "legislation filter all option",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alla"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tümü"
-          }
-        }
-      }
-    },
     "legislation.info.status" : {
       "comment" : "legislation info status label",
       "extractionState" : "manual",
@@ -7719,30 +7671,6 @@
         }
       }
     },
-    "legislation.tag.official" : {
-      "comment" : "legislation official tag",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Official"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Officiell"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resmi"
-          }
-        }
-      }
-    },
     "legislation.tariff_name" : {
       "comment" : "Name of the mediation fee tariff - used in AppConstants",
       "extractionState" : "manual",
@@ -8072,37 +8000,13 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Advokatartikel"
+            "value" : "Advokattariff"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avukatlık Tarifesi"
-          }
-        }
-      }
-    },
-    "legislation.type.circular" : {
-      "comment" : "legislation document type circular",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Circular"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cirkulär"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genelge"
           }
         }
       }

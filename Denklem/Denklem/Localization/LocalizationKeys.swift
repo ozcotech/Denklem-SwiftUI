@@ -482,8 +482,6 @@ struct LocalizationKeys {
         static let tariffName = "legislation.tariff_name"
         static let ministrySource = "legislation.ministry_source"
         static let searchPrompt = "legislation.search.prompt"
-        static let filterAll = "legislation.filter.all"
-        static let tagOfficial = "legislation.tag.official"
         static let openInSafari = "legislation.action.open_in_safari"
         static let openDocument = "legislation.action.open_document"
         static let infoYear = "legislation.info.year"
@@ -494,7 +492,6 @@ struct LocalizationKeys {
         static let typeTariff = "legislation.type.tariff"
         static let typeRegulation = "legislation.type.regulation"
         static let typeLaw = "legislation.type.law"
-        static let typeCircular = "legislation.type.circular"
         static let typeAttorneyTariff = "legislation.type.attorney_tariff"
 
         // Document viewer

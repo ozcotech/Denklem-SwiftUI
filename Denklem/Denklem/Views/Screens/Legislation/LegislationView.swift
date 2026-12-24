@@ -31,9 +31,6 @@ struct LegislationView: View {
                 // Header Section
                 headerSection
                 
-                // Filter Section
-                filterSection
-                
                 // Documents List
                 documentsSection
             }
@@ -83,36 +80,6 @@ struct LegislationView: View {
         .padding(.vertical, theme.spacingS)
     }
     
-    // MARK: - Filter Section
-    
-    private var filterSection: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: theme.spacingS) {
-                // All filter
-                FilterChip(
-                    title: LocalizationKeys.Legislation.filterAll.localized,
-                    isSelected: viewModel.selectedFilter == nil
-                ) {
-                    viewModel.selectedFilter = nil
-                }
-                
-                // Type filters
-                ForEach(LegislationDocument.DocumentType.allCases, id: \.self) { type in
-                    FilterChip(
-                        title: type.displayName,
-                        systemImage: type.systemImage,
-                        isSelected: viewModel.selectedFilter == type
-                    ) {
-                        viewModel.selectedFilter = type
-                    }
-                }
-            }
-            .padding(.horizontal, theme.spacingXS)
-            .padding(.vertical, theme.spacingS)
-        }
-        .scrollClipDisabled()
-    }
-    
     // MARK: - Documents Section
     
     private var documentsSection: some View {
@@ -125,44 +92,6 @@ struct LegislationView: View {
                 }
             }
         }
-    }
-}
-
-// MARK: - Filter Chip
-
-@available(iOS 26.0, *)
-struct FilterChip: View {
-    
-    let title: String
-    var systemImage: String?
-    let isSelected: Bool
-    let action: () -> Void
-    
-    @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
-
-    var body: some View {
-        Button {
-            action()
-        } label: {
-            HStack(spacing: theme.spacingXS) {
-                if let systemImage = systemImage {
-                    Image(systemName: systemImage)
-                        .font(theme.caption)
-                }
-
-                Text(title)
-                    .font(theme.caption)
-                    .fontWeight(isSelected ? .medium : .regular)
-            }
-            .padding(.horizontal, theme.spacingXS)
-            .padding(.vertical, theme.spacingS)
-            .foregroundStyle(isSelected ? theme.primaryText : theme.textSecondary)
-        }
-        // Liquid Glass button style (clear when animated background is on)
-        .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .accessibilityRemoveTraits(isSelected ? [] : [.isSelected])
     }
 }
 
@@ -183,17 +112,7 @@ struct DocumentCard: View {
             onTap()
         } label: {
             HStack(spacing: theme.spacingM) {
-                // Document Icon
-                ZStack {
-                    Circle()
-                        .fill(theme.primary.opacity(0.1))
-                        .frame(width: 50, height: 50)
-
-                    Image(systemName: document.type.systemImage)
-                        .font(theme.title2)
-                        .foregroundStyle(theme.primaryText)
-                }
-                .accessibilityHidden(true)
+                DocumentIcon(type: document.type)
 
                 // Document Info
                 VStack(alignment: .leading, spacing: theme.spacingXS) {
@@ -201,31 +120,16 @@ struct DocumentCard: View {
                         .font(theme.headline)
                         .fontWeight(.medium)
                         .foregroundStyle(theme.textPrimary)
-                        .lineLimit(2)
+                        // In full: the 6325 law and its regulation differ only in the last words
                         .multilineTextAlignment(.leading)
                     
                     Text(document.subtitle)
                         .font(theme.caption)
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(1)
-                    
-                    // Tags
-                    HStack(spacing: theme.spacingS) {
-                        DocumentTag(
-                            text: document.type.displayName,
-                            color: theme.primaryText
-                        )
-                        
-                        if document.isOfficial {
-                            DocumentTag(
-                                text: LocalizationKeys.Legislation.tagOfficial.localized,
-                                color: theme.success
-                            )
-                        }
-                    }
+                        .minimumScaleFactor(0.85)
                 }
-                
-                Spacer()
+                .frame(maxWidth: .infinity, alignment: .leading)
                 
                 // Chevron
                 Image(systemName: "chevron.right")
@@ -233,7 +137,9 @@ struct DocumentCard: View {
                     .foregroundStyle(theme.textTertiary)
                     .accessibilityHidden(true)
             }
-            .padding(theme.spacingM)
+            // Narrow at the sides: the glass button adds its own margin, and the gazette line needs the width
+            .padding(.vertical, theme.spacingM)
+            .padding(.horizontal, theme.spacingXS)
         }
         // Liquid Glass button style (clear when animated background is on)
         .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
@@ -254,27 +160,21 @@ struct DocumentCard: View {
     }
 }
 
-// MARK: - Document Tag
+// MARK: - Document Icon
 
+/// Clay icon of a document type (images in DenklemCardIcons.xcassets, drawn for 44 pt).
+/// Hidden from VoiceOver: the title beside it speaks.
 @available(iOS 26.0, *)
-struct DocumentTag: View {
+private struct DocumentIcon: View {
 
-    let text: String
-    let color: Color
-
-    @Environment(\.theme) var theme
+    let type: LegislationDocument.DocumentType
 
     var body: some View {
-        Text(text)
-            .font(theme.caption2)
-            .fontWeight(.medium)
-            .padding(.horizontal, theme.spacingS)
-            .padding(.vertical, 2)
-            .background(
-                Capsule()
-                    .fill(color.opacity(0.1))
-            )
-            .foregroundStyle(color)
+        Image(decorative: type.imageName)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: 44, height: 44)
     }
 }
 
@@ -465,16 +365,7 @@ struct DocumentDetailSheet: View {
 
     private var documentHeader: some View {
         VStack(spacing: theme.spacingM) {
-            ZStack {
-                Circle()
-                    .fill(theme.primary.opacity(0.1))
-                    .frame(width: 70, height: 70)
-
-                Image(systemName: document.type.systemImage)
-                    .font(theme.largeTitle)
-                    .foregroundStyle(theme.primaryText)
-            }
-            .accessibilityHidden(true)
+            DocumentIcon(type: document.type)
 
             Text(document.title)
                 .font(theme.title3)

@@ -25,7 +25,6 @@ struct LegislationDocument: Identifiable, Hashable {
         case tariff = "tariff"
         case regulation = "regulation"
         case law = "law"
-        case circular = "circular"
         case attorneyTariff = "attorney_tariff"
 
         var displayName: String {
@@ -36,25 +35,22 @@ struct LegislationDocument: Identifiable, Hashable {
                 return LocalizationKeys.Legislation.typeRegulation.localized
             case .law:
                 return LocalizationKeys.Legislation.typeLaw.localized
-            case .circular:
-                return LocalizationKeys.Legislation.typeCircular.localized
             case .attorneyTariff:
                 return LocalizationKeys.Legislation.typeAttorneyTariff.localized
             }
         }
 
-        var systemImage: String {
+        /// Clay icon of the document (DenklemCardIcons.xcassets), drawn by DocumentIcon
+        var imageName: String {
             switch self {
             case .tariff:
-                return "doc.text.fill"
+                return "legislation-mediation-tariff"
             case .regulation:
-                return "book.closed.fill"
+                return "legislation-regulation"
             case .law:
-                return "building.columns.fill"
-            case .circular:
-                return "envelope.fill"
+                return "legislation-law"
             case .attorneyTariff:
-                return "doc.text.fill"
+                return "legislation-attorney-tariff"
             }
         }
     }
@@ -105,9 +101,6 @@ final class LegislationViewModel: ObservableObject {
     /// Search text for filtering documents
     @Published var searchText: String = ""
     
-    /// Currently selected filter
-    @Published var selectedFilter: LegislationDocument.DocumentType?
-    
     /// Loading state
     @Published private(set) var isLoading: Bool = false
     
@@ -119,24 +112,13 @@ final class LegislationViewModel: ObservableObject {
     
     // MARK: - Computed Properties
     
-    /// Filtered documents based on search and filter
+    /// Documents matching the search text
     var filteredDocuments: [LegislationDocument] {
-        var result = documents
-        
-        // Apply type filter
-        if let filter = selectedFilter {
-            result = result.filter { $0.type == filter }
+        guard !searchText.isEmpty else { return documents }
+        return documents.filter {
+            $0.title.localizedCaseInsensitiveContains(searchText) ||
+            $0.subtitle.localizedCaseInsensitiveContains(searchText)
         }
-        
-        // Apply search filter
-        if !searchText.isEmpty {
-            result = result.filter {
-                $0.title.localizedCaseInsensitiveContains(searchText) ||
-                $0.subtitle.localizedCaseInsensitiveContains(searchText)
-            }
-        }
-        
-        return result
     }
     
     // MARK: - Initialization
