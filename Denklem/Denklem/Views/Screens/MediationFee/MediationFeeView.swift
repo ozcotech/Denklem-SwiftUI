@@ -9,8 +9,8 @@ import SwiftUI
 
 // MARK: - Mediation Fee View
 /// Unified screen for mediation fee calculation
-/// Combines dispute type selection (dropdown) and input fields in a single screen
-/// Replaces the previous DisputeTypeView → InputView two-screen flow
+/// One card with the questions, the Calculate button, one card with the fee; the tariff year is in
+/// the navigation bar
 @available(iOS 26.0, *)
 struct MediationFeeView: View {
 
@@ -19,12 +19,11 @@ struct MediationFeeView: View {
     @StateObject private var viewModel: MediationFeeViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
-    // MARK: - Focus & Scroll
+    // MARK: - Focus
 
     @FocusState private var focusedField: MediationFeeFocusedField?
+
     // MARK: - Initialization
 
     init(selectedYear: TariffYear) {
@@ -39,109 +38,45 @@ struct MediationFeeView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ZStack {
-            // Content
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(spacing: theme.spacingXS) {
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: theme.spacingM) {
+                    formCard
 
-                        // Year Picker
-                        yearPickerSection
+                    if let errorMessage = viewModel.errorMessage {
+                        ErrorBannerView(message: errorMessage)
+                    }
 
-                        // Cable: Year → Monetary/Non-Monetary fork
-                        CableConnector(mode: .fork(
-                            leftActive: viewModel.isMonetary,
-                            rightActive: !viewModel.isMonetary,
-                            leftColor: theme.primary,
-                            rightColor: theme.primary,
-                            from: .center
-                        ))
-
-                        // Monetary / Non-Monetary Toggle Buttons
-                        monetaryPickerSection
-
-                        // Fork from the selected subject button to agreement/non-agreement buttons
-                        // hideInactive: only show the active branch cable
-                        CableConnector(mode: .fork(
-                            leftActive: viewModel.hasAgreement,
-                            rightActive: !viewModel.hasAgreement,
-                            leftColor: theme.success,
-                            rightColor: theme.error,
-                            from: viewModel.isMonetary ? .left : .right,
-                            hideInactive: true
-                        ))
-
-                        agreementSelectorSection
-
-                        // L-shaped cable from selected agreement button to center (dispute type)
-                        CableConnector(mode: .bend(
-                            active: true,
-                            color: cableColor,
-                            from: viewModel.hasAgreement ? .left : .right
-                        ))
-
-                        // Dispute Type Dropdown
-                        disputeTypeMenuSection
-                            .id("disputeTypeMenu")
-
-                        // Input Fields (conditional)
-                        if viewModel.showAmountInput {
-                            CableConnector(mode: .straight(active: true, color: cableColor))
-
-                            amountInputField
-                                .id("amountInput")
-                                .glassAppear()
-                        }
-
-                        if viewModel.showPartyCountInput {
-                            CableConnector(mode: .straight(active: true, color: cableColor))
-
-                            partyCountInputField
-                                .id("partyCountInput")
-                                .glassAppear()
-                        }
-
-                        // Error Message
-                        if let errorMessage = viewModel.errorMessage {
-                            ErrorBannerView(message: errorMessage)
-                        }
-
-                        // Cable: → Calculate Button
-                        CableConnector(mode: .straight(
-                            active: viewModel.isCalculateButtonEnabled,
-                            color: cableColor
-                        ))
-
-                        // Calculate Button
-                        calculateButton
-
-                        // Fee Result Card (shown after calculation)
-                        if let result = viewModel.calculationResult {
-                            CableConnector(mode: .straight(active: true, color: cableColor))
-
-                            mediationFeeCard(result: result)
-                                .id("feeCard")
-                                .glassAppear()
+                    FormCalculateButton(
+                        isCalculating: viewModel.isCalculating,
+                        isEnabled: viewModel.isCalculateButtonEnabled
+                    ) {
+                        focusedField = nil
+                        viewModel.calculate()
+                        if viewModel.calculationResult != nil {
+                            proxy.revealFeeResult()
                         }
                     }
-                    .padding(.horizontal, theme.spacingM)
-                    .padding(.top, theme.spacingXS)
-                    .padding(.bottom, theme.spacingXXL)
-                }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: focusedField) { _, newValue in
-                    guard let newValue else { return }
-                    // Clear previous result when user starts editing
-                    viewModel.calculationResult = nil
-                    withAnimation(.easeInOut(duration: 0.3)) {
-                        switch newValue {
-                        case .amount:
-                            proxy.scrollTo("amountInput", anchor: .center)
-                        case .partyCount:
-                            proxy.scrollTo("partyCountInput", anchor: .center)
+                    .id("calculate")
+
+                    if let result = viewModel.calculationResult {
+                        FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.amount) {
+                            viewModel.showResult = true
                         }
+                        .id("feeResult")
+                        .glassAppear()
                     }
                 }
+                .padding(.horizontal, theme.spacingM)
+                .padding(.top, theme.spacingS)
+                .padding(.bottom, theme.spacingXXL)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: focusedField) { _, newValue in
+                guard newValue != nil else { return }
+                // Clear previous result when user starts editing
+                viewModel.calculationResult = nil
+                revealCalculateButton(proxy)
             }
         }
         .onTapGesture {
@@ -149,10 +84,20 @@ struct MediationFeeView: View {
         }
         .animation(.glassAppear, value: viewModel.isMonetary)
         .animation(.glassAppear, value: viewModel.selectedAgreement)
-        .animation(.glassAppear, value: viewModel.selectedDisputeType != nil)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                YearToolbarMenu(
+                    availableYears: viewModel.availableYears,
+                    selectedYear: viewModel.selectedYear,
+                    onYearSelected: { viewModel.selectedYear = $0 }
+                )
+            }
+        }
+        .tabBarGrass()
         .animatedBackground()
         .sheet(isPresented: $viewModel.showResult, onDismiss: {
             focusedField = nil
@@ -171,173 +116,82 @@ struct MediationFeeView: View {
         }
     }
 
-    // MARK: - Monetary Picker Section
-
-    private var monetaryPickerSection: some View {
-        VStack(alignment: .leading, spacing: theme.spacingXS) {
-            Text(LocalizationKeys.ScreenTitle.subjectSelection.localized)
-                .font(theme.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(LocalizationKeys.ScreenTitle.subjectSelection.localized)
-
-            ToggleButtonPair(
-                leftTitle: LocalizationKeys.CalculationType.monetary.localized,
-                rightTitle: LocalizationKeys.CalculationType.nonMonetary.localized,
-                isLeftSelected: viewModel.isMonetary,
-                onLeftTap: { viewModel.isMonetary = true },
-                onRightTap: { viewModel.isMonetary = false }
-            )
-            .onChange(of: viewModel.isMonetary) { _, _ in
-                viewModel.resetFormForModeChange()
+    /// Keeps the Calculate button above the keyboard; scrolls only as far as needed.
+    /// Waits for the keyboard: before that the button still counts as visible.
+    private func revealCalculateButton(_ proxy: ScrollViewProxy) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            guard focusedField != nil else { return }
+            withAnimation(.smooth(duration: 0.35)) {
+                proxy.scrollTo("calculate")
             }
         }
     }
 
-    // MARK: - Year Picker Section
+    // MARK: - Form
 
-    private var yearPickerSection: some View {
-        YearPickerSection(
-            availableYears: viewModel.availableYears,
-            selectedYear: viewModel.selectedYear,
-            onYearSelected: { viewModel.selectedYear = $0 }
-        )
-    }
-
-    // MARK: - Agreement Selector Section
-
-    private var agreementSelectorSection: some View {
-        VStack(spacing: theme.spacingXS) {
-            Text(LocalizationKeys.ScreenTitle.agreementStatus.localized)
-                .font(theme.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(LocalizationKeys.ScreenTitle.agreementStatus.localized)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            ToggleButtonPair(
-                leftTitle: AgreementSelectionType.agreed.displayName,
-                rightTitle: AgreementSelectionType.notAgreed.displayName,
-                isLeftSelected: viewModel.hasAgreement,
-                leftColor: theme.success,
-                rightColor: theme.error,
-                onLeftTap: { viewModel.selectedAgreement = .agreed },
-                onRightTap: { viewModel.selectedAgreement = .notAgreed }
-            )
-        }
-    }
-
-    // MARK: - Dispute Type Menu Section
-
-    private var disputeTypeMenuSection: some View {
-        VStack(alignment: .leading, spacing: theme.spacingXS) {
-            Text(LocalizationKeys.ScreenTitle.disputeType.localized)
-                .font(theme.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityLabel(LocalizationKeys.ScreenTitle.disputeType.localized)
-
-        Menu {
-            ForEach(viewModel.availableDisputeTypes) { disputeType in
-                Button {
-                    viewModel.selectedDisputeType = disputeType
-                } label: {
-                    HStack {
-                        Text(disputeType.displayName)
-                        if viewModel.selectedDisputeType == disputeType {
-                            Image(systemName: "checkmark")
-                        }
-                    }
+    private var formCard: some View {
+        FormCard {
+            FormRow(label: LocalizationKeys.ScreenTitle.subjectSelection.localized, isFirst: true) {
+                FormSegmentedControl(selection: $viewModel.isMonetary, options: [true, false]) {
+                    $0 ? LocalizationKeys.CalculationType.monetary.localized
+                       : LocalizationKeys.CalculationType.nonMonetary.localized
+                }
+                .onChange(of: viewModel.isMonetary) { _, _ in
+                    viewModel.resetFormForModeChange()
                 }
             }
-        } label: {
-            HStack(spacing: theme.spacingXS) {
-                Text(viewModel.selectedDisputeType?.displayName
-                     ?? LocalizationKeys.DisputeType.selectPrompt.localized)
-                    .font(theme.subheadline)
-                    .fontWeight(.medium)
-                    .menuText(isChosen: viewModel.selectedDisputeType != nil)
 
-                Spacer()
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2)
-                    .menuText()
+            FormRow(label: LocalizationKeys.ScreenTitle.agreementStatus.localized) {
+                FormSegmentedControl(selection: $viewModel.selectedAgreement,
+                                     options: AgreementSelectionType.allCases) { $0.shortName }
             }
-            .padding(.horizontal, theme.spacingM)
-            .padding(.vertical, theme.spacingM)
-            .frame(maxWidth: .infinity)
-            .frame(height: theme.buttonHeight)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular)
-        }
-        .accessibilityLabel(LocalizationKeys.ScreenTitle.disputeType.localized)
-        .accessibilityValue(viewModel.selectedDisputeType?.displayName ?? LocalizationKeys.DisputeType.selectPrompt.localized)
-        .accessibilityHint(LocalizationKeys.Accessibility.disputeTypeMenuHint.localized)
-        }
-    }
 
-    // MARK: - Amount Input Field
+            FormMenuRow(
+                label: LocalizationKeys.ScreenTitle.disputeType.localized,
+                prompt: LocalizationKeys.DisputeType.notSelected.localized,
+                options: viewModel.availableDisputeTypes,
+                selection: viewModel.selectedDisputeType,
+                title: { $0.shortName },
+                accessibilityHint: LocalizationKeys.Accessibility.disputeTypeMenuHint.localized,
+                onSelect: { viewModel.selectedDisputeType = $0 }
+            )
 
-    private var amountInputField: some View {
-        InputField(
-            LocalizationKeys.Input.Placeholder.amount.localized,
-            text: $viewModel.amountText,
-            focus: $focusedField,
-            equals: .amount,
-            accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized,
-            accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
-        )
-        .onChange(of: viewModel.amountText) { _, _ in
-            viewModel.formatAmountInput()
+            // The last question depends on the agreement; a non-monetary agreement needs neither
+            if viewModel.showAmountInput {
+                amountRow
+                    .glassAppear()
+            } else if viewModel.showPartyCountInput {
+                partyCountRow
+                    .glassAppear()
+            }
         }
     }
 
-    // MARK: - Party Count Input Field
-
-    private var partyCountInputField: some View {
-        InputField(
-            LocalizationKeys.Input.Placeholder.partyCount.localized,
-            text: $viewModel.partyCountText,
-            keyboardType: .numberPad,
-            focus: $focusedField,
-            equals: .partyCount,
-            accessibilityLabel: LocalizationKeys.Input.Placeholder.partyCount.localized,
-            accessibilityHint: LocalizationKeys.Accessibility.partyCountFieldHint.localized
-        )
-        .onChange(of: viewModel.partyCountText) { _, _ in
-            viewModel.formatPartyCountInput()
+    private var amountRow: some View {
+        FormRow(label: LocalizationKeys.Input.agreementAmount.localized) {
+            FormAmountField(
+                text: $viewModel.amountText,
+                focus: $focusedField,
+                focusValue: .amount,
+                accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized
+            )
+            .onChange(of: viewModel.amountText) { _, _ in
+                viewModel.formatAmountInput()
+            }
         }
     }
 
-    // MARK: - Calculate Button
-
-    private var calculateButton: some View {
-        CalculateButton(
-            buttonText: viewModel.calculateButtonText,
-            isCalculating: viewModel.isCalculating,
-            isEnabled: viewModel.isCalculateButtonEnabled
-        ) {
-            focusedField = nil
-            viewModel.calculate()
-        }
-    }
-
-    // MARK: - Cable Color
-
-    private var cableColor: Color {
-        viewModel.hasAgreement ? theme.success : theme.error
-    }
-
-    // MARK: - Mediation Fee Result
-
-    private func mediationFeeCard(result: CalculationResult) -> some View {
-        InlineFeeResult(title: LocalizationKeys.Result.mediationFee.localized,
-                        amount: result.amount) {
-            viewModel.showResult = true
+    private var partyCountRow: some View {
+        FormRow(label: LocalizationKeys.Input.partyCount.localized) {
+            FormPartyCountField(
+                text: $viewModel.partyCountText,
+                focus: $focusedField,
+                focusValue: .partyCount
+            )
+            .onChange(of: viewModel.partyCountText) { _, _ in
+                viewModel.formatPartyCountInput()
+            }
         }
     }
 }

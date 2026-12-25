@@ -19,7 +19,6 @@ struct DisputeCategoryView: View {
     @StateObject private var viewModel: DisputeCategoryViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
 
     // MARK: - Initialization
@@ -75,14 +74,8 @@ struct DisputeCategoryView: View {
                 )
                 .ignoresSafeArea()
             }
-            // Grass under the animated sky, behind the tab bar; stays in place. Only where it fits
-            // below the buttons: on iPhone Duo the tab bar is a side column
-            .background {
-                if isAnimatedBackground, geometry.safeAreaInsets.bottom >= TabBarGrass.height {
-                    TabBarGrass()
-                }
-            }
         }
+        .tabBarGrass()
         .animatedBackground()
         // Navigation bar title for Tools screen ("Hesaplama Araçları" / "Calculation Tools")
         .navigationTitle(LocalizationKeys.Tools.title.localized)

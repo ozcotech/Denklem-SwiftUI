@@ -69,7 +69,7 @@ struct MediationFeeCard: View {
 // MARK: - Glass Label Button Style
 /// Shows the label as it is: the interactive glass around the button is the press feedback
 @available(iOS 26.0, *)
-private struct GlassLabelButtonStyle: ButtonStyle {
+struct GlassLabelButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
     }

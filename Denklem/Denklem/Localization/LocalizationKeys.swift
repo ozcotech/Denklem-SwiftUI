@@ -55,6 +55,21 @@ struct LocalizationKeys {
         static let agriculturalProduction = "dispute_type.agricultural_production"
         static let other = "dispute_type.other"
         static let selectPrompt = "dispute_type.select_prompt"
+        static let notSelected = "dispute_type.not_selected"
+
+        // Short names, beside the label "Dispute Type"
+        struct Short {
+            static let workerEmployer = "dispute_type.short.worker_employer"
+            static let commercial = "dispute_type.short.commercial"
+            static let consumer = "dispute_type.short.consumer"
+            static let rent = "dispute_type.short.rent"
+            static let neighbor = "dispute_type.short.neighbor"
+            static let condominium = "dispute_type.short.condominium"
+            static let family = "dispute_type.short.family"
+            static let partnershipDissolution = "dispute_type.short.partnership_dissolution"
+            static let agriculturalProduction = "dispute_type.short.agricultural_production"
+            static let other = "dispute_type.short.other"
+        }
 
         // Descriptions
         struct Description {
@@ -149,6 +164,11 @@ struct LocalizationKeys {
         static let agreed = "agreement_status.agreed"
         static let notAgreed = "agreement_status.not_agreed"
         static let selectPrompt = "agreement_status.select_prompt"
+
+        struct Short {
+            static let agreed = "agreement_status.short.agreed"
+            static let notAgreed = "agreement_status.short.not_agreed"
+        }
         
         struct Description {
             static let agreed = "agreement_status.agreed.description"
@@ -216,6 +236,8 @@ struct LocalizationKeys {
         struct PartyCount {
             static let min = "validation.party_count.min"
             static let max = "validation.party_count.max"
+            static let tooFew = "validation.party_count.too_few"
+            static let tooMany = "validation.party_count.too_many"
         }
 
         struct FileCount {
@@ -358,6 +380,7 @@ struct LocalizationKeys {
         static let subjectSelection = "screen.title.subject_selection"
         static let agreementStatus = "screen.title.agreement_status"
         static let disputeType = "screen.title.dispute_type"
+        static let mediationFee = "screen.title.mediation_fee"
         static let input = "screen.title.input"
         static let result = "screen.title.result"
         static let timeCalculation = "screen.title.time_calculation"
@@ -385,6 +408,7 @@ struct LocalizationKeys {
     // MARK: - Result Labels
     struct Result {
         static let mediationFee = "result.mediation_fee"
+        static let details = "result.details"
         static let disputeType = "result.dispute_type"
         static let disputeSubject = "result.dispute_subject"
         static let disputeSubjectNonMonetary = "result.dispute_subject_non_monetary"
@@ -705,6 +729,9 @@ struct LocalizationKeys {
         static let nextResult = "a11y.label.next_result"
         static let searchResultPosition = "a11y.label.search_result_position"
         static let searchMatchCount = "a11y.label.search_match_count"
+        static let clearAmount = "a11y.label.clear_amount"
+        static let partyCountDecrease = "a11y.label.party_count_decrease"
+        static let partyCountIncrease = "a11y.label.party_count_increase"
     }
 
     // MARK: - Survey

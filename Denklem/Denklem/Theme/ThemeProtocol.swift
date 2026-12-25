@@ -50,9 +50,14 @@ protocol ThemeProtocol {
     /// Vivid sky blue (time calculation results), the partner of `success`
     var iconBlue: Color { get }
 
-    /// Title of the selected tab: dark blue in light mode (readable on the gray capsule),
-    /// the same light blue as `primary` in dark mode
+    /// Title of the selected tab: the app's navy in light mode, its light tone in dark mode
     var tabSelected: Color { get }
+
+    /// Glass tint of the main button of a form: the app's navy in both modes, for white text
+    var action: Color { get }
+
+    /// Raised part of a form control (plus and minus), like the selected part of a segmented control
+    var segment: Color { get }
     
     /// Warning state color - caution feedback
     var warning: Color { get }
@@ -201,6 +206,8 @@ extension ThemeProtocol {
     // MARK: - Card Colors
 
     var primaryText: Color { primary }
+    var action: Color { Color("AppAction") }
+    var segment: Color { Color("AppSegment") }
     var cardMain: Color { primary.opacity(0.12) }
     var cardSpecial: Color { secondary.opacity(0.12) }
     var cardOther: Color { fill.opacity(0.5) }

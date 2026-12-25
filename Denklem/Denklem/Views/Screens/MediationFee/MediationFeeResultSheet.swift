@@ -146,7 +146,7 @@ struct MediationFeeResultSheet: View {
 
         lines.append("\(LocalizationKeys.Result.agreementStatus.localized): \(result.agreementStatus.displayName)")
 
-        lines.append("\(LocalizationKeys.Result.disputeType.localized): \(result.disputeType.displayName)")
+        lines.append("\(LocalizationKeys.Result.disputeType.localized): \(result.disputeType.shortName)")
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.input.tariffYear.displayName)")
 
         if result.input.agreementStatus == .notAgreed {
@@ -273,7 +273,7 @@ struct MediationFeeResultSheet: View {
                     // Dispute Type
                     detailRow(
                         label: LocalizationKeys.Result.disputeType.localized,
-                        value: result.disputeType.displayName
+                        value: result.disputeType.shortName
                     )
                 }
             }

@@ -26,6 +26,16 @@ enum AgreementSelectionType: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Display name that fits half of a segmented control in every language
+    var shortName: String {
+        switch self {
+        case .agreed:
+            return LocalizationKeys.AgreementStatus.Short.agreed.localized
+        case .notAgreed:
+            return LocalizationKeys.AgreementStatus.Short.notAgreed.localized
+        }
+    }
+
     /// System image name
     var systemImage: String {
         switch self {
@@ -84,10 +94,16 @@ final class MediationFeeViewModel: ObservableObject {
     }
 
     /// Dispute amount input (for agreement cases)
-    @Published var amountText: String = ""
+    @Published var amountText: String = "" {
+        didSet { if oldValue != amountText { invalidateResult() } }
+    }
 
-    /// Party count input (for non-agreement cases)
-    @Published var partyCountText: String = ""
+    /// Party count input (for non-agreement cases), starts at the legal minimum
+    @Published var partyCountText: String = MediationFeeViewModel.initialPartyCount {
+        didSet { if oldValue != partyCountText { invalidateResult() } }
+    }
+
+    private static let initialPartyCount = String(ValidationConstants.PartyCount.minimum)
 
     /// Show result sheet
     @Published var showResult: Bool = false
@@ -115,12 +131,12 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Whether amount input should be visible
     var showAmountInput: Bool {
-        requiresAmount && selectedDisputeType != nil
+        requiresAmount
     }
 
     /// Whether party count input should be visible
     var showPartyCountInput: Bool {
-        !hasAgreement && selectedDisputeType != nil
+        !hasAgreement
     }
 
     /// Whether calculate button is enabled
@@ -130,7 +146,13 @@ final class MediationFeeViewModel: ObservableObject {
             return !amountText.isEmpty
         }
         // Non-monetary agreement: the dispute type alone determines the fee (Art. 7/6 and 7/7)
-        return hasAgreement || !partyCountText.isEmpty
+        return hasAgreement || isPartyCountValid
+    }
+
+    /// Whether the typed party count is within the legal limits
+    private var isPartyCountValid: Bool {
+        guard let count = Int(partyCountText) else { return false }
+        return (ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum).contains(count)
     }
 
     /// Available dispute types for selection
@@ -156,7 +178,7 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Screen title
     var screenTitle: String {
-        LocalizationKeys.ScreenTitle.disputeType.localized
+        LocalizationKeys.ScreenTitle.mediationFee.localized
     }
 
     /// Amount input label
@@ -193,7 +215,7 @@ final class MediationFeeViewModel: ObservableObject {
         selectedAgreement = .agreed
         selectedDisputeType = nil
         amountText = ""
-        partyCountText = ""
+        partyCountText = Self.initialPartyCount
         invalidateResult()
     }
 
@@ -204,10 +226,10 @@ final class MediationFeeViewModel: ObservableObject {
         AmountFormatter.format(&amountText)
     }
 
-    /// Formats party count input as user types
+    /// Formats party count input as user types: digits only, no 0 at the start, at most four digits
     func formatPartyCountInput() {
-        let filtered = partyCountText.filter { $0.isNumber }
-        partyCountText = filtered
+        let digits = partyCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        partyCountText = String(digits.prefix(4))
     }
 
     /// Performs calculation and shows result
