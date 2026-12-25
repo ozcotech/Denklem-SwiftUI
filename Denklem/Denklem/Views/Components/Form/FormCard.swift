@@ -153,13 +153,3 @@ struct FormMissingMark: View, Equatable {
         isMissing ? "\(label), \(LocalizationKeys.Accessibility.requiredField.localized)" : label
     }
 }
-
-// MARK: - Form Field Background
-
-@available(iOS 26.0, *)
-extension View {
-    /// Soft gray field inside a FormCard, like the track of the segmented controls above it
-    func formFieldBackground() -> some View {
-        background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-    }
-}

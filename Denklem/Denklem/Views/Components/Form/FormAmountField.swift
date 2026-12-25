@@ -8,7 +8,8 @@
 import SwiftUI
 
 // MARK: - Form Amount Field
-/// Amount in Turkish Lira inside a FormCard, with a button that clears it.
+/// Amount in Turkish Lira inside a FormCard, with a button that clears it: the glass capsule of
+/// `InputField`.
 /// The ₺ is only drawn beside the field: it must never become part of `text`, which the
 /// calculation reads. Formatting while typing is applied at the call site.
 @available(iOS 26.0, *)
@@ -57,14 +58,17 @@ struct FormAmountField<FocusValue: Hashable>: View {
             }
         }
         .animation(.glassAppear, value: missingMark != nil)
-        .font(theme.title3)
+        .font(theme.body)
+        .fontWeight(.medium)
         .padding(.leading, theme.spacingM)
         .padding(.trailing, theme.spacingXS)
+        // As high as the party count field that takes its place: the card does not jump
         .frame(height: 50)
-        .formFieldBackground()
         // The text line is thin: the whole field opens the keyboard. This also wins over the
         // screen's "tap outside to close the keyboard" gesture.
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = focusValue }
+        // Regular on the animated sky too: clear glass on the clear card shines turquoise
+        .glassEffect(.regular, in: Capsule())
     }
 }

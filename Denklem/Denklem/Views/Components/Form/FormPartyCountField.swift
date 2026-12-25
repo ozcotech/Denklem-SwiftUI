@@ -44,7 +44,8 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
             }
             .padding(3)
             .frame(height: 50)
-            .formFieldBackground()
+            // Gray capsule with white buttons, like the segmented controls above it
+            .background(Color(.tertiarySystemFill), in: Capsule())
 
             if let note {
                 Text(note)
@@ -110,7 +111,7 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
                 .opacity(isEnabled ? 1 : 0.3)
                 .frame(width: 56)
                 .frame(maxHeight: .infinity)
-                .background(theme.segment, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(theme.segment, in: Capsule())
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

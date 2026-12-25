@@ -29,6 +29,9 @@ struct FormCalculateButton: View {
     /// switched off (compared on 2026-12-25)
     private static let tintOpacity = 0.9
 
+    /// Text and arrow of the gray button: clearly inactive, but still easy to read
+    private static let inactiveColor = Color(.secondaryLabel)
+
     /// Regular, also on the animated sky: clear glass draws a bright line along the edge that stands
     /// out on the dark color
     private var glass: Glass {
@@ -50,7 +53,7 @@ struct FormCalculateButton: View {
                     arrow
                 }
             }
-            .foregroundStyle(isEnabled ? .white : Color(.tertiaryLabel))
+            .foregroundStyle(isEnabled ? .white : Self.inactiveColor)
             .padding(.leading, theme.spacingL)
             // The same distance to the edge on three sides
             .padding(.trailing, (height - arrowSize) / 2)
@@ -74,7 +77,7 @@ struct FormCalculateButton: View {
     private var arrow: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 17, weight: .heavy))
-            .foregroundStyle(isEnabled ? theme.action : Color(.tertiaryLabel))
+            .foregroundStyle(isEnabled ? theme.action : Self.inactiveColor)
             // Centers the visible part of the chevron
             .offset(x: 1)
             .frame(width: arrowSize, height: arrowSize)
