@@ -5,6 +5,7 @@
 //  Created by ozkan on 10.02.2026.
 //
 
+import Combine
 import Foundation
 
 // MARK: - Amount Formatter
@@ -13,6 +14,30 @@ import Foundation
 /// Handles thousand grouping separators and decimal separator detection
 @MainActor
 enum AmountFormatter {
+
+    // MARK: - Language Change
+
+    /// Rewrites a typed amount from the number format of one language into that of another
+    /// ("600.000" → "600,000"). The amount itself stays the same.
+    static func convert(_ text: String, from oldLocale: Locale, to newLocale: Locale) -> String {
+        var converted = text
+            .replacingOccurrences(of: oldLocale.groupingSeparator ?? ".", with: "")
+            .replacingOccurrences(of: oldLocale.decimalSeparator ?? ",", with: newLocale.decimalSeparator ?? ",")
+        format(&converted, locale: newLocale)
+        return converted
+    }
+
+    /// Calls `update` whenever the app language changes, with the conversion for typed amounts.
+    /// Every view model with an amount field needs it: the calculation reads the text in the format
+    /// of the current language, and "600.000" typed in Turkish would be 600 in English.
+    static func onLanguageChange(_ update: @escaping (_ convert: (String) -> String) -> Void) -> AnyCancellable {
+        var locale = LocaleManager.shared.currentLocale
+        return LocaleManager.shared.$currentLocale.dropFirst().sink { newLocale in
+            let oldLocale = locale
+            locale = newLocale
+            update { convert($0, from: oldLocale, to: newLocale) }
+        }
+    }
 
     // MARK: - Public API
 

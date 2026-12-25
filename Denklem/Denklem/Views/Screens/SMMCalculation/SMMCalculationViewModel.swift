@@ -61,6 +61,18 @@ final class SMMCalculationViewModel: ObservableObject {
         !amountText.isEmpty
     }
     
+    // MARK: - Initialization
+
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
+    init() {
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            amountText = convert(amountText)
+        }
+    }
+
     // MARK: - Public Methods
     
     /// Performs SMM calculation and shows result

@@ -176,9 +176,16 @@ final class MediationFeeViewModel: ObservableObject {
 
     // MARK: - Initialization
 
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
     init(selectedYear: TariffYear, isMonetary: Bool = true) {
         self.selectedYear = selectedYear
         self.isMonetary = isMonetary
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            amountText = convert(amountText)
+        }
     }
 
     /// Resets form fields when monetary/non-monetary mode changes

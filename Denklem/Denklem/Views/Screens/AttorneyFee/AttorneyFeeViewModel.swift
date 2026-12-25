@@ -224,9 +224,16 @@ final class AttorneyFeeViewModel: ObservableObject {
 
     // MARK: - Initialization
 
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
     /// - Parameter selectedYear: Defaults to the attorney fee tariff in force today
     init(selectedYear: AttorneyFeeTariffYear = .current) {
         self.selectedYear = selectedYear
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            amountText = convert(amountText)
+        }
     }
 
     // MARK: - Public Methods

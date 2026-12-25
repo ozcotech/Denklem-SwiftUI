@@ -44,8 +44,15 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     // MARK: - Init
 
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
     init(selectedYear: TariffYear) {
         self.selectedYear = selectedYear
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            amountText = convert(amountText)
+        }
     }
 
     // MARK: - Computed
