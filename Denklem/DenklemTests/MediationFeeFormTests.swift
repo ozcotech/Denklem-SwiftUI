@@ -53,6 +53,41 @@ final class MediationFeeFormTests: XCTestCase {
         XCTAssertFalse(form.isCalculateButtonEnabled, "amount is missing")
     }
 
+    /// The orange marks: none on an untouched form, then only at questions without an answer
+    func testMissingAnswersAreMarked() {
+        let form = MediationFeeViewModel(selectedYear: .year2026)
+        func check(type: Bool, amount: Bool, _ step: String, line: UInt = #line) {
+            XCTAssertEqual(form.isDisputeTypeMissing, type, "type: \(step)", line: line)
+            XCTAssertEqual(form.isAmountMissing, amount, "amount: \(step)", line: line)
+        }
+        check(type: false, amount: false, "untouched")
+        form.amountText = "5"
+        check(type: true, amount: false, "amount typed, type skipped")
+        form.amountText = ""
+        check(type: false, amount: false, "amount deleted")
+        form.markMissingAnswers()
+        check(type: true, amount: true, "gray button tapped")
+        form.selectedDisputeType = .rent
+        check(type: false, amount: true, "type chosen")
+        form.amountText = "5"
+        check(type: false, amount: false, "all answered")
+        XCTAssertTrue(form.isCalculateButtonEnabled)
+
+        form.isMonetary = false
+        form.resetFormForModeChange()
+        check(type: false, amount: false, "new form")
+        form.markMissingAnswers()
+        check(type: true, amount: false, "non-monetary agreement has no amount")
+
+        form.resetFormForModeChange()
+        form.selectedAgreement = .notAgreed
+        check(type: false, amount: false, "party count untouched")
+        form.partyCountText = "3"
+        check(type: true, amount: false, "party count changed, type skipped")
+        form.selectedDisputeType = .rent
+        check(type: false, amount: false, "all answered")
+    }
+
     /// The names in the menu must be there and different from each other in every language
     func testShortNames() {
         let languageBefore = LocaleManager.shared.currentLanguage

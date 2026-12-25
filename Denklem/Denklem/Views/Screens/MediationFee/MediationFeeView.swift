@@ -56,6 +56,10 @@ struct MediationFeeView: View {
                         if viewModel.calculationResult != nil {
                             proxy.revealFeeResult()
                         }
+                    } onIncomplete: {
+                        focusedField = nil
+                        viewModel.markMissingAnswers()
+                        announceMissingAnswers()
                     }
                     .id("calculate")
 
@@ -128,6 +132,24 @@ struct MediationFeeView: View {
         }
     }
 
+    // MARK: - Missing Answers
+
+    private func missingMark(_ isMissing: Bool) -> FormMissingMark? {
+        isMissing ? FormMissingMark(attempts: viewModel.incompleteAttempts) : nil
+    }
+
+    /// VoiceOver says what the orange marks show
+    private func announceMissingAnswers() {
+        let missing = [
+            viewModel.isDisputeTypeMissing ? LocalizationKeys.ScreenTitle.disputeType.localized : nil,
+            viewModel.isAmountMissing ? LocalizationKeys.Input.agreementAmount.localized : nil
+        ].compactMap { $0 }
+        guard !missing.isEmpty else { return }
+        AccessibilityNotification.Announcement(
+            FormMissingMark.spokenLabel(missing.joined(separator: ", "), isMissing: true)
+        ).post()
+    }
+
     // MARK: - Form
 
     private var formCard: some View {
@@ -154,6 +176,7 @@ struct MediationFeeView: View {
                 selection: viewModel.selectedDisputeType,
                 title: { $0.shortName },
                 accessibilityHint: LocalizationKeys.Accessibility.disputeTypeMenuHint.localized,
+                missingMark: missingMark(viewModel.isDisputeTypeMissing),
                 onSelect: { viewModel.selectedDisputeType = $0 }
             )
 
@@ -174,7 +197,8 @@ struct MediationFeeView: View {
                 text: $viewModel.amountText,
                 focus: $focusedField,
                 focusValue: .amount,
-                accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized
+                accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized,
+                missingMark: missingMark(viewModel.isAmountMissing)
             )
             .onChange(of: viewModel.amountText) { _, _ in
                 viewModel.formatAmountInput()

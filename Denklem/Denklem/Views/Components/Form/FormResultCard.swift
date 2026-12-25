@@ -8,7 +8,8 @@
 import SwiftUI
 
 // MARK: - Form Result Card
-/// Calculated fee under the Calculate button; the amount rolls in.
+/// Calculated fee under the Calculate button; the amount rolls in. Everything starts on the left,
+/// like the questions above it.
 /// The whole card is the button that opens the details, the row below the amount says so.
 @available(iOS 26.0, *)
 struct FormResultCard: View {
@@ -22,7 +23,7 @@ struct FormResultCard: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                VStack(spacing: theme.spacingXS) {
+                VStack(alignment: .leading, spacing: theme.spacingXS) {
                     Text(title)
                         .font(theme.subheadline)
                         .foregroundStyle(theme.textSecondary)
@@ -33,7 +34,7 @@ struct FormResultCard: View {
                         .minimumScaleFactor(0.6)
                         .accentText()
                 }
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 12)
 
                 Divider()

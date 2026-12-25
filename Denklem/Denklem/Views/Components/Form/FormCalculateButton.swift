@@ -11,6 +11,7 @@ import SwiftUI
 /// The one colored element of an input screen: gray until every question is answered, then navy.
 /// Text on the left and a round arrow on the right, like the Mediation Fee card of the
 /// Calculations screen, and the same interactive glass.
+/// The gray button can be tapped too: the screen then marks the questions without an answer.
 @available(iOS 26.0, *)
 struct FormCalculateButton: View {
     @Environment(\.theme) private var theme
@@ -18,6 +19,8 @@ struct FormCalculateButton: View {
     let isCalculating: Bool
     let isEnabled: Bool
     let action: () -> Void
+    /// Tap on the gray button
+    let onIncomplete: () -> Void
 
     /// Larger than the fields above it (50): the main action of the screen
     private var height: CGFloat { theme.buttonHeightLarge }
@@ -34,7 +37,7 @@ struct FormCalculateButton: View {
     }
 
     var body: some View {
-        Button(action: action) {
+        Button(action: isEnabled ? action : onIncomplete) {
             HStack {
                 Text(LocalizationKeys.General.calculate.localized)
                     .font(.system(size: 18, weight: .semibold))
@@ -57,7 +60,7 @@ struct FormCalculateButton: View {
         // The glass gives the press response
         .buttonStyle(GlassLabelButtonStyle())
         .glassEffect(glass, in: Capsule())
-        .disabled(!isEnabled || isCalculating)
+        .disabled(isCalculating)
         .animation(.easeInOut(duration: 0.2), value: isEnabled)
         .accessibilityLabel(LocalizationKeys.General.calculate.localized)
         .accessibilityHint(LocalizationKeys.Accessibility.calculateHint.localized)

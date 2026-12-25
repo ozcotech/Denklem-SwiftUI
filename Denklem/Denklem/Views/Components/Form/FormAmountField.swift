@@ -19,6 +19,8 @@ struct FormAmountField<FocusValue: Hashable>: View {
     let focus: FocusState<FocusValue?>.Binding
     let focusValue: FocusValue
     let accessibilityLabel: String
+    /// Set while the amount is missing, see FormMissingMark
+    var missingMark: FormMissingMark?
 
     var body: some View {
         HStack(spacing: theme.spacingXS) {
@@ -33,10 +35,13 @@ struct FormAmountField<FocusValue: Hashable>: View {
             .textFieldStyle(.plain)
             .foregroundStyle(theme.textPrimary)
             .focused(focus, equals: focusValue)
-            .accessibilityLabel(accessibilityLabel)
+            .accessibilityLabel(FormMissingMark.spokenLabel(accessibilityLabel, isMissing: missingMark != nil))
             .accessibilityHint(LocalizationKeys.Accessibility.amountFieldHint.localized)
 
-            if !text.isEmpty {
+            if let missingMark {
+                missingMark
+                    .frame(width: theme.buttonHeight)
+            } else if !text.isEmpty {
                 Button {
                     text = ""
                     focus.wrappedValue = focusValue
@@ -51,6 +56,7 @@ struct FormAmountField<FocusValue: Hashable>: View {
                 .accessibilityLabel(LocalizationKeys.Accessibility.clearAmount.localized)
             }
         }
+        .animation(.glassAppear, value: missingMark != nil)
         .font(theme.title3)
         .padding(.leading, theme.spacingM)
         .padding(.trailing, theme.spacingXS)

@@ -72,6 +72,8 @@ struct FormMenuRow<Option: Identifiable & Equatable>: View {
     let selection: Option?
     let title: (Option) -> String
     let accessibilityHint: String
+    /// Set while the choice is missing, see FormMissingMark
+    var missingMark: FormMissingMark?
     let onSelect: (Option) -> Void
 
     var body: some View {
@@ -99,6 +101,8 @@ struct FormMenuRow<Option: Identifiable & Equatable>: View {
 
                     Spacer(minLength: theme.spacingS)
 
+                    missingMark
+
                     Text(selection.map(title) ?? prompt)
                         // The same weight as the selected part of the segmented controls
                         .font(theme.headline)
@@ -113,12 +117,40 @@ struct FormMenuRow<Option: Identifiable & Equatable>: View {
                 .frame(minHeight: theme.buttonHeight)
                 .padding(.vertical, theme.spacingXS)
                 .contentShape(Rectangle())
+                .animation(.glassAppear, value: missingMark != nil)
             }
-            .accessibilityLabel(label)
+            .accessibilityLabel(FormMissingMark.spokenLabel(label, isMissing: missingMark != nil))
             .accessibilityValue(selection.map(title) ?? prompt)
             .accessibilityHint(accessibilityHint)
         }
         .padding(.horizontal, theme.spacingM)
+    }
+}
+
+// MARK: - Form Missing Mark
+/// Small orange exclamation mark at a question that still needs an answer
+@available(iOS 26.0, *)
+struct FormMissingMark: View, Equatable {
+    @Environment(\.theme) private var theme
+
+    /// How often the gray Calculate button was tapped: the mark bounces with every further tap
+    let attempts: Int
+
+    var body: some View {
+        Image(systemName: "exclamationmark.circle.fill")
+            .font(theme.headline)
+            .foregroundStyle(Color.orange)
+            .symbolEffect(.bounce, value: attempts)
+            // The spoken label of the question says it
+            .accessibilityHidden(true)
+            .glassAppear()
+    }
+
+    static func == (lhs: Self, rhs: Self) -> Bool { lhs.attempts == rhs.attempts }
+
+    /// "Dispute Type, required field" while the answer is missing
+    static func spokenLabel(_ label: String, isMissing: Bool) -> String {
+        isMissing ? "\(label), \(LocalizationKeys.Accessibility.requiredField.localized)" : label
     }
 }
 

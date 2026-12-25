@@ -155,6 +155,29 @@ final class MediationFeeViewModel: ObservableObject {
         return (ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum).contains(count)
     }
 
+    /// How often Calculate was tapped while an answer was missing; from the first time on every
+    /// missing answer is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    /// The dispute type is easily overlooked: marked as soon as the question below it is answered,
+    /// or after a tap on the gray Calculate button. An untouched form shows no marks.
+    var isDisputeTypeMissing: Bool {
+        guard selectedDisputeType == nil else { return false }
+        let hasAnsweredNextQuestion = requiresAmount
+            ? !amountText.isEmpty
+            : !hasAgreement && partyCountText != Self.initialPartyCount
+        return incompleteAttempts > 0 || hasAnsweredNextQuestion
+    }
+
+    /// The amount is the last question: marked only after a tap on the gray Calculate button
+    var isAmountMissing: Bool {
+        requiresAmount && amountText.isEmpty && incompleteAttempts > 0
+    }
+
     /// Available dispute types for selection
     var availableDisputeTypes: [DisputeType] {
         [
@@ -216,6 +239,7 @@ final class MediationFeeViewModel: ObservableObject {
         selectedDisputeType = nil
         amountText = ""
         partyCountText = Self.initialPartyCount
+        incompleteAttempts = 0
         invalidateResult()
     }
 
