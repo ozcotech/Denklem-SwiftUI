@@ -12,7 +12,6 @@ import SwiftUI
 @available(iOS 26.0, *)
 enum AboutPopoverType: Hashable {
     case disclaimer
-    case developer
 }
 
 @available(iOS 26.0, *)
@@ -144,7 +143,6 @@ struct AboutView: View {
     private func popoverMaxWidth(for type: AboutPopoverType, screenWidth: CGFloat) -> CGFloat {
         switch type {
         case .disclaimer: max(260, min(420, screenWidth - (theme.spacingM * 2)))
-        case .developer: max(240, min(360, screenWidth - (theme.spacingM * 2)))
         }
     }
 
@@ -152,7 +150,6 @@ struct AboutView: View {
     private func popoverContent(for type: AboutPopoverType) -> some View {
         switch type {
         case .disclaimer: DisclaimerPopoverContent()
-        case .developer: DeveloperPopoverContent()
         }
     }
 
@@ -360,7 +357,6 @@ struct AboutItemRow: View {
     private var popoverType: AboutPopoverType? {
         switch item.action {
         case .showDisclaimer: .disclaimer
-        case .showDeveloper: .developer
         default: nil
         }
     }
@@ -463,24 +459,6 @@ struct DisclaimerPopoverContent: View {
         .padding(theme.spacingL)
         .background(.clear)
         .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: 28))
-    }
-}
-
-// MARK: - Developer Popover Content
-
-@available(iOS 26.0, *)
-struct DeveloperPopoverContent: View {
-
-    @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
-
-    var body: some View {
-        Text(AboutData.developerName)
-            .font(theme.body)
-            .foregroundStyle(theme.textPrimary)
-            .padding(theme.spacingL)
-        .background(.clear)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: 24))
     }
 }
 

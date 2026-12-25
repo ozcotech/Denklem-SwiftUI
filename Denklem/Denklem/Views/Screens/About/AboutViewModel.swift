@@ -23,7 +23,6 @@ struct AboutSectionItem: Identifiable, Hashable {
         case shareApp
         case rateApp
         case showDisclaimer
-        case showDeveloper
         case none
     }
     
@@ -79,11 +78,6 @@ final class AboutViewModel: ObservableObject {
     
     // MARK: - Computed Properties
     
-    /// Developer name
-    var developerName: String {
-        return AboutData.developerName
-    }
-    
     /// Copyright text
     var copyrightText: String {
         return AboutData.copyrightText
@@ -117,8 +111,6 @@ final class AboutViewModel: ObservableObject {
         case .rateApp:
             openAppStore()
         case .showDisclaimer:
-            break
-        case .showDeveloper:
             break
         case .none:
             break
@@ -165,8 +157,7 @@ final class AboutViewModel: ObservableObject {
     private func createSections() -> [AboutScreenSection] {
         return [
             createAppInfoSection(),
-            createDeveloperSection(),
-            createSupportSection(),
+            createContactSection(),
             createLegalSection()
         ]
     }
@@ -195,16 +186,11 @@ final class AboutViewModel: ObservableObject {
         )
     }
     
-    /// Creates developer section
-    private func createDeveloperSection() -> AboutScreenSection {
+    /// Creates contact section
+    private func createContactSection() -> AboutScreenSection {
         AboutScreenSection(
-            title: LocalizationKeys.About.developer.localized,
+            title: LocalizationKeys.About.contact.localized,
             items: [
-                AboutSectionItem(
-                    title: LocalizationKeys.About.developer.localized,
-                    systemImage: "person.circle",
-                    action: .showDeveloper
-                ),
                 AboutSectionItem(
                     title: LocalizationKeys.Contact.email.localized,
                     systemImage: "envelope",
@@ -214,16 +200,7 @@ final class AboutViewModel: ObservableObject {
                     title: LocalizationKeys.Contact.website.localized,
                     systemImage: "globe",
                     action: .openURL(AboutData.companyWebsite)
-                )
-            ]
-        )
-    }
-    
-    /// Creates support section
-    private func createSupportSection() -> AboutScreenSection {
-        AboutScreenSection(
-            title: LocalizationKeys.About.contact.localized,
-            items: [
+                ),
                 AboutSectionItem(
                     title: LocalizationKeys.Contact.rateApp.localized,
                     systemImage: "star",

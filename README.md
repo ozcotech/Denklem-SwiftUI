@@ -468,7 +468,9 @@ This project is currently managed by a single developer. Please contact for sugg
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+The source code of this project is licensed under the [MIT License](LICENSE).
+
+The MIT License covers the source code only. The name "Denklem", the app icon and all other icons, images and illustrations in this repository are not covered by it: all rights reserved. Please replace them if you publish your own version of the app.
 
 ---
 

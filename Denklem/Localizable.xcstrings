@@ -1389,30 +1389,6 @@
         }
       }
     },
-    "about.copyright" : {
-      "comment" : "about screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All rights reserved."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Alla rättigheter förbehållna."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüm hakları saklıdır."
-          }
-        }
-      }
-    },
     "about.data_source" : {
       "comment" : "about screen - legal & data",
       "extractionState" : "manual",
@@ -1433,30 +1409,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Veri Kaynağı"
-          }
-        }
-      }
-    },
-    "about.developer" : {
-      "comment" : "about screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Developer"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Utvecklare"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geliştiren"
           }
         }
       }
