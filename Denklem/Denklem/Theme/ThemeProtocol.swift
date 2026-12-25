@@ -58,6 +58,9 @@ protocol ThemeProtocol {
 
     /// Raised part of a form control (plus and minus), like the selected part of a segmented control
     var segment: Color { get }
+
+    /// Text of the parts of a segmented control that are not selected
+    var segmentText: Color { get }
     
     /// Warning state color - caution feedback
     var warning: Color { get }
@@ -208,6 +211,7 @@ extension ThemeProtocol {
     var primaryText: Color { primary }
     var action: Color { Color("AppAction") }
     var segment: Color { Color("AppSegment") }
+    var segmentText: Color { Color("AppSegmentText") }
     var cardMain: Color { primary.opacity(0.12) }
     var cardSpecial: Color { secondary.opacity(0.12) }
     var cardOther: Color { fill.opacity(0.5) }

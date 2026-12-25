@@ -10,9 +10,12 @@ import SwiftUI
 // MARK: - Form Segmented Control
 /// Choice between a few short answers inside a FormCard.
 /// The system control itself, because SwiftUI's segmented picker ignores the font: its small text
-/// looks lost in the wide segments of a form.
+/// looks lost in the wide segments of a form. It also writes every part in the same color: with only two
+/// parts it is hard to see which one is selected, so the other one is gray here.
 @available(iOS 26.0, *)
 struct FormSegmentedControl<Option: Hashable>: UIViewRepresentable {
+    @Environment(\.theme) private var theme
+
     @Binding var selection: Option
     let options: [Option]
     let title: (Option) -> String
@@ -24,8 +27,10 @@ struct FormSegmentedControl<Option: Hashable>: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UISegmentedControl {
         let control = UISegmentedControl(items: options.map(title))
-        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: Self.fontSize, weight: .medium)], for: .normal)
-        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: Self.fontSize, weight: .semibold)], for: .selected)
+        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: Self.fontSize, weight: .medium),
+                                        .foregroundColor: UIColor(theme.segmentText)], for: .normal)
+        control.setTitleTextAttributes([.font: UIFont.systemFont(ofSize: Self.fontSize, weight: .semibold),
+                                        .foregroundColor: UIColor.label], for: .selected)
         control.addTarget(context.coordinator, action: #selector(Coordinator.valueChanged), for: .valueChanged)
         return control
     }

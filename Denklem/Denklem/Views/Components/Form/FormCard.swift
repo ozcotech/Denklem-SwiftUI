@@ -127,6 +127,17 @@ struct FormMenuRow<Option: Identifiable & Equatable>: View {
     }
 }
 
+// MARK: - Form Field Background
+
+@available(iOS 26.0, *)
+extension View {
+    /// Flat gray capsule of a field inside a FormCard, like the track of the segmented controls.
+    /// No glass: on the glass card it hardly stands out in light mode and shines like a button in dark mode.
+    func formFieldBackground() -> some View {
+        background(Color(.tertiarySystemFill), in: Capsule())
+    }
+}
+
 // MARK: - Form Missing Mark
 /// Small orange exclamation mark at a question that still needs an answer
 @available(iOS 26.0, *)

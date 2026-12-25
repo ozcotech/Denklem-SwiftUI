@@ -15,6 +15,7 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct FormCalculateButton: View {
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     let isCalculating: Bool
     let isEnabled: Bool
@@ -54,7 +55,8 @@ struct FormCalculateButton: View {
                 }
             }
             .foregroundStyle(isEnabled ? .white : Self.inactiveColor)
-            .padding(.leading, theme.spacingL)
+            // In line with the questions above and the fee below
+            .padding(.leading, theme.spacingM)
             // The same distance to the edge on three sides
             .padding(.trailing, (height - arrowSize) / 2)
             .frame(height: height)
@@ -77,10 +79,22 @@ struct FormCalculateButton: View {
     private var arrow: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 17, weight: .heavy))
-            .foregroundStyle(isEnabled ? theme.action : Self.inactiveColor)
+            .foregroundStyle(arrowColor)
             // Centers the visible part of the chevron
             .offset(x: 1)
             .frame(width: arrowSize, height: arrowSize)
-            .background(isEnabled ? AnyShapeStyle(.white) : AnyShapeStyle(.fill.quaternary), in: Circle())
+            .background(discStyle, in: Circle())
+    }
+
+    private var arrowColor: Color {
+        guard isEnabled else { return Self.inactiveColor }
+        return colorScheme == .dark ? .white : theme.action
+    }
+
+    /// White in light mode. In dark mode a white disc is the brightest spot of the screen and draws
+    /// the eye away from the text and the fee: only a light shade there.
+    private var discStyle: AnyShapeStyle {
+        guard isEnabled else { return AnyShapeStyle(.fill.quaternary) }
+        return AnyShapeStyle(colorScheme == .dark ? Color.white.opacity(0.18) : .white)
     }
 }
