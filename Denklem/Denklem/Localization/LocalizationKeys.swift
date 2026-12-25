@@ -460,7 +460,6 @@ struct LocalizationKeys {
         // Feature Information
         static let features = "about.features"
         static let supportedYears = "about.supported_years"
-        static let supportedLanguages = "about.supported_languages"
         static let disputeTypes = "about.dispute_types"
         static let languages = "about.languages"
         
@@ -550,7 +549,6 @@ struct LocalizationKeys {
         static let website = "contact.website"
         static let shareApp = "contact.share_app"
         static let rateApp = "contact.rate_app"
-        static let sendFeedback = "contact.send_feedback"
     }
     
     // MARK: - Legal

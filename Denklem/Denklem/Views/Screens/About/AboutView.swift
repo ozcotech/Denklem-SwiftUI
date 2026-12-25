@@ -12,7 +12,6 @@ import SwiftUI
 @available(iOS 26.0, *)
 enum AboutPopoverType: Hashable {
     case disclaimer
-    case supportedLanguages
     case developer
 }
 
@@ -56,8 +55,6 @@ struct AboutView: View {
 
         ScrollView {
             VStack(spacing: theme.spacingM) {
-                appHeaderSection
-
                 // Settings Section (Language & Theme)
                 settingsSection
 
@@ -72,6 +69,7 @@ struct AboutView: View {
                 copyrightFooter
             }
             .padding(.horizontal, theme.spacingM)
+            .padding(.top, theme.spacingS)
             .padding(.bottom, theme.spacingXXL)
         }
         .coordinateSpace(name: "about.scroll")
@@ -125,24 +123,6 @@ struct AboutView: View {
         }
     }
 
-    // MARK: - App Header Section
-
-    private var appHeaderSection: some View {
-        VStack(spacing: theme.spacingXS) {
-            // App Name
-            Text(viewModel.appName)
-                .font(theme.largeTitle)
-                .fontWeight(.bold)
-                .foregroundStyle(theme.textPrimary)
-
-            // App Tagline
-            Text(LocalizationKeys.AppInfo.tagline.localized)
-                .font(theme.body)
-                .foregroundStyle(theme.textSecondary)
-                .multilineTextAlignment(.center)
-        }
-    }
-
     // MARK: - Copyright Footer
 
     private var copyrightFooter: some View {
@@ -164,7 +144,7 @@ struct AboutView: View {
     private func popoverMaxWidth(for type: AboutPopoverType, screenWidth: CGFloat) -> CGFloat {
         switch type {
         case .disclaimer: max(260, min(420, screenWidth - (theme.spacingM * 2)))
-        case .supportedLanguages, .developer: max(240, min(360, screenWidth - (theme.spacingM * 2)))
+        case .developer: max(240, min(360, screenWidth - (theme.spacingM * 2)))
         }
     }
 
@@ -172,46 +152,37 @@ struct AboutView: View {
     private func popoverContent(for type: AboutPopoverType) -> some View {
         switch type {
         case .disclaimer: DisclaimerPopoverContent()
-        case .supportedLanguages: SupportedLanguagesPopoverContent()
         case .developer: DeveloperPopoverContent()
         }
     }
 
     // MARK: - Settings Section
 
+    /// No heading: the screen title already says "Settings"
     private var settingsSection: some View {
-        VStack(alignment: .leading, spacing: theme.spacingS) {
-            Text(LocalizationKeys.Settings.title.localized)
-                .font(theme.headline)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textSecondary)
-                .padding(.leading, theme.spacingXS)
-                .accessibilityAddTraits(.isHeader)
+        VStack(spacing: 0) {
+            // Language Toggle Row
+            languageToggleRow
 
-            VStack(spacing: 0) {
-                // Language Toggle Row
-                languageToggleRow
+            Divider()
+                .padding(.horizontal, theme.spacingM)
 
-                Divider()
-                    .padding(.horizontal, theme.spacingM)
+            // Theme Picker Row
+            themePickerRow
 
-                // Theme Picker Row
-                themePickerRow
+            Divider()
+                .padding(.horizontal, theme.spacingM)
 
-                Divider()
-                    .padding(.horizontal, theme.spacingM)
+            // Animation Toggle Row
+            animationToggleRow
 
-                // Animation Toggle Row
-                animationToggleRow
+            Divider()
+                .padding(.horizontal, theme.spacingM)
 
-                Divider()
-                    .padding(.horizontal, theme.spacingM)
-
-                // Onboarding Replay Row
-                onboardingReplayRow
-            }
-            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
+            // Onboarding Replay Row
+            onboardingReplayRow
         }
+        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Animation Toggle Row
@@ -389,7 +360,6 @@ struct AboutItemRow: View {
     private var popoverType: AboutPopoverType? {
         switch item.action {
         case .showDisclaimer: .disclaimer
-        case .showSupportedLanguages: .supportedLanguages
         case .showDeveloper: .developer
         default: nil
         }
@@ -493,40 +463,6 @@ struct DisclaimerPopoverContent: View {
         .padding(theme.spacingL)
         .background(.clear)
         .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: 28))
-    }
-}
-
-@available(iOS 26.0, *)
-struct SupportedLanguagesPopoverContent: View {
-
-    @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacingM) {
-            HStack(spacing: theme.spacingS) {
-                Image(systemName: "globe")
-                    .font(theme.title3)
-                    .foregroundStyle(theme.primaryText)
-
-                Text(LocalizationKeys.About.supportedLanguages.localized)
-                    .font(theme.headline)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(theme.textPrimary)
-            }
-
-            VStack(alignment: .leading, spacing: theme.spacingS) {
-                ForEach(SupportedLanguage.allCases, id: \.self) { language in
-                    Text("\(language.flagEmoji)  \(language.displayName) (\(language.shortName))")
-                        .font(theme.body)
-                        .foregroundStyle(theme.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .padding(theme.spacingL)
-        .background(.clear)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: 24))
     }
 }
 

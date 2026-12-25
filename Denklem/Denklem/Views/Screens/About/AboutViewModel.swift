@@ -23,7 +23,6 @@ struct AboutSectionItem: Identifiable, Hashable {
         case shareApp
         case rateApp
         case showDisclaimer
-        case showSupportedLanguages
         case showDeveloper
         case none
     }
@@ -80,11 +79,6 @@ final class AboutViewModel: ObservableObject {
     
     // MARK: - Computed Properties
     
-    /// App name
-    var appName: String {
-        return AboutData.localizedAppName
-    }
-    
     /// Developer name
     var developerName: String {
         return AboutData.developerName
@@ -123,8 +117,6 @@ final class AboutViewModel: ObservableObject {
         case .rateApp:
             openAppStore()
         case .showDisclaimer:
-            break
-        case .showSupportedLanguages:
             break
         case .showDeveloper:
             break
@@ -198,12 +190,6 @@ final class AboutViewModel: ObservableObject {
                     title: LocalizationKeys.About.supportedYears.localized,
                     value: AboutData.supportedYears.map { String($0) }.joined(separator: ", "),
                     systemImage: "calendar"
-                ),
-                AboutSectionItem(
-                    title: LocalizationKeys.About.supportedLanguages.localized,
-                    value: "about.supported_languages.values".localized,
-                    systemImage: "globe",
-                    action: .showSupportedLanguages
                 )
             ]
         )
@@ -247,11 +233,6 @@ final class AboutViewModel: ObservableObject {
                     title: LocalizationKeys.Contact.shareApp.localized,
                     systemImage: "square.and.arrow.up",
                     action: .shareApp
-                ),
-                AboutSectionItem(
-                    title: LocalizationKeys.Contact.sendFeedback.localized,
-                    systemImage: "envelope",
-                    action: .sendEmail(AboutData.developerEmail)
                 )
             ]
         )
