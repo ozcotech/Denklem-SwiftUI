@@ -16,8 +16,16 @@ final class TimeCalculationViewModel: ObservableObject {
     
     // MARK: - Published Properties
     
-    /// Selected start date for calculation
-    @Published var startDate: Date = Date()
+    /// Selected start date for calculation. The calendar stays in reach above the half-open results:
+    /// another date must never stand above the end dates of the old one.
+    @Published var startDate: Date = Date() {
+        didSet {
+            guard oldValue != startDate, showResults else { return }
+            calculate()
+            // A date the calculation does not accept (more than a year ahead): no empty list
+            if results.isEmpty { showResults = false }
+        }
+    }
     
     /// Calculation results for all dispute types
     @Published var results: [DisputeTypeResult] = []
