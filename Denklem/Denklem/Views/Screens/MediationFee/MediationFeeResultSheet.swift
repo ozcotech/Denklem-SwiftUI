@@ -423,13 +423,13 @@ struct MediationFeeResultSheet: View {
 
     /// Amounts of the receipt for the fee (legal person), on the same paper as in the details of the SMM calculation
     private var smmReceipt: some View {
-        revealRow(order: 5) {
-            SMMReceipt(
-                input: smmInputForFee,
-                person: smmLegalPersonResultForFee,
-                title: LocalizationKeys.Result.calculationResult.localized
-            )
-        }
+        SMMReceipt(
+            input: smmInputForFee,
+            person: smmLegalPersonResultForFee,
+            title: LocalizationKeys.Result.calculationResult.localized,
+            isRevealed: revealContent,
+            firstRevealOrder: 5
+        )
     }
 
     // MARK: - Detail Row
@@ -443,7 +443,6 @@ struct MediationFeeResultSheet: View {
     @ViewBuilder
     private func revealRow<Content: View>(order: Int, @ViewBuilder content: () -> Content) -> some View {
         content()
-            .opacity(revealContent ? 1 : 0)
-            .animation(.easeOut(duration: 0.35).delay(Double(order) * 0.07), value: revealContent) // Staggered animation for each row (inter-line delay of 0.07s, fade-in duration of 0.35s)
+            .modifier(RowReveal(isRevealed: revealContent, order: order))
     }
 }

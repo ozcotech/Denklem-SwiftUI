@@ -68,12 +68,18 @@ struct SMMReceipt: View {
     /// Set: this title on the left like on the other cards, in place of "receipt" and the kind of person,
     /// and without the entered fee and the note at the end
     var title: String? = nil
+    /// False: only the empty paper. When it turns true the rows fade in one after another.
+    var isRevealed = true
+    /// Place of the first row in the order of all rows on the screen, for the delay
+    var firstRevealOrder = 0
 
     var body: some View {
         VStack(spacing: theme.spacingM) {
-            header
-
-            cutLine
+            VStack(spacing: theme.spacingM) {
+                header
+                cutLine
+            }
+            .modifier(reveal(0))
 
             if title == nil {
                 VStack(spacing: theme.spacingS) {
@@ -87,12 +93,17 @@ struct SMMReceipt: View {
 
             VStack(spacing: theme.spacingS + theme.spacingXS) {
                 row(LocalizationKeys.SMMResult.grossFee.localized, person.formattedBrutFee)
+                    .modifier(reveal(1))
                 row(LocalizationKeys.SMMResult.withholding.localized, person.formattedStopaj)
+                    .modifier(reveal(2))
                 row(LocalizationKeys.SMMResult.netFee.localized, person.receiptNetFee)
+                    .modifier(reveal(3))
                 row(LocalizationKeys.SMMResult.vat.localized, person.formattedKdv)
+                    .modifier(reveal(4))
             }
 
             cutLine
+                .modifier(reveal(5))
 
             HStack(alignment: .firstTextBaseline) {
                 Text(LocalizationKeys.SMMResult.totalCollected.localized)
@@ -111,6 +122,7 @@ struct SMMReceipt: View {
                     .minimumScaleFactor(0.5)
             }
             .accessibilityElement(children: .combine)
+            .modifier(reveal(5))
 
             if title == nil {
                 Text(LocalizationKeys.SMMResult.receiptNote.localized)
@@ -135,6 +147,10 @@ struct SMMReceipt: View {
             ? UIColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1)
             : UIColor(red: 1, green: 0.992, blue: 0.97, alpha: 1)
     })
+
+    private func reveal(_ order: Int) -> RowReveal {
+        RowReveal(isRevealed: isRevealed, order: firstRevealOrder + order)
+    }
 
     // MARK: - Header
 
@@ -204,6 +220,19 @@ struct SMMReceipt: View {
             .stroke(theme.textSecondary.opacity(0.5), style: StrokeStyle(lineWidth: 1, dash: [6, 4]))
             .frame(height: 1)
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Row Reveal
+/// Rows of the result sheets fade in one after another, 0.07 seconds apart
+struct RowReveal: ViewModifier {
+    let isRevealed: Bool
+    let order: Int
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(isRevealed ? 1 : 0)
+            .animation(.easeOut(duration: 0.35).delay(Double(order) * 0.07), value: isRevealed)
     }
 }
 
