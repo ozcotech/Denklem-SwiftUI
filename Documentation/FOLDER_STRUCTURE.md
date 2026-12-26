@@ -58,6 +58,7 @@ Denklem/Denklem/
 | Question | Place |
 |---|---|
 | How is a fee calculated? | `Models/Calculation/`, explained in [Calculation Rules](CALCULATION_RULES.md) |
+| Which calculations could come later? | [Ideas for Later](FUTURE_IDEAS.md) |
 | Where are the amounts of a year? | `Models/Data/Tariff20xx.swift` (mediation), `Constants/AttorneyFeeConstants.swift` (attorney) |
 | Which screen opens which? | [Screen Flow](SCREEN_FLOW.md) |
 | What must never change? | `DenklemTests/CalculationLockTests.swift` |
