@@ -38,53 +38,36 @@ struct MediationFeeView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: theme.spacingM) {
-                    formCard
+        FormScreen(focus: $focusedField, onEditingBegan: { viewModel.calculationResult = nil }) { proxy in
+            formCard
 
-                    if let errorMessage = viewModel.errorMessage {
-                        ErrorBannerView(message: errorMessage)
-                    }
+            if let errorMessage = viewModel.errorMessage {
+                ErrorBannerView(message: errorMessage)
+            }
 
-                    FormCalculateButton(
-                        isCalculating: viewModel.isCalculating,
-                        isEnabled: viewModel.isCalculateButtonEnabled
-                    ) {
-                        focusedField = nil
-                        viewModel.calculate()
-                        if viewModel.calculationResult != nil {
-                            proxy.revealFeeResult()
-                        }
-                    } onIncomplete: {
-                        focusedField = nil
-                        viewModel.markMissingAnswers()
-                        announceMissingAnswers()
-                    }
-                    .id("calculate")
-
-                    if let result = viewModel.calculationResult {
-                        FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.amount) {
-                            viewModel.showResult = true
-                        }
-                        .id("feeResult")
-                        .glassAppear()
-                    }
+            FormCalculateButton(
+                isCalculating: viewModel.isCalculating,
+                isEnabled: viewModel.isCalculateButtonEnabled
+            ) {
+                focusedField = nil
+                viewModel.calculate()
+                if viewModel.calculationResult != nil {
+                    proxy.revealFeeResult()
                 }
-                .padding(.horizontal, theme.spacingM)
-                .padding(.top, theme.spacingS)
-                .padding(.bottom, theme.spacingXXL)
+            } onIncomplete: {
+                focusedField = nil
+                viewModel.markMissingAnswers()
+                FormMissingMark.announce(missingLabels)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .onChange(of: focusedField) { _, newValue in
-                guard newValue != nil else { return }
-                // Clear previous result when user starts editing
-                viewModel.calculationResult = nil
-                revealCalculateButton(proxy)
+            .id("calculate")
+
+            if let result = viewModel.calculationResult {
+                FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.amount) {
+                    viewModel.showResult = true
+                }
+                .id("feeResult")
+                .glassAppear()
             }
-        }
-        .onTapGesture {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
         .animation(.glassAppear, value: viewModel.isMonetary)
         .animation(.glassAppear, value: viewModel.selectedAgreement)
@@ -115,21 +98,6 @@ struct MediationFeeView: View {
                 AccessibilityNotification.Announcement(msg).post()
             }
         }
-        .onDisappear {
-            focusedField = nil
-        }
-    }
-
-    /// Keeps the Calculate button above the keyboard; scrolls only as far as needed.
-    /// Waits for the keyboard: before that the button still counts as visible.
-    private func revealCalculateButton(_ proxy: ScrollViewProxy) {
-        Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(350))
-            guard focusedField != nil else { return }
-            withAnimation(.smooth(duration: 0.35)) {
-                proxy.scrollTo("calculate")
-            }
-        }
     }
 
     // MARK: - Missing Answers
@@ -138,16 +106,11 @@ struct MediationFeeView: View {
         isMissing ? FormMissingMark(attempts: viewModel.incompleteAttempts) : nil
     }
 
-    /// VoiceOver says what the orange marks show
-    private func announceMissingAnswers() {
-        let missing = [
+    private var missingLabels: [String] {
+        [
             viewModel.isDisputeTypeMissing ? LocalizationKeys.ScreenTitle.disputeType.localized : nil,
             viewModel.isAmountMissing ? LocalizationKeys.Input.agreementAmount.localized : nil
         ].compactMap { $0 }
-        guard !missing.isEmpty else { return }
-        AccessibilityNotification.Announcement(
-            FormMissingMark.spokenLabel(missing.joined(separator: ", "), isMissing: true)
-        ).post()
     }
 
     // MARK: - Form

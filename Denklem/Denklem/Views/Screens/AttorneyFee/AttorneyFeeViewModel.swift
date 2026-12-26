@@ -65,6 +65,16 @@ enum AttorneyFeeAgreementStatus: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Display name that fits half of a segmented control in every language
+    var shortName: String {
+        switch self {
+        case .agreed:
+            return LocalizationKeys.AgreementStatus.Short.agreed.localized
+        case .notAgreed:
+            return LocalizationKeys.AgreementStatus.Short.notAgreed.localized
+        }
+    }
+
     /// System image name
     var systemImage: String {
         switch self {
@@ -112,16 +122,18 @@ final class AttorneyFeeViewModel: ObservableObject {
 
     /// Selected dispute type (Monetary/Non-Monetary)
     @Published var selectedDisputeType: AttorneyFeeDisputeType? = .monetary {
-        didSet { if oldValue != selectedDisputeType { invalidateResult() } }
+        didSet { if oldValue != selectedDisputeType { incompleteAttempts = 0; invalidateResult() } }
     }
 
     /// Selected agreement status (Agreement/No Agreement)
     @Published var selectedAgreementStatus: AttorneyFeeAgreementStatus? = .agreed {
-        didSet { if oldValue != selectedAgreementStatus { invalidateResult() } }
+        didSet { if oldValue != selectedAgreementStatus { incompleteAttempts = 0; invalidateResult() } }
     }
 
     /// Amount input (agreement amount or claim amount)
-    @Published var amountText: String = ""
+    @Published var amountText: String = "" {
+        didSet { if oldValue != amountText { invalidateResult() } }
+    }
 
     /// Selected court type (for non-monetary agreement)
     @Published var selectedCourtType: AttorneyFeeConstants.CourtType? {
@@ -162,11 +174,6 @@ final class AttorneyFeeViewModel: ObservableObject {
         !isMonetary && hasAgreement && selectedDisputeType != nil && selectedAgreementStatus != nil
     }
 
-    /// Whether only the calculate button is needed (non-monetary + no agreement = fixed fee)
-    var showCalculateOnly: Bool {
-        !isMonetary && !hasAgreement && selectedDisputeType != nil && selectedAgreementStatus != nil
-    }
-
     /// Whether calculate button is enabled
     var isCalculateButtonEnabled: Bool {
         guard selectedDisputeType != nil, selectedAgreementStatus != nil else { return false }
@@ -183,9 +190,20 @@ final class AttorneyFeeViewModel: ObservableObject {
         }
     }
 
-    /// Whether calculate button should be visible
-    var showCalculateButton: Bool {
-        selectedDisputeType != nil && selectedAgreementStatus != nil
+    /// How often Calculate was tapped while an answer was missing; from the first time on the
+    /// missing answer is marked. Starts again with another question.
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    var isAmountMissing: Bool {
+        showAmountInput && amountText.isEmpty && incompleteAttempts > 0
+    }
+
+    var isCourtTypeMissing: Bool {
+        showCourtTypePicker && selectedCourtType == nil && incompleteAttempts > 0
     }
 
     /// Screen title
@@ -203,18 +221,11 @@ final class AttorneyFeeViewModel: ObservableObject {
         AttorneyFeeConstants.CourtType.allCases
     }
 
-    /// Calculate button text
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
-    /// Amount input placeholder text
-    var amountPlaceholder: String {
-        if hasAgreement {
-            return LocalizationKeys.Input.Placeholder.amount.localized
-        } else {
-            return LocalizationKeys.Input.Placeholder.claimAmount.localized
-        }
+    /// What the amount is: the agreement, or the claim when there is no agreement
+    var amountLabel: String {
+        hasAgreement
+            ? LocalizationKeys.AttorneyFee.agreementAmount.localized
+            : LocalizationKeys.AttorneyFee.claimAmount.localized
     }
 
     /// Returns the tariff year as Int for calculations
@@ -334,10 +345,10 @@ final class AttorneyFeeViewModel: ObservableObject {
 
     // MARK: - Private Methods
 
-    /// Hides a result that no longer matches the selected parameters
+    /// Hides a result or an error that no longer matches the answers
     private func invalidateResult() {
-        guard calculationResult != nil else { return }
         calculationResult = nil
+        errorMessage = nil
         showResult = false
     }
 

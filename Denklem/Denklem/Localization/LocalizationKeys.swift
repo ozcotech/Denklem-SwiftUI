@@ -599,6 +599,14 @@ struct LocalizationKeys {
         static let firstInstance = "court_type.first_instance"
         static let consumer = "court_type.consumer"
         static let intellectualProperty = "court_type.intellectual_property"
+
+        /// Beside the label "Court"
+        struct Short {
+            static let civilPeace = "court_type.short.civil_peace"
+            static let firstInstance = "court_type.short.first_instance"
+            static let consumer = "court_type.short.consumer"
+            static let intellectualProperty = "court_type.short.intellectual_property"
+        }
     }
 
     // MARK: - Rent Special (Tenancy - Eviction/Determination)
