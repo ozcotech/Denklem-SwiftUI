@@ -8,10 +8,9 @@
 import SwiftUI
 
 // MARK: - Mediation Fee Card
-/// The large Mediation Fee button of the Calculations screen: a clear Liquid Glass card that lies on
-/// the header photo (CalculationsHeaderPhoto), with the title, the subtitle and a round clay arrow.
-/// - Apple's interactive glass: it bends the photo behind it and reacts to touch like the glass
-///   buttons below it.
+/// The Mediation Fee button, the main button of the home screen: a blue, see-through Liquid Glass capsule right above the
+/// tab bar and of the same size, with the title, the subtitle and a round clay arrow.
+/// Also drawn by the introduction.
 @available(iOS 26.0, *)
 struct MediationFeeCard: View {
     @Environment(\.theme) private var theme
@@ -22,12 +21,13 @@ struct MediationFeeCard: View {
     let layout: DisputeCategoryLayout
     let action: () -> Void
 
-    /// Clay arrow with its own disc (DenklemCardIcons.xcassets)
+    /// Clay arrow with its own disc (DenklemCardIcons.xcassets), drawn for this size
     private static let arrowImageName = "card-go"
+    private static let arrowSize: CGFloat = 44
 
-    private var cardShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: DisputeCategoryLayout.cornerRadius, style: .continuous)
-    }
+    /// Colored, but see-through (user's wish). White text needs at least 0.7 on a white background
+    /// (compared on 2026-12-27).
+    private static let tintOpacity = 0.75
 
     var body: some View {
         Button(action: action) {
@@ -42,8 +42,6 @@ struct MediationFeeCard: View {
                 .foregroundStyle(.white)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                // Clear glass lets the photo through: a soft shadow keeps the text crisp on light areas
-                .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
 
                 Spacer(minLength: 0)
 
@@ -51,16 +49,18 @@ struct MediationFeeCard: View {
                     .resizable()
                     .interpolation(.high)
                     .scaledToFit()
-                    .frame(width: layout.iconSize, height: layout.iconSize)
+                    .frame(width: Self.arrowSize, height: Self.arrowSize)
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, theme.spacingM)
-            .frame(height: layout.cardHeight)
-            .contentShape(cardShape)
+            .padding(.leading, theme.spacingL)
+            // The same distance to the edge on three sides
+            .padding(.trailing, (DisputeCategoryLayout.mainButtonHeight - Self.arrowSize) / 2)
+            .frame(height: DisputeCategoryLayout.mainButtonHeight)
+            .contentShape(Capsule())
         }
         // The glass gives the press response; the style adds nothing of its own
         .buttonStyle(GlassLabelButtonStyle())
-        .glassEffect(.clear.interactive(), in: cardShape)
+        .glassEffect(.clear.tint(theme.homeAction.opacity(Self.tintOpacity)).interactive(), in: Capsule())
         .accessibilityLabel(title)
         .accessibilityHint(accessibilityHint)
     }

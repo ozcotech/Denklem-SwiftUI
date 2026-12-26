@@ -8,7 +8,8 @@
 import SwiftUI
 
 // MARK: - Dispute Category View
-/// The home screen of the app: all calculations, the mediation fee as the large card
+/// The home screen of the app: the calculations as small buttons and, within reach of the thumb right above the
+/// tab bar, the mediation fee as the main button. Time Calculation has its own tab.
 /// Uses Apple native Liquid Glass button styles
 @available(iOS 26.0, *)
 struct DisputeCategoryView: View {
@@ -37,13 +38,22 @@ struct DisputeCategoryView: View {
         let _ = localeManager.refreshID
 
         GeometryReader { geometry in
-            // Card and row heights follow the available height: the buttons fill the screen
+            // Photo and row heights follow the available height: the buttons fill the screen
             let layout = DisputeCategoryLayout(availableHeight: geometry.size.height, theme: theme)
 
             ScrollView {
                 VStack(spacing: layout.sectionSpacing) {
-                    // Glass card at the lower end of the header photo
-                    // (texts come from here, so they follow language changes)
+                    // The header photo lies behind this space
+                    Color.clear
+                        .frame(height: layout.headerHeight)
+
+                    DisputeSectionCard(
+                        categories: viewModel.calculationCategories,
+                        layout: layout,
+                        onCategoryTap: viewModel.selectCategory
+                    )
+
+                    // The texts come from here, so they follow language changes
                     MediationFeeCard(
                         title: DisputeCategoryType.mediationFee.displayName,
                         subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
@@ -52,21 +62,14 @@ struct DisputeCategoryView: View {
                     ) {
                         viewModel.selectCategory(.mediationFee)
                     }
-                    .padding(.bottom, DisputeCategoryLayout.photoMargin)
-                    .frame(height: layout.headerHeight, alignment: .bottom)
-
-                    DisputeSectionCard(
-                        categories: viewModel.calculationCategories,
-                        layout: layout,
-                        onCategoryTap: viewModel.selectCategory
-                    )
+                    .padding(.horizontal, DisputeCategoryLayout.mainButtonMargin - theme.spacingM)
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.top, layout.topPadding)
                 .padding(.bottom, layout.bottomPadding)
                 .frame(minHeight: geometry.size.height, alignment: .top)
             }
-            // Handshake photo behind the status bar, the title and the card; stays in place
+            // Handshake photo behind the status bar and the title; stays in place
             .background(alignment: .top) {
                 CalculationsHeaderPhoto(
                     height: geometry.safeAreaInsets.top + layout.topPadding + layout.headerHeight
@@ -81,9 +84,6 @@ struct DisputeCategoryView: View {
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $viewModel.navigateToDisputeType) {
             MediationFeeView(selectedYear: viewModel.selectedYear)
-        }
-        .navigationDestination(isPresented: $viewModel.navigateToTimeCalculation) {
-            TimeCalculationView()
         }
         .navigationDestination(isPresented: $viewModel.navigateToSMMCalculation) {
             SMMCalculationView()
@@ -103,14 +103,6 @@ struct DisputeCategoryView: View {
         }
         .navigationDestination(isPresented: $viewModel.navigateToConsumerDispute) {
             ConsumerDisputeView(selectedYear: viewModel.selectedYear)
-        }
-        .alert(
-            LocalizationKeys.General.comingSoonTitle.localized,
-            isPresented: $viewModel.showComingSoonAlert
-        ) {
-            Button(LocalizationKeys.General.close.localized, role: .cancel) { }
-        } message: {
-            Text(LocalizationKeys.General.comingSoonMessage.localized)
         }
         .onChange(of: openMediationFee, initial: true) { _, open in
             guard open else { return }

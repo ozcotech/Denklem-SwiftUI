@@ -20,12 +20,12 @@ struct DisputeCategoryLayout {
 
     // MARK: - Limits
 
-    /// Button rows below the header (2 columns)
-    static let rowCount = 4
+    /// Button rows below the header photo (2 columns)
+    static let rowCount = 3
 
-    /// The rows come in two groups with a wider gap between them
-    static let rowsPerGroup = 2
-    static var groupCount: Int { rowCount / rowsPerGroup }
+    /// The Mediation Fee button below the rows matches the tab bar under it: as high, and as wide
+    static let mainButtonHeight: CGFloat = 62
+    static let mainButtonMargin: CGFloat = 21
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
     /// text and icons grow between them
@@ -58,10 +58,7 @@ struct DisputeCategoryLayout {
     static let headerMaxShare: CGFloat = 0.4
     static let headerHeightRange: ClosedRange<CGFloat> = 110...300
 
-    /// The header photo ends this far below the Mediation Fee card
-    static let photoMargin: CGFloat = 12
-
-    /// Corner radius of the buttons and the Mediation Fee card
+    /// Corner radius of the small buttons
     /// (softer than the theme's 20 pt, a little below the old 26 pt)
     static let cornerRadius: CGFloat = 24
 
@@ -84,22 +81,16 @@ struct DisputeCategoryLayout {
         max(iconSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
-    /// Mediation Fee card: as tall as a button; title and subtitle grow with the buttons,
-    /// the round arrow is as large as their icons (iconSize)
-    var cardHeight: CGFloat { min(rowHeight, headerHeight - Self.photoMargin) }
+    /// Mediation Fee button: title and subtitle grow with the small buttons
     var cardTitleFontSize: CGFloat { titleFontSize + 4 }
     var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
 
     // Gaps and padding, taken from the theme and used by the view as well
 
-    /// Between the header and the buttons
+    /// Between the header, the small buttons and the Mediation Fee button
     let sectionSpacing: CGFloat
     /// Between the button rows; also the column gap, so the buttons form an even grid
     let rowSpacing: CGFloat
-    /// Between the two groups: the same as between the header and the buttons,
-    /// a little wider than rowSpacing, so the groups stand apart without a line or a header
-    /// (user's choice; 24 pt was too wide)
-    let groupSpacing: CGFloat
     let topPadding: CGFloat
     let bottomPadding: CGFloat
 
@@ -116,15 +107,13 @@ struct DisputeCategoryLayout {
     init(availableHeight: CGFloat, theme: ThemeProtocol) {
         sectionSpacing = theme.spacingM
         rowSpacing = theme.spacingS + theme.spacingXS
-        groupSpacing = sectionSpacing
-        // The header starts right under the navigation bar; the last row keeps the same 16 pt from the tab bar as the other section gaps
+        // The header starts right under the navigation bar; the Mediation Fee button keeps the same 16 pt from the tab bar as the other section gaps
         topPadding = 0
         bottomPadding = sectionSpacing
         iconSpacing = theme.spacingS
-        // Row gaps inside the groups, then the wider gaps between the groups
         fixedHeight = topPadding + sectionSpacing
-            + rowSpacing * CGFloat(Self.rowCount - Self.groupCount)
-            + groupSpacing * CGFloat(Self.groupCount - 1)
+            + rowSpacing * CGFloat(Self.rowCount - 1)
+            + sectionSpacing + Self.mainButtonHeight
             + bottomPadding
 
         // 1. Text and icon by screen size, title in half points

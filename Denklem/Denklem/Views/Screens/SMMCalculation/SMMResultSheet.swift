@@ -133,20 +133,9 @@ struct SMMReceipt: View {
         }
         .padding(.horizontal, theme.spacingL)
         .padding(.vertical, theme.spacingL + ReceiptPaper.toothHeight)
-        .background {
-            ReceiptPaper()
-                .fill(Self.paper)
-                .stroke(theme.outline.opacity(0.25), lineWidth: 0.5)
-                .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-        }
+        // Between the glass cards of the mediation fee the receipt is glass too: solid paper did not match (user)
+        .modifier(ReceiptBackground(isGlass: title != nil))
     }
-
-    /// Warm white, dark gray in dark mode
-    private static let paper = Color(UIColor {
-        $0.userInterfaceStyle == .dark
-            ? UIColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1)
-            : UIColor(red: 1, green: 0.992, blue: 0.97, alpha: 1)
-    })
 
     private func reveal(_ order: Int) -> RowReveal {
         RowReveal(isRevealed: isRevealed, order: firstRevealOrder + order)
@@ -221,6 +210,36 @@ struct SMMReceipt: View {
             .frame(height: 1)
             .accessibilityHidden(true)
     }
+}
+
+// MARK: - Receipt Background
+/// The torn-off shape of the receipt: solid paper, or the glass of the other details cards (`DetailsCard`)
+@available(iOS 26.0, *)
+private struct ReceiptBackground: ViewModifier {
+    @Environment(\.theme) private var theme
+    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
+
+    let isGlass: Bool
+
+    func body(content: Content) -> some View {
+        if isGlass {
+            content.glassEffect(isAnimatedBackground ? .clear : .regular, in: ReceiptPaper())
+        } else {
+            content.background {
+                ReceiptPaper()
+                    .fill(Self.paper)
+                    .stroke(theme.outline.opacity(0.25), lineWidth: 0.5)
+                    .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+            }
+        }
+    }
+
+    /// Warm white, dark gray in dark mode
+    private static let paper = Color(UIColor {
+        $0.userInterfaceStyle == .dark
+            ? UIColor(red: 0.16, green: 0.16, blue: 0.18, alpha: 1)
+            : UIColor(red: 1, green: 0.992, blue: 0.97, alpha: 1)
+    })
 }
 
 // MARK: - Row Reveal

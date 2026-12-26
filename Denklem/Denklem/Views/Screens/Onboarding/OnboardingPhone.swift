@@ -19,7 +19,7 @@ struct OnboardingPhone: View {
     let hasCamera: Bool
 
     static let screenSize = CGSize(width: 390, height: 1_300)
-    /// From the top of the phone down to the end of the fee card: this much is always visible
+    /// From the top of the phone down to the end of the Mediation Fee button and of the fee card: this much is always visible
     private static let visibleHeight: CGFloat = 715
     private static let bezel: CGFloat = 11
     private static let cornerRadius: CGFloat = 54
@@ -157,7 +157,7 @@ extension OnboardingMoment {
     /// Only the direction of view: it need not be exact, the finger finds its element by itself.
     var cameraY: CGFloat? {
         switch self {
-        case .focusMediationFee, .touchMediationFee: return 322
+        case .focusMediationFee, .touchMediationFee: return 677
         case .focusDisputeType, .touchDisputeType, .disputeType: return 340
         case .touchAmount, .amountBegun, .amount: return 400
         case .touchCalculate: return 480

@@ -18,8 +18,8 @@ private extension VerticalAlignment {
 }
 
 // MARK: - Calculations Header Photo
-/// The handshake photo behind the top of the Calculations screen: edge to edge, from behind the
-/// status bar down to the Mediation Fee card, with rounded bottom corners.
+/// The handshake photo behind the top of the home screen: edge to edge, from behind the
+/// status bar down to the small buttons, with rounded bottom corners.
 /// A background only: not a button, does not scroll, hidden from VoiceOver.
 @available(iOS 26.0, *)
 struct CalculationsHeaderPhoto: View {
@@ -48,26 +48,18 @@ struct CalculationsHeaderPhoto: View {
             .accessibilityHidden(true)
     }
 
-    /// Top: a wash of the screen's own tone (light or dark), so the title and the status bar keep
-    /// their normal colors and stay readable. Bottom: darker, for the white text on the clear glass
-    /// card. The hands in between stay clear.
+    /// A wash of the screen's own tone (light or dark) at the top, so the title and the status bar keep
+    /// their normal colors and stay readable. The hands below stay clear; a little darker in dark mode.
     private var shade: some View {
         let isDark = colorScheme == .dark
-        return ZStack {
-            LinearGradient(
-                stops: [
-                    .init(color: isDark ? .black.opacity(0.6) : .white.opacity(0.75), location: 0),
-                    .init(color: isDark ? .black.opacity(0.4) : .white.opacity(0.55), location: 0.25),
-                    .init(color: isDark ? .black.opacity(0.15) : .white.opacity(0), location: 0.5)
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            LinearGradient(
-                colors: [.black.opacity(isDark ? 0.15 : 0), .black.opacity(isDark ? 0.6 : 0.45)],
-                startPoint: UnitPoint(x: 0.5, y: 0.6),
-                endPoint: .bottom
-            )
-        }
+        return LinearGradient(
+            stops: [
+                .init(color: isDark ? .black.opacity(0.6) : .white.opacity(0.75), location: 0),
+                .init(color: isDark ? .black.opacity(0.4) : .white.opacity(0.55), location: 0.25),
+                .init(color: isDark ? .black.opacity(0.2) : .white.opacity(0), location: 0.5)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 }

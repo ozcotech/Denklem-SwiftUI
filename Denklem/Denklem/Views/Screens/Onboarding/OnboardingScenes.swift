@@ -59,9 +59,18 @@ struct OnboardingScenes: View {
     // MARK: - Calculations
 
     private var calculationsScreen: some View {
-        // Available height as on a phone of this size
-        let layout = DisputeCategoryLayout(availableHeight: 660, theme: theme)
+        // Low enough for the Mediation Fee button at the lower end to stay above the panel
+        let layout = DisputeCategoryLayout(availableHeight: 620, theme: theme)
         return VStack(spacing: layout.sectionSpacing) {
+            Color.clear
+                .frame(height: layout.headerHeight)
+
+            DisputeSectionCard(
+                categories: DisputeCategoryViewModel.calculationCategories,
+                layout: layout,
+                onCategoryTap: { _ in }
+            )
+
             MediationFeeCard(
                 title: DisputeCategoryType.mediationFee.displayName,
                 subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
@@ -70,14 +79,7 @@ struct OnboardingScenes: View {
                 action: {}
             )
             .onboardingTouch(.mediationFee, at: UnitPoint(x: 0.72, y: 0.6), during: moment)
-            .padding(.bottom, DisputeCategoryLayout.photoMargin)
-            .frame(height: layout.headerHeight, alignment: .bottom)
-
-            DisputeSectionCard(
-                categories: DisputeCategoryViewModel.calculationCategories,
-                layout: layout,
-                onCategoryTap: { _ in }
-            )
+            .padding(.horizontal, DisputeCategoryLayout.mainButtonMargin - theme.spacingM)
         }
         .padding(.horizontal, theme.spacingM)
         .padding(.top, barHeight)

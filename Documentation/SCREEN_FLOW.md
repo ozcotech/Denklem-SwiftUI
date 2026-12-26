@@ -5,9 +5,10 @@ DENKLEM uses a tab-based navigation structure with calculation flows branching f
 
 ## Tab Bar Navigation
 ```
-[Home]  [Legislation]  [Settings]
+[Home]  [Time]  [Legislation]  [Settings]
 ```
-- **Home (DisputeCategoryView)**: All calculations, the mediation fee as the large card; the app always opens here
+- **Home (DisputeCategoryView)**: Six small buttons and, right above the tab bar, the mediation fee as the main button; the app always opens here
+- **Time (TimeCalculationView)**: End dates of a mediation. The screen stays alive in its tab: a start date that was "today" moves along to the new day
 - **Legislation**: Legal documents viewer
 - **Settings**: Language (TR/EN/SV), appearance, animated background, introduction, about
 
@@ -35,8 +36,8 @@ Once a fee is on the screen, a tapped answer updates it at once; typing hides it
 | Serial Disputes | `SerialDisputesView` | `SerialDisputesResultSheet` |
 | Consumer Dispute | `ConsumerDisputeView` | `ConsumerDisputeResultSheet` → `ConsumerDisputeOpinionSheet` |
 | SMM Calculation | `SMMCalculationView` | `SMMResultSheet` (receipts) |
-| Time Calculation | `TimeCalculationView` (no Calculate button) | `TimeLimitSheet` |
-| Custom Calculation | reserved, shows a "Coming Soon" alert | |
+
+Time Calculation works without a Calculate button: `TimeCalculationView` shows the end dates at once, a tap on a card opens `TimeLimitSheet`.
 
 The files are in `Views/Screens/<screen>/`, the shared parts of the forms in `Views/Components/Form/`.
 
@@ -51,6 +52,6 @@ First launch, or Settings → "Watch the introduction again"
 
 ---
 
-**Screen Flow Version:** 3.0
+**Screen Flow Version:** 3.1
 **Last Updated:** December 2026
 **Navigation Pattern:** NavigationStack with .navigationDestination + .sheet modals

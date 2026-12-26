@@ -2705,54 +2705,6 @@
         }
       }
     },
-    "dispute_category.custom_calculation" : {
-      "comment" : "Placeholder grid button label for an upcoming custom calculation feature",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Custom\nCalculation"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Special-\nberäkning"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Özel\nHesaplama"
-          }
-        }
-      }
-    },
-    "dispute_category.custom_calculation.description" : {
-      "comment" : "Description of the custom calculation placeholder button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A custom calculation slot reserved for an upcoming feature"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En reserverad plats för en kommande specialberäkning"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakında eklenecek özel bir hesaplama için ayrılmış alan"
-          }
-        }
-      }
-    },
     "dispute_category.mediation_fee" : {
       "comment" : "Mediation fee unified button label",
       "extractionState" : "manual",
@@ -3133,54 +3085,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Serbest arabulucu ücretini hesaplayın"
-          }
-        }
-      }
-    },
-    "dispute_category.time_calculation" : {
-      "comment" : "Time calculation category",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time Calculation"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tids-\nberäkning"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süre Hesaplama"
-          }
-        }
-      }
-    },
-    "dispute_category.time_calculation.description" : {
-      "comment" : "Time calculation description",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculate mediation duration"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beräkna medlingens varaktighet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arabuluculuk süresini hesaplayın"
           }
         }
       }
@@ -4093,78 +3997,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Denklem ile hesaplandı"
-          }
-        }
-      }
-    },
-    "general.close" : {
-      "comment" : "general term",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Close"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stäng"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kapat"
-          }
-        }
-      }
-    },
-    "general.coming_soon.message" : {
-      "comment" : "Body of the generic Coming Soon alert shown when a placeholder feature is tapped",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This feature is under construction."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Den här funktionen är under utveckling."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu özellik yapım aşamasındadır."
-          }
-        }
-      }
-    },
-    "general.coming_soon.title" : {
-      "comment" : "Title of the generic Coming Soon alert shown when a placeholder feature is tapped",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Coming Soon"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kommer snart"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yakında"
           }
         }
       }
@@ -8611,6 +8443,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayarlar"
+          }
+        }
+      }
+    },
+    "tab.time" : {
+      "comment" : "tab bar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
           }
         }
       }

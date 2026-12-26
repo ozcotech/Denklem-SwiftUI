@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-/// A Liquid Glass button for the Calculations screen: the category's clay icon
+/// A Liquid Glass button for the home screen: the category's clay icon
 /// on the left, the title (and an optional small subtitle) on its right. No chevron: only the
-/// Mediation Fee card has one.
+/// Mediation Fee button has one.
 /// Sizes come from the caller (see DisputeCategoryLayout), so the content grows with the button.
 @available(iOS 26.0, *)
 struct RectangleButton: View {
@@ -37,7 +37,7 @@ struct RectangleButton: View {
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(text)
-                        // Medium: a step lighter than the bold Mediation Fee card title
+                        // Medium: a step lighter than the bold Mediation Fee title
                         .font(.system(size: titleFontSize, weight: .medium))
                         .foregroundStyle(textColor)
                         .multilineTextAlignment(.leading)

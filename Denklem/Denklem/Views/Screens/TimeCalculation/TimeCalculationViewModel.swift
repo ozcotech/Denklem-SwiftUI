@@ -106,6 +106,15 @@ final class TimeCalculationViewModel: ObservableObject {
         }
     }
 
+    /// The screen is a tab and stays alive for days. When a new day begins, the days that are left change, and a
+    /// start date that was "today" moves along; a day the user has chosen stays.
+    func updateToday(to now: Date = Date()) {
+        let calendar = Calendar.current
+        let wasToday = isStartToday
+        today = now
+        if wasToday, !calendar.isDate(startDate, inSameDayAs: now) { startDate = now }
+    }
+
     /// Back to the current date
     func selectToday() {
         today = Date()

@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-/// The 2-column button grid of the Calculations screen, in two groups
-/// with a wider gap between them. Sizes come from DisputeCategoryLayout.
+/// The 2-column button grid of the home screen. Sizes come from DisputeCategoryLayout.
 @available(iOS 26.0, *)
 struct DisputeSectionCard: View {
     @Environment(\.theme) private var theme
@@ -19,22 +18,10 @@ struct DisputeSectionCard: View {
     let layout: DisputeCategoryLayout
     let onCategoryTap: (DisputeCategoryType) -> Void
 
-    /// Buttons per group: two columns × rows per group
-    private static let groupSize = 2 * DisputeCategoryLayout.rowsPerGroup
-
     var body: some View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        VStack(spacing: layout.groupSpacing) {
-            ForEach(Array(stride(from: 0, to: categories.count, by: Self.groupSize)), id: \.self) { start in
-                buttonGrid(Array(categories[start..<min(start + Self.groupSize, categories.count)]))
-            }
-        }
-    }
-
-    /// One group: rows of two buttons
-    private func buttonGrid(_ items: [DisputeCategoryType]) -> some View {
         LazyVGrid(
             columns: [
                 GridItem(.flexible(), spacing: layout.rowSpacing),
@@ -42,7 +29,7 @@ struct DisputeSectionCard: View {
             ],
             spacing: layout.rowSpacing
         ) {
-            ForEach(items) { category in
+            ForEach(categories) { category in
                 RectangleButton(
                     category: category,
                     text: category.displayName,

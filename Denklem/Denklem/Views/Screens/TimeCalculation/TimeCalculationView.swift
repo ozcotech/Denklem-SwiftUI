@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Time Calculation View
 /// Screen for the end dates of a mediation: the day of the assignment and one card per time limit.
-/// Nothing to calculate by hand, the end dates follow the day. A tap on a card opens the details.
+/// Nothing to calculate by hand, the end dates follow the day. A tap on a card opens the details. Has its own tab.
 @available(iOS 26.0, *)
 struct TimeCalculationView: View {
 
@@ -75,10 +75,10 @@ struct TimeCalculationView: View {
         }
         // The days that are left change at midnight and while the app was in the background
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { viewModel.today = Date() }
+            if phase == .active { viewModel.updateToday() }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
-            viewModel.today = Date()
+            viewModel.updateToday()
         }
     }
 }
@@ -187,9 +187,9 @@ struct TimeLimitStatusLabel: View {
 
     private var tint: Color {
         switch status {
-        case .running where !isExtension: return theme.iconBlue.opacity(0.18)
-        case .running: return Color.orange.opacity(0.22)
-        case .lastDay, .extended, .lastExtendedDay: return Color.orange.opacity(0.22)
+        case .running where !isExtension: return theme.timeNormalSoft
+        case .running: return theme.timeExtensionSoft
+        case .lastDay, .extended, .lastExtendedDay: return theme.timeExtensionSoft
         case .ended: return Color(.tertiarySystemFill)
         }
     }
@@ -211,8 +211,9 @@ struct TimeLimitBar: View {
             let normalWidth = (geometry.size.width - gap) * CGFloat(limit.normalWeeks) / CGFloat(limit.extendedWeeks)
             let progress = limit.progress(on: today)
             HStack(spacing: gap) {
-                part(theme.iconBlue, width: normalWidth, progress: progress.normal)
-                part(.orange, width: geometry.size.width - gap - normalWidth, progress: progress.extension)
+                part(theme.timeNormal, soft: theme.timeNormalSoft, width: normalWidth, progress: progress.normal)
+                part(theme.timeExtension, soft: theme.timeExtensionSoft,
+                     width: geometry.size.width - gap - normalWidth, progress: progress.extension)
             }
         }
         .frame(height: 8)
@@ -221,9 +222,9 @@ struct TimeLimitBar: View {
         .accessibilityHidden(true)
     }
 
-    private func part(_ color: Color, width: CGFloat, progress: Double) -> some View {
+    private func part(_ color: Color, soft: Color, width: CGFloat, progress: Double) -> some View {
         ZStack(alignment: .leading) {
-            color.opacity(0.25)
+            soft
             color.frame(width: width * CGFloat(progress))
         }
         .frame(width: width)

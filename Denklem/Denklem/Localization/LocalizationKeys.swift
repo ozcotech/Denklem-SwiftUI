@@ -22,16 +22,12 @@ struct LocalizationKeys {
     struct General {
         static let calculate = "general.calculate"
         static let ok = "general.ok"
-        static let close = "general.close"
         static let next = "general.next"
         static let done = "general.done"
         static let error = "general.error"
         static let warning = "general.warning"
         static let info = "general.info"
         static let calculatedWithDenklem = "general.calculated_with_denklem"
-        // Generic "Coming Soon" alert (used by placeholder buttons like .customCalculation)
-        static let comingSoonTitle = "general.coming_soon.title"
-        static let comingSoonMessage = "general.coming_soon.message"
     }
     
     // MARK: - Dispute Types
@@ -92,14 +88,9 @@ struct LocalizationKeys {
         static let mediationFeeDescription = "dispute_category.mediation_fee.description"
         
         // Other Calculations
-        static let timeCalculation = "dispute_category.time_calculation"
-        static let timeCalculationDescription = "dispute_category.time_calculation.description"
         static let smmCalculation = "dispute_category.smm_calculation"
         static let smmCalculationDescription = "dispute_category.smm_calculation.description"
         
-        // Reserved: header for a second button group ("Diğer Araçlar"). The group headers are hidden
-        // for now (2026-12-15); delete this key if they do not come back. The first header
-        // ("Uyuşmazlık Türleri") used About.disputeTypes (not used anywhere else either).
         static let rentSpecial = "dispute_category.rent_special"
         static let rentSpecialSubtitle = "dispute_category.rent_special.subtitle"
         static let rentSpecialDescription = "dispute_category.rent_special.description"
@@ -111,9 +102,6 @@ struct LocalizationKeys {
         static let serialDisputesDescription = "dispute_category.serial_disputes.description"
         static let consumerDispute = "dispute_category.consumer_dispute"
         static let consumerDisputeDescription = "dispute_category.consumer_dispute.description"
-        static let customCalculation = "dispute_category.custom_calculation"
-        static let customCalculationDescription = "dispute_category.custom_calculation.description"
-
     }
 
     // MARK: - Consumer Dispute Screen
@@ -475,6 +463,7 @@ struct LocalizationKeys {
         static let home = "tab.home"
         static let legislation = "tab.legislation"
         static let settings = "tab.settings"
+        static let time = "tab.time"
     }
 
     // MARK: - Language Settings

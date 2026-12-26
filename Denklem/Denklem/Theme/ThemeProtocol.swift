@@ -47,14 +47,25 @@ protocol ThemeProtocol {
     /// Success state color - positive feedback
     var success: Color { get }
     
-    /// Vivid sky blue (time calculation results), the partner of `success`
+    /// Vivid sky blue: the background of the introduction
     var iconBlue: Color { get }
+
+    /// Time Calculation: the normal time (blue) and the extension (orange). Dark enough in light mode, bright in
+    /// dark mode. The soft tones are for the days that are still to come, the labels and the calendar.
+    var timeNormal: Color { get }
+    var timeNormalSoft: Color { get }
+    var timeExtension: Color { get }
+    var timeExtensionSoft: Color { get }
 
     /// Title of the selected tab: the app's navy in light mode, its light tone in dark mode
     var tabSelected: Color { get }
 
     /// Glass tint of the main button of a form: the app's navy in both modes, for white text
     var action: Color { get }
+
+    /// Glass tint of the main button of the home screen: livelier than `action`, because the clear glass lets the
+    /// background through and the navy turns gray there
+    var homeAction: Color { get }
 
     /// Raised part of a form control (plus and minus), like the selected part of a segmented control
     var segment: Color { get }
@@ -213,6 +224,12 @@ extension ThemeProtocol {
 
     var primaryText: Color { primary }
     var action: Color { Color("AppAction") }
+    var homeAction: Color { Color("AppHomeAction") }
+
+    var timeNormal: Color { Color("AppTimeNormal") }
+    var timeNormalSoft: Color { Color("AppTimeNormalSoft") }
+    var timeExtension: Color { Color("AppTimeExtension") }
+    var timeExtensionSoft: Color { Color("AppTimeExtensionSoft") }
 
     /// Orange for the text of a reminder, dark enough to be read on a light card
     var reminder: Color { Color("AppReminder") }

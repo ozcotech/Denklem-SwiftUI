@@ -26,7 +26,7 @@ Denklem/Denklem/
 ├── Constants/                  # Limits, attorney fee values, time limits
 ├── Views/
 │   ├── Screens/                # One folder per screen: view, view model, details sheet
-│   │   ├── DisputeCategory/    # Home screen: all calculations, header photo, mediation fee card
+│   │   ├── DisputeCategory/    # Home screen: small buttons, header photo, mediation fee button
 │   │   ├── MediationFee/
 │   │   ├── AttorneyFee/
 │   │   ├── Reinstatement/

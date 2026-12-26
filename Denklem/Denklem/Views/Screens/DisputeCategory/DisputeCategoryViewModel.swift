@@ -14,14 +14,12 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
     case monetary          // The subject is monetary (legacy, used in result sheets)
     case nonMonetary       // The subject is non-monetary (legacy, used in result sheets)
     case mediationFee      // Unified mediation fee button
-    case timeCalculation   // Time calculation
     case smmCalculation    // SMM calculation
     case attorneyFee       // Attorney fee calculation (special)
     case rentSpecial       // Tenancy (eviction/determination)
     case reinstatement     // Reinstate Employee (İşe İade)
     case serialDisputes    // Serial disputes (Seri Uyuşmazlıklar)
     case consumerDispute   // Consumer dispute mediation fee (6502/73A-3)
-    case customCalculation // Reserved placeholder for an upcoming custom calculation
 
     var id: String { rawValue }
 
@@ -34,8 +32,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.nonMonetary.localized
         case .mediationFee:
             return LocalizationKeys.DisputeCategory.mediationFee.localized
-        case .timeCalculation:
-            return LocalizationKeys.DisputeCategory.timeCalculation.localized
         case .smmCalculation:
             return LocalizationKeys.DisputeCategory.smmCalculation.localized
         case .attorneyFee:
@@ -48,8 +44,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.serialDisputes.localized
         case .consumerDispute:
             return LocalizationKeys.DisputeCategory.consumerDispute.localized
-        case .customCalculation:
-            return LocalizationKeys.DisputeCategory.customCalculation.localized
         }
     }
 
@@ -72,8 +66,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.nonMonetaryDescription.localized
         case .mediationFee:
             return LocalizationKeys.DisputeCategory.mediationFeeDescription.localized
-        case .timeCalculation:
-            return LocalizationKeys.DisputeCategory.timeCalculationDescription.localized
         case .smmCalculation:
             return LocalizationKeys.DisputeCategory.smmCalculationDescription.localized
         case .attorneyFee:
@@ -86,8 +78,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.serialDisputesDescription.localized
         case .consumerDispute:
             return LocalizationKeys.DisputeCategory.consumerDisputeDescription.localized
-        case .customCalculation:
-            return LocalizationKeys.DisputeCategory.customCalculationDescription.localized
         }
     }
 
@@ -97,8 +87,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         switch self {
         case .monetary, .nonMonetary, .mediationFee:
             return nil
-        case .timeCalculation:
-            return "card-time"
         case .smmCalculation:
             return "card-receipt"
         case .attorneyFee:
@@ -111,8 +99,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return "card-serial"
         case .consumerDispute:
             return "card-consumer"
-        case .customCalculation:
-            return "card-custom"
         }
     }
 
@@ -126,8 +112,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return .blue
         case .mediationFee:
             return .blue
-        case .timeCalculation:
-            return .orange
         case .smmCalculation:
             return .purple
         case .attorneyFee:
@@ -140,8 +124,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return .pink
         case .consumerDispute:
             return .mint
-        case .customCalculation:
-            return .yellow
         }
     }
 }
@@ -158,17 +140,13 @@ final class DisputeCategoryViewModel: ObservableObject {
         @Published var navigateToConsumerDispute: Bool = false
         @Published var navigateToSerialDisputes: Bool = false
         @Published var navigateToReinstatement: Bool = false
-        /// Flips true to surface the "Coming Soon" alert for the .customCalculation placeholder.
-        @Published var showComingSoonAlert: Bool = false
 
-        /// Buttons under the Mediation Fee card: 2 columns, 4 rows, row by row.
-        /// `.customCalculation` is a reserved slot for an upcoming feature and currently
-        /// only shows a "Coming Soon" alert. Also drawn in miniature by the onboarding.
+        /// Small buttons above the Mediation Fee button: 2 columns, 3 rows, row by row. First the four
+        /// dispute types, then the two other calculations (user's order). Also drawn by the onboarding.
         static let calculationCategories: [DisputeCategoryType] = [
-            .rentSpecial, .attorneyFee,
+            .rentSpecial, .consumerDispute,
             .reinstatement, .serialDisputes,
-            .consumerDispute, .customCalculation,
-            .smmCalculation, .timeCalculation
+            .smmCalculation, .attorneyFee
         ]
 
         var calculationCategories: [DisputeCategoryType] { Self.calculationCategories }
@@ -181,7 +159,6 @@ final class DisputeCategoryViewModel: ObservableObject {
     
     /// Navigation flags
     @Published var navigateToDisputeType: Bool = false
-    @Published var navigateToTimeCalculation: Bool = false
     @Published var navigateToSMMCalculation: Bool = false
     
     /// Selected category for navigation
@@ -226,9 +203,6 @@ final class DisputeCategoryViewModel: ObservableObject {
             isMonetary = false
             navigateToDisputeType = true
 
-        case .timeCalculation:
-            navigateToTimeCalculation = true
-            
         case .smmCalculation:
             navigateToSMMCalculation = true
         case .attorneyFee:
@@ -241,8 +215,6 @@ final class DisputeCategoryViewModel: ObservableObject {
             navigateToTenancySpecial = true
         case .consumerDispute:
             navigateToConsumerDispute = true
-        case .customCalculation:
-            showComingSoonAlert = true
         }
     }
     

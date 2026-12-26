@@ -12,6 +12,8 @@ import SwiftUI
 enum TabItem: String, CaseIterable, Identifiable, Hashable {
     /// The calculations: the app has no separate start screen
     case home
+    /// End dates of a mediation: a calculation of its own, not a fee, needed for every file
+    case time
     case legislation
     case settings
 
@@ -22,6 +24,8 @@ enum TabItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home:
             return NSLocalizedString(LocalizationKeys.TabBar.home, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Home tab")
+        case .time:
+            return NSLocalizedString(LocalizationKeys.TabBar.time, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Time tab")
         case .legislation:
             return NSLocalizedString(LocalizationKeys.TabBar.legislation, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Legislation tab")
         case .settings:
@@ -36,6 +40,8 @@ enum TabItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home:
             name = "tab-home"
+        case .time:
+            name = "tab-time"
         case .legislation:
             name = "tab-legislation"
         case .settings:
@@ -59,6 +65,8 @@ struct TabBarView: View {
 
     @StateObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
     /// Introduction version already seen (0 = never)
     @AppStorage(AppConstants.UserDefaultsKeys.onboardingVersionSeen) private var onboardingVersionSeen: Int = 0
@@ -71,6 +79,9 @@ struct TabBarView: View {
 
     /// Currently selected tab
     @State private var selectedTab: TabItem = .home
+
+    /// Day on the calendar of the Time tab
+    @State private var today = Calendar.current.component(.day, from: Date())
     
     // MARK: - Body
     
@@ -87,6 +98,16 @@ struct TabBarView: View {
                 .tint(theme.primary)
             } label: {
                 tabLabel(.home)
+            }
+
+            // MARK: - Time Tab
+            Tab(value: .time) {
+                NavigationStack {
+                    TimeCalculationView()
+                }
+                .tint(theme.primary)
+            } label: {
+                tabLabel(.time)
             }
 
             // MARK: - Legislation Tab
@@ -111,6 +132,13 @@ struct TabBarView: View {
         }
         // Colors only the title of the selected tab: the contents set their own tint above
         .tint(theme.tabSelected)
+        // A new day: at midnight, or while the app was in the background
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { updateToday() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            updateToday()
+        }
         .onAppear {
             showOnboarding = OnboardingViewModel.shouldShow(seenVersion: onboardingVersionSeen)
         }
@@ -124,8 +152,18 @@ struct TabBarView: View {
         Label {
             Text(tab.title(currentLanguage: localeManager.currentLanguage))
         } icon: {
-            Image(tab.imageName(isSelected: selectedTab == tab))
+            let isSelected = selectedTab == tab
+            let name = tab.imageName(isSelected: isSelected)
+            if tab == .time {
+                TimeTabIcon.image(named: name, isSelected: isSelected, day: today, colorScheme: colorScheme)
+            } else {
+                Image(name)
+            }
         }
+    }
+
+    private func updateToday() {
+        today = Calendar.current.component(.day, from: Date())
     }
 
     /// Skip or Start: marks the introduction as seen and closes it, opening the mediation fee

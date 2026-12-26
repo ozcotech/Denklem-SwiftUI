@@ -111,18 +111,23 @@ private struct TimeLine: View {
 
     private var daysPassed: Int { limit.daysPassed(on: today) }
 
+    /// A tone for the days that have passed and a soft one for those to come
+    private typealias Tone = (full: Color, soft: Color)
+    private var normal: Tone { (theme.timeNormal, theme.timeNormalSoft) }
+    private var extra: Tone { (theme.timeExtension, theme.timeExtensionSoft) }
+
     private let columnWidth: CGFloat = 24
 
     var body: some View {
         let end = limit.normalWeeks * 7, extendedEnd = limit.extendedWeeks * 7
         VStack(alignment: .leading, spacing: 0) {
-            stop(LocalizationKeys.Input.assignmentDate.localized, limit.start, day: 0, color: theme.iconBlue, nextLine: theme.iconBlue)
-            todayMark(theme.iconBlue, from: 0, to: end)
+            stop(LocalizationKeys.Input.assignmentDate.localized, limit.start, day: 0, color: normal, nextLine: normal)
+            todayMark(normal, from: 0, to: end)
             stop(label(LocalizationKeys.TimeCalculation.Result.deadline, limit.normalWeeks), limit.deadline,
-                 day: end, color: theme.iconBlue, nextLine: .orange)
-            todayMark(.orange, from: end, to: extendedEnd)
+                 day: end, color: normal, nextLine: extra)
+            todayMark(extra, from: end, to: extendedEnd)
             stop(label(LocalizationKeys.TimeCalculation.Result.extendedDeadline, limit.extendedWeeks), limit.extendedDeadline,
-                 day: extendedEnd, color: .orange, nextLine: nil)
+                 day: extendedEnd, color: extra, nextLine: nil)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -133,7 +138,7 @@ private struct TimeLine: View {
     }
 
     /// One of the three days, filled once it is reached, and the line that leaves it
-    private func stop(_ label: String, _ date: Date, day: Int, color: Color, nextLine: Color?) -> some View {
+    private func stop(_ label: String, _ date: Date, day: Int, color: Tone, nextLine: Tone?) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
                 .font(theme.footnote)
@@ -163,8 +168,8 @@ private struct TimeLine: View {
         .overlay(alignment: .topLeading) {
             VStack(spacing: 0) {
                 ZStack {
-                    Circle().fill(color.opacity(daysPassed >= day ? 1 : 0.15))
-                    Circle().strokeBorder(color, lineWidth: 3)
+                    Circle().fill(daysPassed >= day ? color.full : color.soft)
+                    Circle().strokeBorder(color.full, lineWidth: 3)
                     if daysPassed >= day {
                         Image(systemName: "checkmark")
                             .font(.system(size: 10, weight: .bold))
@@ -174,7 +179,7 @@ private struct TimeLine: View {
                 .frame(width: columnWidth, height: columnWidth)
 
                 if let nextLine {
-                    nextLine.opacity(daysPassed > day ? 1 : 0.25).frame(width: 3)
+                    (daysPassed > day ? nextLine.full : nextLine.soft).frame(width: 3)
                 }
             }
             .accessibilityHidden(true)
@@ -190,7 +195,7 @@ private struct TimeLine: View {
 
     /// Today, if it lies between two of the three days: the line is solid up to it
     @ViewBuilder
-    private func todayMark(_ color: Color, from first: Int, to last: Int) -> some View {
+    private func todayMark(_ color: Tone, from first: Int, to last: Int) -> some View {
         if daysPassed > first && daysPassed < last {
             Text(String(format: LocalizationKeys.TimeCalculation.todayNthDay.localized, daysPassed))
                 .font(theme.subheadline)
@@ -200,18 +205,18 @@ private struct TimeLine: View {
                 .overlay(alignment: .leading) {
                     ZStack {
                         VStack(spacing: 0) {
-                            color
-                            color.opacity(0.25)
+                            color.full
+                            color.soft
                         }
                         .frame(width: 3)
 
-                        Circle().fill(color).frame(width: 13, height: 13)
+                        Circle().fill(color.full).frame(width: 13, height: 13)
                     }
                     .frame(width: columnWidth)
                     .accessibilityHidden(true)
                 }
 
-            color.opacity(0.25)
+            color.soft
                 .frame(width: 3, height: theme.spacingL)
                 .frame(width: columnWidth)
                 .accessibilityHidden(true)
@@ -264,8 +269,8 @@ private struct TimeLimitCalendar: View {
             }
 
             HStack(spacing: theme.spacingM) {
-                legend(LocalizationKeys.TimeCalculation.normalPeriod.localized) { Circle().fill(theme.iconBlue) }
-                legend(LocalizationKeys.TimeCalculation.extensionPeriod.localized) { Circle().fill(Color.orange) }
+                legend(LocalizationKeys.TimeCalculation.normalPeriod.localized) { Circle().fill(theme.timeNormal) }
+                legend(LocalizationKeys.TimeCalculation.extensionPeriod.localized) { Circle().fill(theme.timeExtension) }
                 if isTodayInCalendar {
                     legend(LocalizationKeys.TimeCalculation.today.localized) { Circle().strokeBorder(theme.textPrimary, lineWidth: 1.5) }
                 }
@@ -323,12 +328,12 @@ private struct TimeLimitCalendar: View {
                     topLeadingRadius: startsHere ? 18 : 0, bottomLeadingRadius: startsHere ? 18 : 0,
                     bottomTrailingRadius: endsHere ? 18 : 0, topTrailingRadius: endsHere ? 18 : 0
                 )
-                .fill((isExtension ? Color.orange : theme.iconBlue).opacity(0.18))
+                .fill(isExtension ? theme.timeExtensionSoft : theme.timeNormalSoft)
             }
 
             if isMarked {
                 // Smaller for today: the ring keeps a gap to it
-                Circle().fill(day == extendedEnd ? Color.orange : theme.primary)
+                Circle().fill(day == extendedEnd ? theme.timeExtension : theme.primary)
                     .padding(isToday ? 3.5 : 0)
             }
 

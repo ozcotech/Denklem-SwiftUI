@@ -82,7 +82,7 @@ flowchart LR
 ### **Additional Features:**
 - **Introduction**: A short three-step introduction to the mediation fee calculation on first launch; Skip or Start opens the mediation fee screen, and it can be watched again from Settings
 - **Fewest Taps**: Once a fee is on the screen, changing an answer updates it without tapping Calculate again; questions still missing are marked in orange
-- **Tab Bar Navigation**: Always accessible home, legislation, and settings
+- **Tab Bar Navigation**: Always accessible home, time calculation, legislation, and settings
 - **Native iOS Controls**: Natural iOS transitions and gestures
 
 ---
@@ -195,17 +195,17 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 Opens once on first launch (and once after an update that brings a new introduction), and again from Settings on request
 
 ### **2. Home Screen (Calculations)**
-The app opens here: all calculation types with categorized buttons:
-- **General Calculation**:
+The app opens here:
+- **Main button**, right above the tab bar and within reach of the thumb:
   - 🧮 **Mediation Fee**: General mediation fee calculation
-- **Special Calculations**:
+- **Dispute types with their own rules**:
   - 🏠 **Tenancy Disputes**: Eviction and rent determination
+  - 🛒 **Consumer Disputes**: Who pays which part of the fee
   - 👨‍⚖️ **Reinstatement**: Reinstatement dispute cases
-  - 🏢 **Attorney Fee**: Power of attorney fee in mediation
   - 📋 **Serial Disputes**: Serial dispute cases
-- **Other Calculations**:
+- **Other calculations**:
   - 📝 **SMM Calculation**: Freelance receipt calculator
-  - ⏰ **Time Calculation**: Mediation process durations
+  - 🏢 **Attorney Fee**: Power of attorney fee in mediation
 
 ### **3. MediationFeeScreen (Unified Calculation)**
 Single-screen mediation fee calculation, all questions on one card:
@@ -223,14 +223,15 @@ Comprehensive result display (as Sheet):
 - **SMM Details**: Complete SMM breakdown for professional invoicing
 
 ### **5. Additional Screens**
-- **TimeCalculationScreen**: Calculate mediation process durations
+- **TimeCalculationScreen**: Calculate mediation process durations (own tab)
 - **SmmCalculationScreen**: Detailed freelance receipt calculations
 - **LegislationScreen**: Access current mediation legislation
 - **SettingsScreen**: Language, theme, animated background, watch the introduction again, and about information
 
 ### **6. Tab Bar Navigation**
 Tab bar accessible from any screen:
-- 🏠 **Home**: Access all calculation types (general, special, and other calculators)
+- 🏠 **Home**: Access all fee calculations
+- 📅 **Time**: End dates of a mediation, counted from the day of the assignment; the icon shows today's day
 - 📚 **Legislation**: View legal legislation
 - ⚙️ **Settings**: Language selection (Turkish ↔ English ↔ Swedish), theme preferences (Light/Dark), animated background toggle, introduction replay, and about information
 

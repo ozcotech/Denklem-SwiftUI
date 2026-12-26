@@ -32,6 +32,30 @@ final class TimeCalculationTests: XCTestCase {
         XCTAssertNil(form.errorMessage)
     }
 
+    /// The screen is a tab and stays open for days: "today" moves along to the new day, a chosen day stays
+    func testNewDay() throws {
+        let form = TimeCalculationViewModel()
+        let calendar = Calendar.current
+        let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: form.today))
+
+        form.updateToday(to: tomorrow)
+        XCTAssertTrue(form.isStartToday)
+        XCTAssertTrue(calendar.isDate(form.startDate, inSameDayAs: tomorrow))
+        XCTAssertEqual(form.limits.first?.status(on: form.today), .running(days: 21))
+
+        // Same day: nothing moves, not even the time
+        let start = form.startDate
+        form.updateToday(to: tomorrow.addingTimeInterval(1))
+        XCTAssertEqual(form.startDate, start)
+
+        // A chosen day stays, only the days that are left change
+        let chosen = try date(2026, 12, 10)
+        form.startDate = chosen
+        form.updateToday(to: try XCTUnwrap(calendar.date(byAdding: .day, value: 2, to: tomorrow)))
+        XCTAssertEqual(form.startDate, chosen)
+        XCTAssertFalse(form.isStartToday)
+    }
+
     func testEndDatesFollowTheDate() throws {
         let form = TimeCalculationViewModel()
         for (year, month, day) in [(2026, 12, 10), (2024, 2, 29), (2025, 10, 31), (2026, 12, 26)] {
