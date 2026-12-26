@@ -210,6 +210,8 @@ struct LocalizationKeys {
     // MARK: - SMM Result Table Labels
     struct SMMResult {
         static let title = "smm_result.title"
+        static let receipt = "about.smm_receipt"
+        static let receiptNote = "smm_result.receipt_note"
         static let calculatedFee = "smm_result.calculated_fee"
         static let grossFee = "smm_result.gross_fee"
         static let withholding = "smm_result.withholding"
@@ -223,6 +225,8 @@ struct LocalizationKeys {
     // MARK: - SMM Calculation Screen
     struct SMMCalculation {
         static let note = "smm_calculation.note"
+        static let included = "smm_calculation.included"
+        static let excluded = "smm_calculation.excluded"
         static let amountLabel = "smm_calculation.amount_label"
         static let amountPlaceholder = "smm_calculation.amount_placeholder"
     }

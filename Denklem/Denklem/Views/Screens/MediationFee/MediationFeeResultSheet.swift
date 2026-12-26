@@ -21,9 +21,12 @@ struct MediationFeeResultSheet: View {
     @State private var revealContent = false
     @State private var showShareSheet = false
 
+    private var smmInputForFee: SMMCalculationInput {
+        SMMCalculationInput(amount: result.amount, calculationType: .vatIncludedWithholdingIncluded)
+    }
+
     private var smmLegalPersonResultForFee: SMMPersonResult {
-        let input = SMMCalculationInput(amount: result.amount, calculationType: .vatIncludedWithholdingIncluded)
-        return SMMCalculator.calculateSMM(input: input).legalPersonResult
+        SMMCalculator.calculateSMM(input: smmInputForFee).legalPersonResult
     }
 
     var body: some View {
@@ -46,9 +49,9 @@ struct MediationFeeResultSheet: View {
                                     .transition(.opacity)
                             }
 
-                            // SMM Result Card (only for non-agreement cases)
+                            // Receipt for the fee (only for non-agreement cases)
                             if result.input.agreementStatus == .notAgreed {
-                                smmResultCard
+                                smmReceipt
                                     .transition(.opacity)
                             }
                         }
@@ -197,7 +200,7 @@ struct MediationFeeResultSheet: View {
             lines.append("\(LocalizationKeys.Result.calculationResult.localized):")
             lines.append("\(LocalizationKeys.SMMResult.grossFee.localized): \(smmLegalPersonResultForFee.formattedBrutFee)")
             lines.append("\(LocalizationKeys.SMMResult.withholding.localized): \(smmLegalPersonResultForFee.formattedStopaj)")
-            lines.append("\(LocalizationKeys.SMMResult.netFee.localized): \(smmLegalPersonResultForFee.formattedNetFee)")
+            lines.append("\(LocalizationKeys.SMMResult.netFee.localized): \(smmLegalPersonResultForFee.receiptNetFee)")
             lines.append("\(LocalizationKeys.SMMResult.vat.localized): \(smmLegalPersonResultForFee.formattedKdv)")
             lines.append("\(LocalizationKeys.SMMResult.totalCollected.localized): \(smmLegalPersonResultForFee.formattedTahsilEdilecekTutar)")
         }
@@ -416,70 +419,16 @@ struct MediationFeeResultSheet: View {
         .accessibilityElement(children: .combine)
     }
 
-    // MARK: - SMM Result Card
+    // MARK: - SMM Receipt
 
-    private var smmResultCard: some View {
-        DetailsCard {
-            // Card Header
-            revealRow(order: 5) {
-                DetailsCardHeader(title: LocalizationKeys.Result.calculationResult.localized)
-            }
-
-            // SMM breakdown rows
-            revealRow(order: 6) {
-                detailRow(
-                    label: LocalizationKeys.SMMResult.grossFee.localized,
-                    value: smmLegalPersonResultForFee.formattedBrutFee
-                )
-            }
-
-            revealRow(order: 7) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.outline.opacity(0.2))
-
-                    detailRow(
-                        label: LocalizationKeys.SMMResult.withholding.localized,
-                        value: smmLegalPersonResultForFee.formattedStopaj
-                    )
-                }
-            }
-
-            revealRow(order: 8) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.outline.opacity(0.2))
-
-                    detailRow(
-                        label: LocalizationKeys.SMMResult.netFee.localized,
-                        value: smmLegalPersonResultForFee.formattedNetFee
-                    )
-                }
-            }
-
-            revealRow(order: 9) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.outline.opacity(0.2))
-
-                    detailRow(
-                        label: LocalizationKeys.SMMResult.vat.localized,
-                        value: smmLegalPersonResultForFee.formattedKdv
-                    )
-                }
-            }
-
-            revealRow(order: 10) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.border)
-
-                    detailRow(
-                        label: LocalizationKeys.SMMResult.totalCollected.localized,
-                        value: smmLegalPersonResultForFee.formattedTahsilEdilecekTutar
-                    )
-                }
-            }
+    /// Amounts of the receipt for the fee (legal person), on the same paper as in the details of the SMM calculation
+    private var smmReceipt: some View {
+        revealRow(order: 5) {
+            SMMReceipt(
+                input: smmInputForFee,
+                person: smmLegalPersonResultForFee,
+                title: LocalizationKeys.Result.calculationResult.localized
+            )
         }
     }
 

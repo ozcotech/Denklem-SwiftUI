@@ -11662,6 +11662,54 @@
         }
       }
     },
+    "smm_calculation.excluded" : {
+      "comment" : "SMM form - the typed amount does not include the tax (VAT or withholding), short: half of a narrow control",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Excl."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exkl."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hariç"
+          }
+        }
+      }
+    },
+    "smm_calculation.included" : {
+      "comment" : "SMM form - the typed amount includes the tax (VAT or withholding), short: half of a narrow control",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incl."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inkl."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dahil"
+          }
+        }
+      }
+    },
     "smm_calculation.note" : {
       "comment" : "smm calculation screen note shown under the title",
       "extractionState" : "manual",
@@ -11874,6 +11922,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerçek Kişi"
+          }
+        }
+      }
+    },
+    "smm_result.receipt_note" : {
+      "comment" : "SMM details - last line of the drawn receipt: it is no official document",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For information only, not an official receipt."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Endast för information, inte ett officiellt kvitto."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilgi amaçlıdır, makbuz yerine geçmez."
           }
         }
       }
