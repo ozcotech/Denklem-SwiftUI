@@ -1,32 +1,32 @@
 # 🧮 Mediation Fee Calculation System
 
-> Visual guide to the mediation fee calculation flow in DENKLEM app.
+> Visual guide to the mediation fee calculation flow in DENKLEM app. The legal basis of all calculations: [Calculation Rules](CALCULATION_RULES.md).
 
 ---
 
 ## 📐 Calculation Screen Layout
 
-The mediation fee screen presents a unified, top-to-bottom flow connected by visual **cable connectors**. Here is the layout of the screen:
+The mediation fee screen asks everything on one card, from top to bottom. The year is a menu in the navigation bar:
 
 ```mermaid
 graph TD
-    A["📅 Year Picker<br/>2025 / 2026"]
-    A -->|cable| B
+    A["📅 Year menu<br/>2025 / 2026"]
+    A --> B
 
     B["💰 Monetary<br/>📋 NonMonetary"]
-    B -->|cable| C
+    B --> C
 
     C["✅ Agreement<br/>❌ NoAgreement"]
-    C -->|cable| D
+    C --> D
 
-    D["📂 Dispute Type<br/>Dropdown - 10 types"]
-    D -->|cable| E
+    D["📂 Dispute Type<br/>Menu - 10 types"]
+    D --> E
 
     E["✏️ Input Field<br/>Amount or Party Count<br/>(none: NonMonetary + Agreement)"]
-    E -->|cable| F
+    E --> F
 
     F["🔘 Calculate"]
-    F -->|cable| G
+    F --> G
 
     G["💵 Result Card<br/>Mediation Fee"]
     G -->|tap| H
@@ -55,31 +55,31 @@ flowchart TD
         direction TB
 
         YEAR["📅 Year: 2026"]
-        YEAR ---|cable| MONETARY
+        YEAR --> MONETARY
 
         MONETARY["💰 Monetary ✓"]
-        MONETARY ---|cable| AGREEMENT
+        MONETARY --> AGREEMENT
 
         AGREEMENT["✅ Agreement ✓"]
-        AGREEMENT ---|cable| DISPUTE
+        AGREEMENT --> DISPUTE
 
         DISPUTE["📂 Worker-Employer"]
-        DISPUTE ---|cable| INPUT
+        DISPUTE --> INPUT
 
         INPUT["✏️ Amount: ₺500.000"]
-        INPUT ---|cable| CALC
+        INPUT --> CALC
 
         CALC["🔘 Calculate"]
-        CALC ---|cable| RESULT
+        CALC --> RESULT
 
-        RESULT["💵 Mediation Fee: ₺XX.XXX"]
+        RESULT["💵 Mediation Fee: ₺30.000"]
     end
 
     RESULT -->|tap| SHEET
 
     subgraph SHEET["Result Sheet"]
         direction TB
-        FEE["💰 Mediation Fee: ₺XX.XXX"]
+        FEE["💰 Mediation Fee: ₺30.000"]
         INFO["📋 Calculation Info<br/>Status: Agreement<br/>Type: Worker-Employer<br/>Year: 2026<br/>Amount: ₺500.000"]
         METHOD["📊 Calculation Method<br/>Bracket calculation<br/>vs minimum fee"]
     end

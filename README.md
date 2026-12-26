@@ -54,35 +54,35 @@ flowchart LR
     style RES_C fill:#e8710a,color:#fff
 ```
 
-> 📖 For more details, see the full [Mediation Fee Calculation System documentation](Documentation/MediationFeeCalculationSystem.md).
+> 📖 For more details, see the full [Mediation Fee Calculation System documentation](Documentation/MediationFeeCalculationSystem.md). The legal basis of every calculation is in the [Calculation Rules](Documentation/CALCULATION_RULES.md).
 
 ---
 
 ## 🎯 How It Works
 
 ### **Monetary Dispute - With Agreement:**
-1. Calculations → Mediation Fee → Select year → "Monetary" → "Agreement" → Select dispute type
-2. Follow cable connector guides → Enter agreement amount
-3. View inline result card → Tap for detailed breakdown
+1. Home → Mediation Fee → Select year → "Monetary" → "Agreement" → Select dispute type
+2. Enter agreement amount → Calculate
+3. View the fee → Tap for the detailed breakdown
 
 ### **Monetary Dispute - No Agreement:**
-1. Calculations → Mediation Fee → Select year → "Monetary" → "No Agreement" → Select dispute type
-2. Follow cable connector guides → Enter number of parties
-3. View inline result card → Tap for detailed breakdown with SMM
+1. Home → Mediation Fee → Select year → "Monetary" → "No Agreement" → Select dispute type
+2. Enter number of parties → Calculate
+3. View the fee → Tap for the details as a receipt (SMM)
 
 ### **Non-Monetary Dispute - With Agreement:**
-1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "Agreement" → Select dispute type
-2. View inline result card (minimum fee of the dispute type) → Tap for details
+1. Home → Mediation Fee → Select year → "Non-Monetary" → "Agreement" → Select dispute type
+2. Calculate → View the minimum fee of the dispute type → Tap for details
 
 ### **Non-Monetary Dispute - No Agreement:**
-1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "No Agreement" → Select dispute type
-2. Follow cable connector guides → Enter number of parties
-3. View inline result card → Tap for detailed breakdown with SMM
+1. Home → Mediation Fee → Select year → "Non-Monetary" → "No Agreement" → Select dispute type
+2. Enter number of parties → Calculate
+3. View the fee → Tap for the details as a receipt (SMM)
 
 ### **Additional Features:**
 - **Introduction**: A short three-step introduction to the mediation fee calculation on first launch; Skip or Start opens the mediation fee screen, and it can be watched again from Settings
-- **Tab Bar Navigation**: Always accessible home, calculations, legislation, and settings
-- **Cable Connector Guides**: Visual flow indicators on calculation screens
+- **Fewest Taps**: Once a fee is on the screen, changing an answer updates it without tapping Calculate again; questions still missing are marked in orange
+- **Tab Bar Navigation**: Always accessible home, legislation, and settings
 - **Native iOS Controls**: Natural iOS transitions and gestures
 
 ---
@@ -208,11 +208,10 @@ The app opens here: all calculation types with categorized buttons:
   - ⏰ **Time Calculation**: Mediation process durations
 
 ### **3. MediationFeeScreen (Unified Calculation)**
-Single-screen mediation fee calculation with cable connector visual guides:
-- **Year Selection**: Dropdown picker for the 2025/2026 tariffs (the active tariff year is selected by default)
-- **Agreement Status**: Toggle buttons
+Single-screen mediation fee calculation, all questions on one card:
+- **Year Selection**: Menu in the navigation bar for the 2025/2026 tariffs (the active tariff year is selected by default)
+- **Subject and Agreement Status**: Segmented controls
 - **Dispute Type**: Dropdown menu with 10 dispute types
-- **Cable Connectors**: Visual circuit-board cables guiding users through the calculation flow
 - **Input Fields**: Agreement amount (monetary agreement) or party count (no agreement); a non-monetary agreement needs only the dispute type
 - **Inline Result Card**: Calculation results displayed directly on screen
 - **Detailed View**: Tap result card to open full result sheet
@@ -266,14 +265,14 @@ Tab bar accessible from any screen:
 - **Official Tariffs**: 2025 & 2026 mediation fee tariffs, 2025–2027 minimum attorney fee tariffs
 - **Smart Calculation Engine**: Handles both monetary and non-monetary disputes
 - **Dual Scenario Support**: Different calculations for agreement vs. non-agreement cases
-- **Per-Screen Tariff Selection**: Each calculation screen has its own year picker (the tariff in force is selected by default, newest year first)
+- **Per-Screen Tariff Selection**: Each calculation screen has its own year menu (the tariff in force is selected by default, newest year first)
 - **Tested Calculations**: Unit tests lock every calculation against the official tariff tables
 
 ### 📱 **User Experience**
 - **Intuitive Step-by-Step Flow**: Guided process from start to finish
-- **Cable Connector System**: Visual cable guides showing calculation flow paths
+- **One Form Design**: The same cards, fields and Calculate button on every calculation screen
 - **Native iOS Navigation**: Swipe gestures and native transitions
-- **Persistent Tab Bar**: Quick access to home, calculations, legislation, and settings
+- **Persistent Tab Bar**: Quick access to home, legislation, and settings
 - **Trilingual**: Complete Turkish, English, and Swedish localization
 - **Modern Native Design**: Professional and user-friendly interface
 
@@ -362,7 +361,7 @@ Denklem/
 │   │   ├── SMMCalculation/
 │   │   ├── About/                # Settings & about
 │   │   └── Legislation/
-│   └── Components/               # Reusable components (Common, Navigation)
+│   └── Components/               # Reusable components (Common, Form, Navigation)
 │
 ├── Theme/                        # Theme system
 │   ├── ThemeProtocol.swift
@@ -399,7 +398,10 @@ Denklem/
 
 DenklemTests/                     # Unit tests
 ├── CalculationLockTests.swift    # Locks all calculations against the official tariff tables
-├── DenklemTests.swift            # SMM math, when the introduction opens
+├── *FormLockTests.swift          # Lock what each calculation screen shows and computes
+├── *FormTests.swift              # Behavior of the calculation screens
+├── LawTextTests.swift            # In-app law texts and quoted articles
+├── OnboardingTests.swift         # Introduction
 └── ShareTextTests.swift          # Shared result texts and file names
 ```
 
@@ -433,7 +435,7 @@ Text("Title")
 ### **Localization**
 ```swift
 // Multi-language support
-Text(LocalizationKeys.Home.welcome.localized)
+Text(LocalizationKeys.AppInfo.name.localized)
 
 // Dynamic language switching
 LocaleManager.shared.setLanguage(.english)

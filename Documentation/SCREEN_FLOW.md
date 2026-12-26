@@ -9,156 +9,48 @@ DENKLEM uses a tab-based navigation structure with calculation flows branching f
 ```
 - **Home (DisputeCategoryView)**: All calculations, the mediation fee as the large card; the app always opens here
 - **Legislation**: Legal documents viewer
-- **Settings**: Language (TR/EN), theme, about
+- **Settings**: Language (TR/EN/SV), appearance, animated background, introduction, about
 
 ---
 
-## Main Calculation Flows
+## Calculation Flows
 
-### 1. Mediation Fee (Monetary + Non-Monetary)
+Every calculation screen works the same way:
 ```
-DisputeCategoryView
-  ├─ [Parasal Olan] ──→ MediationFeeView (isMonetary: true)
-  │                      ├─ YearPickerSection (2025/2026)
-  │                      ├─ Agreement Picker (Agreed/Not Agreed)
-  │                      ├─ Dispute Type Dropdown (10 types)
-  │                      ├─ Agreed → Amount Input
-  │                      └─ Not Agreed → Party Count Input
-  │                          ↓ [Hesapla]
-  │                      MediationFeeResultSheet (.sheet)
-  │
-  └─ [Parasal Olmayan] ──→ MediationFeeView (isMonetary: false)
-                           ├─ YearPickerSection (2025/2026)
-                           ├─ Agreement Picker (Agreed/Not Agreed)
-                           ├─ Dispute Type Dropdown (10 types)
-                           ├─ Agreed → No further input (minimum fee, Art. 7/6 and 7/7)
-                           └─ Not Agreed → Party Count Input
-                               ↓ [Hesapla]
-                           MediationFeeResultSheet (.sheet)
+Home (DisputeCategoryView)
+  └─ [Calculation] ──push──→ Form
+                              ├─ Year menu in the navigation bar (where a tariff applies)
+                              ├─ One card with all questions; missing answers are marked in orange
+                              ├─ [Calculate]
+                              └─ Fee card below ──tap──→ Details (.sheet; can be shared, except SMM and Time)
 ```
+Once a fee is on the screen, a tapped answer updates it at once; typing hides it until Calculate is tapped again.
 
-**Files:**
-- `Views/Screens/MediationFee/MediationFeeView.swift`
-- `Views/Screens/MediationFee/MediationFeeViewModel.swift`
-- `Views/Screens/MediationFee/MediationFeeResultSheet.swift`
+| Button on the home screen | Form | Details |
+|---|---|---|
+| Mediation Fee | `MediationFeeView` | `MediationFeeResultSheet` (receipt) |
+| Tenancy | `TenancySelectionView` | `TenancyAttorneyFeeResultSheet`, `TenancyMediationFeeResultSheet` |
+| Attorney Fee | `AttorneyFeeView` | `AttorneyFeeResultSheet` |
+| Reinstatement | `ReinstatementView` | `ReinstatementResultSheet` |
+| Serial Disputes | `SerialDisputesView` | `SerialDisputesResultSheet` |
+| Consumer Dispute | `ConsumerDisputeView` | `ConsumerDisputeResultSheet` → `ConsumerDisputeOpinionSheet` |
+| SMM Calculation | `SMMCalculationView` | `SMMResultSheet` (receipts) |
+| Time Calculation | `TimeCalculationView` (no Calculate button) | `TimeLimitSheet` |
+| Custom Calculation | reserved, shows a "Coming Soon" alert | |
 
-### 2. Attorney Fee
-```
-DisputeCategoryView
-  └─ [Avukatlık Ücreti] ──→ AttorneyFeeTypeView
-                              ├─ Monetary/Non-Monetary selection
-                              └─ Agreement selection
-                                  ↓
-                              AttorneyFeeInputView
-                                  ↓ [Hesapla]
-                              AttorneyFeeResultSheet (.sheet)
-```
-
-**Files:** `Views/Screens/AttorneyFee/`
-
-### 3. Reinstatement (İşe İade)
-```
-DisputeCategoryView
-  └─ [İşe İade] ──→ ReinstatementSheet (.sheet)
-                     ├─ YearPickerSection
-                     ├─ Agreement Picker
-                     ├─ Agreed → Compensation + Idle Wage + Other Rights inputs
-                     └─ Not Agreed → Party Count input
-                         ↓ [Hesapla]
-                     ReinstatementResultView (inline)
-```
-
-**Files:** `Views/Screens/Reinstatement/`
-
-### 4. Tenancy (Kira Tahliye/Tespit)
-```
-DisputeCategoryView
-  └─ [Kira Uyuşmazlığı] ──→ TenancySelectionView
-                              ├─ YearPickerSection
-                              ├─ Fee Mode Picker (Attorney | Mediation)
-                              ├─ Eviction checkbox + rent input
-                              ├─ Rent Determination checkbox + rent input
-                              └─ [Hesapla]
-                                  ├─ Attorney → TenancyAttorneyFeeResultSheet (.sheet)
-                                  └─ Mediation → TenancyMediationFeeResultSheet (.sheet)
-```
-
-**Files:** `Views/Screens/TenancySpecial/`
-
-### 5. Serial Disputes (Seri Uyuşmazlık)
-```
-DisputeCategoryView
-  └─ [Seri Uyuşmazlık] ──→ SerialDisputesSheet (.sheet)
-                            ├─ YearPickerSection
-                            ├─ Dispute Type Dropdown
-                            ├─ File Count input
-                            └─ [Hesapla]
-                            SerialDisputesResultView (inline)
-```
-
-**Files:** `Views/Screens/SerialDisputes/`
-
-### 6. Time Calculation
-```
-DisputeCategoryView
-  └─ [Süre Hesaplama] ──→ TimeCalculationView
-                           ├─ YearPickerSection
-                           ├─ Dispute Type Dropdown
-                           ├─ Hour/Minute inputs
-                           └─ [Hesapla] → Result (inline)
-```
-
-**Files:** `Views/Screens/TimeCalculation/`
-
-### 7. SMM Calculation
-```
-DisputeCategoryView
-  └─ [SMM Hesaplama] ──→ SMMCalculationView
-                          ├─ Amount input
-                          ├─ Calculation type selection
-                          └─ [Hesapla] → SMMResultSheet (.sheet)
-```
-
-**Files:** `Views/Screens/SMMCalculation/`
+The files are in `Views/Screens/<screen>/`, the shared parts of the forms in `Views/Components/Form/`.
 
 ---
 
-## DisputeCategoryView Navigation Map
-
-```swift
-// Navigation destinations (push)
-.navigationDestination → MediationFeeView      // Monetary + Non-Monetary
-.navigationDestination → TimeCalculationView    // Time calculation
-.navigationDestination → SMMCalculationView     // SMM calculation
-.navigationDestination → AttorneyFeeTypeView    // Attorney fee
-.navigationDestination → TenancySelectionView   // Tenancy special
-
-// Modal sheets
-.sheet → ReinstatementSheet                     // Reinstatement
-.sheet → SerialDisputesSheet                    // Serial disputes
+## Introduction
+```
+First launch, or Settings → "Watch the introduction again"
+  └─ OnboardingView (.fullScreenCover, three steps)
+      └─ [Skip] or [Start] ──→ Home, with MediationFeeView opened
 ```
 
 ---
 
-## Screen Details
-
-### DisputeCategoryView
-**File:** `Views/Screens/DisputeCategory/DisputeCategoryView.swift`
-- 3 sections: Main Categories (2), Special Calculations (4), Other Calculations (2)
-- Main: Monetary, Non-Monetary
-- Special: Attorney Fee, Serial Disputes, Reinstatement, Tenancy
-- Other: Time Calculation, SMM Calculation
-- Coming Soon overlay for future features
-
-### MediationFeeView (Unified Screen)
-**File:** `Views/Screens/MediationFee/MediationFeeView.swift`
-- Replaces previous 2-screen flow (DisputeTypeView → InputView)
-- Single screen with: year picker, agreement picker, dispute type dropdown, input field, calculate button
-- Conditional UI based on isMonetary and hasAgreement flags
-- FocusState + ScrollViewReader for keyboard handling
-
----
-
-**Screen Flow Version:** 2.0
+**Screen Flow Version:** 3.0
 **Last Updated:** December 2026
 **Navigation Pattern:** NavigationStack with .navigationDestination + .sheet modals
