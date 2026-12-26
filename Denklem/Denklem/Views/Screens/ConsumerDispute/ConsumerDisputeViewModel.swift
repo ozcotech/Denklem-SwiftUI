@@ -114,8 +114,8 @@ final class ConsumerDisputeViewModel: ObservableObject {
     }
 
     /// Live-formats the amount input with locale-aware thousand separators while typing
-    func formatAmountInput() {
-        AmountFormatter.format(&amountText)
+    func formatAmountInput(previous: String = "") {
+        AmountFormatter.format(&amountText, previous: previous)
     }
 
     /// Clears inputs and any displayed result

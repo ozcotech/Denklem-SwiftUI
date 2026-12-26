@@ -153,9 +153,9 @@ struct ReinstatementView: View {
                 accessibilityLabel: label,
                 missingMark: missingMark(isMissing)
             )
-            .onChange(of: text.wrappedValue) { _, newValue in
+            .onChange(of: text.wrappedValue) { oldValue, newValue in
                 var value = newValue
-                viewModel.formatAmountInput(&value)
+                viewModel.formatAmountInput(&value, previous: oldValue)
                 text.wrappedValue = value
             }
         }

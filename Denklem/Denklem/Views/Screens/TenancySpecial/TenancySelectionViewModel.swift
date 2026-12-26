@@ -232,8 +232,8 @@ final class TenancySelectionViewModel: ObservableObject {
     // MARK: - Amount Formatting
 
     /// Format amount input with locale-aware thousand separators
-    func formatAmountInput(_ text: inout String) {
-        AmountFormatter.format(&text)
+    func formatAmountInput(_ text: inout String, previous: String = "") {
+        AmountFormatter.format(&text, previous: previous)
     }
 
     // MARK: - Private Methods

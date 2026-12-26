@@ -195,9 +195,9 @@ struct TenancySelectionView: View {
                     isMissing: viewModel.isEvictionAmountMissing
                 )
                 .id(TenancySelectionFocusedField.evictionAmount)
-                .onChange(of: viewModel.evictionAmountText) { _, newValue in
+                .onChange(of: viewModel.evictionAmountText) { oldValue, newValue in
                     var value = newValue
-                    viewModel.formatAmountInput(&value)
+                    viewModel.formatAmountInput(&value, previous: oldValue)
                     viewModel.evictionAmountText = value
                 }
                 .glassAppear()
@@ -228,9 +228,9 @@ struct TenancySelectionView: View {
                     isMissing: viewModel.isDeterminationAmountMissing
                 )
                 .id(TenancySelectionFocusedField.determinationAmount)
-                .onChange(of: viewModel.determinationAmountText) { _, newValue in
+                .onChange(of: viewModel.determinationAmountText) { oldValue, newValue in
                     var value = newValue
-                    viewModel.formatAmountInput(&value)
+                    viewModel.formatAmountInput(&value, previous: oldValue)
                     viewModel.determinationAmountText = value
                 }
                 .glassAppear()

@@ -250,8 +250,8 @@ final class AttorneyFeeViewModel: ObservableObject {
     // MARK: - Public Methods
 
     /// Formats currency input as user types
-    func formatAmountInput() {
-        AmountFormatter.format(&amountText)
+    func formatAmountInput(previous: String = "") {
+        AmountFormatter.format(&amountText, previous: previous)
     }
 
     /// Selects a court type

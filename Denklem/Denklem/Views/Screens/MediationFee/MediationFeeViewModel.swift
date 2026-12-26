@@ -246,8 +246,8 @@ final class MediationFeeViewModel: ObservableObject {
     // MARK: - Public Methods
 
     /// Formats currency input as user types with locale-aware thousand separators and decimals
-    func formatAmountInput() {
-        AmountFormatter.format(&amountText)
+    func formatAmountInput(previous: String = "") {
+        AmountFormatter.format(&amountText, previous: previous)
     }
 
     /// Formats party count input as user types: digits only, no 0 at the start, at most four digits

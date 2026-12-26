@@ -118,8 +118,8 @@ struct ConsumerDisputeView: View {
                 accessibilityLabel: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized,
                 accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
             )
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
+            .onChange(of: viewModel.amountText) { oldValue, _ in
+                viewModel.formatAmountInput(previous: oldValue)
                 // Editing invalidates any previous result; clear it so the inline card doesn't lie.
                 if viewModel.calculationResult != nil {
                     viewModel.calculationResult = nil

@@ -135,8 +135,8 @@ final class SMMCalculationViewModel: ObservableObject {
     }
     
     /// Formats currency input as user types
-    func formatAmountInput() {
-        AmountFormatter.format(&amountText)
+    func formatAmountInput(previous: String = "") {
+        AmountFormatter.format(&amountText, previous: previous)
     }
 }
 

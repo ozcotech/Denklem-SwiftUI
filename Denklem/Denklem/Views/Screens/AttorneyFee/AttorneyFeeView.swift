@@ -163,8 +163,8 @@ struct AttorneyFeeView: View {
                 accessibilityLabel: viewModel.amountLabel,
                 missingMark: missingMark(viewModel.isAmountMissing)
             )
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
+            .onChange(of: viewModel.amountText) { oldValue, _ in
+                viewModel.formatAmountInput(previous: oldValue)
             }
         }
     }

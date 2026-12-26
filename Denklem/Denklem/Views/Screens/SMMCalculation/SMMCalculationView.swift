@@ -117,8 +117,8 @@ struct SMMCalculationView: View {
                 accessibilityLabel: viewModel.amountLabel,
                 accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
             )
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
+            .onChange(of: viewModel.amountText) { oldValue, _ in
+                viewModel.formatAmountInput(previous: oldValue)
             }
         }
         .padding(.horizontal, theme.spacingM)

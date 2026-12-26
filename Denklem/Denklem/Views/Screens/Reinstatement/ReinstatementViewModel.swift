@@ -232,8 +232,8 @@ final class ReinstatementViewModel: ObservableObject {
     // MARK: - Input Formatting
 
     /// Formats currency input as user types with locale-aware thousand separators and decimals
-    func formatAmountInput(_ text: inout String) {
-        AmountFormatter.format(&text)
+    func formatAmountInput(_ text: inout String, previous: String = "") {
+        AmountFormatter.format(&text, previous: previous)
     }
 
     /// Formats party count input as user types: digits only, no 0 at the start, at most four digits

@@ -163,8 +163,8 @@ struct MediationFeeView: View {
                 accessibilityLabel: LocalizationKeys.Input.agreementAmount.localized,
                 missingMark: missingMark(viewModel.isAmountMissing)
             )
-            .onChange(of: viewModel.amountText) { _, _ in
-                viewModel.formatAmountInput()
+            .onChange(of: viewModel.amountText) { oldValue, _ in
+                viewModel.formatAmountInput(previous: oldValue)
             }
         }
     }
