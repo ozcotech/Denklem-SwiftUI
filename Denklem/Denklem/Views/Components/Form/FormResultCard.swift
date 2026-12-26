@@ -39,7 +39,7 @@ struct FormResultCard: View {
                             .foregroundStyle(theme.textSecondary)
 
                         RollingAmountText(amount: fee.amount)
-                            .font(.system(size: 40, weight: .bold, design: .rounded))
+                            .font(theme.feeAmount)
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .accentText()

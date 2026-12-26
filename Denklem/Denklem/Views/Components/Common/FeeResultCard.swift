@@ -8,8 +8,8 @@
 import SwiftUI
 
 // MARK: - Fee Result Card
-/// Shared card displaying a fee title and formatted amount
-/// Used across all result sheets and inline result previews
+/// Shared card displaying a fee title and formatted amount, used by all result sheets.
+/// The text sizes and the shadow are set here only, so the fee looks the same on every result screen.
 /// Supports an optional badge via ViewBuilder for extra context (e.g. dispute type, agreement status)
 @available(iOS 26.0, *)
 struct FeeResultCard<Badge: View>: View {
@@ -18,21 +18,15 @@ struct FeeResultCard<Badge: View>: View {
 
     let title: String
     let formattedAmount: String
-    let amountFontSize: CGFloat
-    let showShadow: Bool
     let badge: Badge
 
     init(
         title: String,
         formattedAmount: String,
-        amountFontSize: CGFloat = 40,
-        showShadow: Bool = false,
         @ViewBuilder badge: () -> Badge
     ) {
         self.title = title
         self.formattedAmount = formattedAmount
-        self.amountFontSize = amountFontSize
-        self.showShadow = showShadow
         self.badge = badge()
     }
 
@@ -44,15 +38,18 @@ struct FeeResultCard<Badge: View>: View {
                 .foregroundStyle(theme.textSecondary)
 
             Text(formattedAmount)
-                .font(.system(size: amountFontSize, weight: .bold, design: .rounded))
+                .font(theme.feeAmount)
                 .accentText()
+                // A very high amount shrinks instead of breaking into two lines
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
 
             badge
         }
         .frame(maxWidth: .infinity)
         .padding(theme.spacingL)
         .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusXL))
-        .shadow(color: showShadow ? theme.primary.opacity(0.25) : .clear, radius: showShadow ? 6 : 0)
+        .shadow(color: theme.primary.opacity(0.25), radius: 6)
         .accessibilityElement(children: .combine)
     }
 }
@@ -63,15 +60,11 @@ struct FeeResultCard<Badge: View>: View {
 extension FeeResultCard where Badge == EmptyView {
     init(
         title: String,
-        formattedAmount: String,
-        amountFontSize: CGFloat = 40,
-        showShadow: Bool = false
+        formattedAmount: String
     ) {
         self.init(
             title: title,
-            formattedAmount: formattedAmount,
-            amountFontSize: amountFontSize,
-            showShadow: showShadow
+            formattedAmount: formattedAmount
         ) {
             EmptyView()
         }

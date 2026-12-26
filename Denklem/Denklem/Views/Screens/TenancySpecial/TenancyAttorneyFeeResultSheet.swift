@@ -18,7 +18,6 @@ struct TenancyAttorneyFeeResultSheet: View {
     let result: TenancyAttorneyFeeResult
 
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
@@ -117,6 +116,7 @@ struct TenancyAttorneyFeeResultSheet: View {
         if result.isMinimumApplied {
             lines.append(LocalizationKeys.RentSpecial.attorneyMinimumApplied.localized)
         }
+        lines.append(result.courtFeeNote)
 
         if !result.courtMinimumWarnings.isEmpty {
             lines.append("")
@@ -161,29 +161,14 @@ struct TenancyAttorneyFeeResultSheet: View {
     private func mainFeeCard(title: String, amount: String) -> some View {
         FeeResultCard(
             title: title,
-            formattedAmount: amount,
-            amountFontSize: 36
+            formattedAmount: amount
         )
     }
 
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Eviction Amount (if selected)
             if let evictionAmount = result.evictionAmount {
                 detailRow(
@@ -221,16 +206,16 @@ struct TenancyAttorneyFeeResultSheet: View {
                 value: "\(result.tariffYear)"
             )
 
+            Divider()
+                .background(theme.outline.opacity(0.2))
+
             // Minimum Fee Applied indicator
             if result.isMinimumApplied {
-                Divider()
-                    .background(theme.outline.opacity(0.2))
-
                 ResultNote(text: LocalizationKeys.RentSpecial.attorneyMinimumApplied.localized)
             }
+
+            ResultNote(text: result.courtFeeNote)
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Court Minimum Warnings Card
@@ -264,9 +249,7 @@ struct TenancyAttorneyFeeResultSheet: View {
                     Text(warning.warningMessage)
                         .font(theme.footnote)
                         .foregroundStyle(theme.textSecondary)
-                        .multilineTextAlignment(.leading)
-
-                    Spacer()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }
@@ -291,6 +274,19 @@ struct TenancyAttorneyFeeResultSheet: View {
 
     private func detailRow(label: String, value: String) -> some View {
         DetailRow(label: label, value: value)
+    }
+}
+
+// MARK: - Court Fee Note
+
+extension TenancyAttorneyFeeResult {
+
+    /// The amount is the fee of a court case (Art. 9/1). An agreement in mediation is one quarter more
+    /// (Art. 16/2-a), but only when the court minimum was not applied: Art. 16 has no court minimum.
+    var courtFeeNote: String {
+        isMinimumApplied
+            ? LocalizationKeys.RentSpecial.attorneyCourtFeeNoteMinimum.localized
+            : LocalizationKeys.RentSpecial.attorneyCourtFeeNote.localized
     }
 }
 

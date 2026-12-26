@@ -33,7 +33,7 @@ struct InlineFeeResult: View {
                 .foregroundStyle(theme.textSecondary)
 
                 RollingAmountText(amount: amount)
-                    .font(.system(size: 40, weight: .bold, design: .rounded))
+                    .font(theme.feeAmount)
                     .accentText()
             }
             .frame(maxWidth: .infinity)

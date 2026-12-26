@@ -121,6 +121,9 @@ protocol ThemeProtocol {
     
     /// Caption 2 font - smallest text (11pt)
     var caption2: Font { get }
+
+    /// Calculated fee on the result cards of all screens (40pt)
+    var feeAmount: Font { get }
     
     // MARK: - Dimensions
     
@@ -232,6 +235,7 @@ extension ThemeProtocol {
     var footnote: Font { .system(size: 13, weight: .regular, design: .default) }
     var caption: Font { .system(size: 12, weight: .regular, design: .default) }
     var caption2: Font { .system(size: 11, weight: .regular, design: .default) }
+    var feeAmount: Font { .system(size: 40, weight: .bold, design: .rounded) }
 
     // MARK: - Dimensions
 

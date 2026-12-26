@@ -365,6 +365,7 @@ struct LocalizationKeys {
         static let legalAgreementArticle = "reinstatement.legal_agreement_article"
         static let legalNoAgreementArticle = "reinstatement.legal_no_agreement_article"
         static let tariffSection = "reinstatement.tariff_section"
+        static let tariffSectionNoAgreement = "reinstatement.tariff_section_no_agreement"
 
         // Warning Messages
         static let noAgreementWarning = "reinstatement.no_agreement_warning"
@@ -422,6 +423,7 @@ struct LocalizationKeys {
         static let bracketTotal = "result.bracket_total"
         static let minimumFee = "result.minimum_fee"
         static let mediationMinimumAppliedFormat = "result.mediation_minimum_applied_format"
+        static let noAgreementFeeNote = "result.no_agreement_fee_note"
         static let firstTier = "result.first_tier"
         static let nextTier = "result.next_tier"
         static let aboveTier = "result.above_tier"
@@ -653,6 +655,8 @@ struct LocalizationKeys {
 
         // Minimum Fee Info
         static let attorneyMinimumApplied = "rent_special.attorney_minimum_applied"
+        static let attorneyCourtFeeNote = "rent_special.attorney_court_fee_note"
+        static let attorneyCourtFeeNoteMinimum = "rent_special.attorney_court_fee_note_minimum"
 
         // Legal References
         static let attorneyFeeLegalReference = "rent_special.attorney_fee_legal_reference"

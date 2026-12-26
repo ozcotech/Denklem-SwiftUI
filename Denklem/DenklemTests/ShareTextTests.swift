@@ -47,4 +47,60 @@ final class ShareTextTests: XCTestCase {
         XCTAssertTrue(notAgreed.shareText.contains(LocalizationKeys.Reinstatement.noAgreementWarning.localized),
                       notAgreed.shareText)
     }
+
+    /// With an agreement the fee comes from the Second Part (Law 7036 Art. 3/13), without one from the First Part (Art. 3/14)
+    func testReinstatementNamesTheRightPartOfTheTariff() throws {
+        let expected = [
+            "tr": ("Tarife İkinci Kısım", "Tarife Birinci Kısım", "İş Mahkemeleri Kanunu m.3/14"),
+            "en": ("Tariff Second Part", "Tariff First Part", "Labor Courts Law Art. 3/14"),
+            "sv": ("Tariffens andra del", "Tariffens första del", "3/14")
+        ]
+        for (language, texts) in expected {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let bundle = try XCTUnwrap(Bundle(path: path), language)
+            func text(_ key: String) -> String { bundle.localizedString(forKey: key, value: nil, table: nil) }
+            XCTAssertEqual(text(LocalizationKeys.Reinstatement.tariffSection), texts.0)
+            XCTAssertEqual(text(LocalizationKeys.Reinstatement.tariffSectionNoAgreement), texts.1)
+            XCTAssertTrue(text(LocalizationKeys.Reinstatement.legalNoAgreementArticle).contains(texts.2), language)
+            // Paragraph 13 has no subparagraph 2
+            XCTAssertTrue(text(LocalizationKeys.Reinstatement.legalAgreementArticle).hasSuffix("3/13"), language)
+        }
+
+        let agreed = ReinstatementCalculator.calculateAgreed(
+            tariffYear: .year2026, partyCount: 2, nonReinstatementCompensation: 100_000, idlePeriodWage: 60_000)
+        XCTAssertTrue(agreed.fullLegalReference.contains(LocalizationKeys.Reinstatement.tariffSection.localized))
+
+        let notAgreed = ReinstatementCalculator.calculateNotAgreed(tariffYear: .year2026, partyCount: 2)
+        XCTAssertTrue(notAgreed.fullLegalReference.contains(LocalizationKeys.Reinstatement.tariffSectionNoAgreement.localized))
+        XCTAssertTrue(notAgreed.shareText.contains(notAgreed.fullLegalReference))
+    }
+
+    /// Who pays the two hours is said only when there is no agreement
+    func testNoAgreementFeeNote() throws {
+        for language in ["tr", "en", "sv"] {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"), language)
+            let text = try XCTUnwrap(Bundle(path: path), language)
+                .localizedString(forKey: LocalizationKeys.Result.noAgreementFeeNote, value: nil, table: nil)
+            XCTAssertNotEqual(text, LocalizationKeys.Result.noAgreementFeeNote, language)
+        }
+
+        let note = LocalizationKeys.Result.noAgreementFeeNote.localized
+        let notAgreed = ReinstatementCalculator.calculateNotAgreed(tariffYear: .year2026, partyCount: 2)
+        XCTAssertEqual(notAgreed.noAgreementFeeNote, note)
+        XCTAssertTrue(notAgreed.shareText.contains(note), notAgreed.shareText)
+
+        for type in DisputeType.allCases {
+            func mediation(_ status: AgreementStatus) -> CalculationResult {
+                TariffCalculator.calculateFee(input: CalculationInput(
+                    disputeType: type, calculationType: .nonMonetary, agreementStatus: status, partyCount: 2, tariffYear: .year2026))
+            }
+            XCTAssertEqual(mediation(.notAgreed).noAgreementFeeNote, note, "\(type)")
+            XCTAssertNil(mediation(.agreed).noAgreementFeeNote, "\(type)")
+        }
+
+        let agreed = ReinstatementCalculator.calculateAgreed(
+            tariffYear: .year2026, partyCount: 2, nonReinstatementCompensation: 100_000, idlePeriodWage: 60_000)
+        XCTAssertNil(agreed.noAgreementFeeNote)
+        XCTAssertFalse(agreed.shareText.contains(note), agreed.shareText)
+    }
 }

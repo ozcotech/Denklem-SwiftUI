@@ -20,7 +20,6 @@ struct TenancyMediationFeeResultSheet: View {
     let result: TenancyMediationFeeResult
 
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
@@ -146,7 +145,7 @@ struct TenancyMediationFeeResultSheet: View {
     // MARK: - Fee Breakdown Card
 
     private var feeBreakdownCard: some View {
-        VStack(spacing: theme.spacingM) {
+        DetailsCard {
             // Eviction Fee
             if let formattedEvictionFee = result.formattedEvictionFee {
                 detailRow(
@@ -166,28 +165,12 @@ struct TenancyMediationFeeResultSheet: View {
                 )
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Eviction info (if selected)
             if let evictionOriginalAmount = result.evictionOriginalAmount,
                let evictionInputAmount = result.evictionInputAmount {
@@ -235,8 +218,6 @@ struct TenancyMediationFeeResultSheet: View {
                 ResultNote(text: note)
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Legal Reference Card

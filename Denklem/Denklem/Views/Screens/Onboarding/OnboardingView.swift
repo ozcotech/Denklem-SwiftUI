@@ -475,9 +475,7 @@ private struct ResultIllustration: View {
     var body: some View {
         ZStack(alignment: .top) {
             FeeResultCard(title: LocalizationKeys.Result.mediationFee.localized,
-                          formattedAmount: LocalizationHelper.formatCurrency(OnboardingViewModel.exampleResult.amount),
-                          amountFontSize: 32,
-                          showShadow: true)
+                          formattedAmount: LocalizationHelper.formatCurrency(OnboardingViewModel.exampleResult.amount))
                 .overlay {
                     Circle()
                         .stroke(theme.textPrimary, lineWidth: 2)

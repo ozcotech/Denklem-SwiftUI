@@ -17,7 +17,6 @@ struct MediationFeeResultSheet: View {
     let isMonetary: Bool
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @State private var isExpanded = false
     @State private var revealContent = false
     @State private var showShareSheet = false
@@ -157,6 +156,10 @@ struct MediationFeeResultSheet: View {
             lines.append("\(LocalizationKeys.Input.agreementAmount.localized): \(LocalizationHelper.formatCurrency(amount))")
         }
 
+        if let note = result.noAgreementFeeNote {
+            lines.append(note)
+        }
+
         // Calculation Method (agreement cases)
         if result.input.agreementStatus == .agreed {
             let breakdown = result.mediationFee.calculationBreakdown
@@ -214,8 +217,7 @@ struct MediationFeeResultSheet: View {
     private var mainFeeCard: some View {
         FeeResultCard(
             title: LocalizationKeys.Result.mediationFee.localized,
-            formattedAmount: LocalizationHelper.formatCurrency(result.amount),
-            showShadow: true
+            formattedAmount: LocalizationHelper.formatCurrency(result.amount)
         )
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -226,23 +228,10 @@ struct MediationFeeResultSheet: View {
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             // Card Header
             revealRow(order: 0) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationInfo.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-
-                        Spacer()
-                    }
-
-                    Divider()
-                        .background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
             }
 
             // Dispute Subject (only for non-monetary disputes) and Agreement Status
@@ -320,9 +309,19 @@ struct MediationFeeResultSheet: View {
                     }
                 }
             }
+
+            // Who pays this fee (only for non-agreement cases)
+            if let note = result.noAgreementFeeNote {
+                revealRow(order: 5) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider()
+                            .background(theme.outline.opacity(0.2))
+
+                        ResultNote(text: note)
+                    }
+                }
+            }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Calculation Method Card
@@ -330,23 +329,10 @@ struct MediationFeeResultSheet: View {
     private var calculationMethodCard: some View {
         let breakdown = result.mediationFee.calculationBreakdown
 
-        return VStack(spacing: theme.spacingS) {
+        return DetailsCard {
             // Card Header
             revealRow(order: 5) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationMethod.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-
-                        Spacer()
-                    }
-
-                    Divider()
-                        .background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationMethod.localized)
             }
 
             // Bracket Steps
@@ -400,8 +386,6 @@ struct MediationFeeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Bracket Step Row
@@ -435,23 +419,10 @@ struct MediationFeeResultSheet: View {
     // MARK: - SMM Result Card
 
     private var smmResultCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             // Card Header
             revealRow(order: 5) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationResult.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-
-                        Spacer()
-                    }
-
-                    Divider()
-                        .background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationResult.localized)
             }
 
             // SMM breakdown rows
@@ -510,8 +481,6 @@ struct MediationFeeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Detail Row

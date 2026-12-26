@@ -18,7 +18,6 @@ struct ReinstatementResultSheet: View {
     let result: ReinstatementResult
 
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
@@ -96,8 +95,7 @@ struct ReinstatementResultSheet: View {
     private var mainFeeCard: some View {
         FeeResultCard(
             title: LocalizationKeys.Reinstatement.totalFee.localized,
-            formattedAmount: result.formattedTotalFee,
-            amountFontSize: 32
+            formattedAmount: result.formattedTotalFee
         ) {
             HStack(spacing: theme.spacingXS) {
                 Image(systemName: result.agreementStatus == .agreed ? "checkmark.circle.fill" : "xmark.circle.fill")
@@ -115,26 +113,7 @@ struct ReinstatementResultSheet: View {
     // MARK: - Agreement Details Card
 
     private var agreementDetailsCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Image(systemName: "info.circle.fill")
-                    .font(theme.headline)
-                    .foregroundStyle(theme.primaryText)
-                    .accessibilityHidden(true)
-
-                Text(LocalizationKeys.Reinstatement.calculationBreakdown.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Reinstatement.calculationBreakdown.localized) {
             if let breakdown = result.breakdown {
                 // Non-Reinstatement Compensation
                 detailRow(
@@ -190,33 +169,12 @@ struct ReinstatementResultSheet: View {
                 ResultNote(text: note)
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - No Agreement Details Card
 
     private var noAgreementDetailsCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Image(systemName: "info.circle.fill")
-                    .font(theme.headline)
-                    .foregroundStyle(theme.primaryText)
-                    .accessibilityHidden(true)
-
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Fixed Fee Used
             if let fixedFee = result.formattedFixedFee {
                 detailRow(
@@ -242,9 +200,15 @@ struct ReinstatementResultSheet: View {
                 label: LocalizationKeys.Result.tariffYear.localized,
                 value: "\(result.tariffYear.rawValue)"
             )
+
+            // Who pays this fee
+            if let note = result.noAgreementFeeNote {
+                Divider()
+                    .background(theme.outline.opacity(0.2))
+
+                ResultNote(text: note)
+            }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Warning Card
@@ -265,14 +229,10 @@ struct ReinstatementResultSheet: View {
                 Spacer()
             }
 
-            HStack(alignment: .top, spacing: theme.spacingS) {
-                Text(LocalizationKeys.Reinstatement.noAgreementWarning.localized)
-                    .font(theme.caption)
-                    .foregroundStyle(theme.textSecondary)
-                    .multilineTextAlignment(.leading)
-
-                Spacer()
-            }
+            Text(LocalizationKeys.Reinstatement.noAgreementWarning.localized)
+                .font(theme.caption)
+                .foregroundStyle(theme.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(theme.spacingM)
         .background {
@@ -332,6 +292,9 @@ extension ReinstatementResult {
             }
             lines.append("\(LocalizationKeys.Reinstatement.partyCount.localized): \(partyCount)")
             lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(tariffYear.rawValue)")
+            if let noAgreementFeeNote {
+                lines.append(noAgreementFeeNote)
+            }
             lines.append("")
             lines.append("\(LocalizationKeys.General.warning.localized):")
             lines.append(LocalizationKeys.Reinstatement.noAgreementWarning.localized)

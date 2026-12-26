@@ -8,7 +8,7 @@
 import SwiftUI
 
 // MARK: - Result Note
-/// Orange reminder at the end of a details card: the fee is not the calculated one but the minimum of the tariff
+/// Orange reminder at the end of a details card, e.g. the fee is not the calculated one but the minimum of the tariff
 @available(iOS 26.0, *)
 struct ResultNote: View {
     @Environment(\.theme) private var theme
@@ -22,7 +22,8 @@ struct ResultNote: View {
                 .foregroundStyle(theme.reminder)
                 .accessibilityHidden(true)
 
-            Text(text)
+            // Non-breaking hyphen: an article number such as "16/2-a" stays on one line
+            Text(text.replacingOccurrences(of: "-", with: "\u{2011}"))
                 .font(theme.footnote)
                 .foregroundStyle(theme.reminder)
 

@@ -21,7 +21,6 @@ struct SerialDisputesResultView: View {
     let onRecalculate: () -> Void
 
     @ObservedObject private var localeManager = LocaleManager.shared
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     // MARK: - Body
 
@@ -66,26 +65,7 @@ struct SerialDisputesResultView: View {
     // MARK: - Details Card
 
     private var detailsCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Image(systemName: "info.circle.fill")
-                    .font(theme.headline)
-                    .foregroundStyle(theme.primaryText)
-                    .accessibilityHidden(true)
-
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Dispute Type
             detailRow(
                 label: LocalizationKeys.SerialDisputes.disputeTypeLabel.localized,
@@ -119,8 +99,6 @@ struct SerialDisputesResultView: View {
                 value: "\(result.tariffYear)"
             )
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Legal Reference Card

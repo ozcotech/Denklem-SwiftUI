@@ -27,10 +27,6 @@ struct ConsumerDisputeResultSheet: View {
     @State private var revealContent = false
     @State private var showShareSheet = false
     @State private var showOpinionSheet = false
-    /// Drives the orange pulsing shadow on the disclaimer card to draw attention to the
-    /// "Sonuç seçimi arabulucunun takdirindedir." note. Mirrors the inline-result-card glow
-    /// pattern from MediationFeeView, but warning-coloured instead of theme.primary.
-    @State private var disclaimerGlowPhase = false
 
     // MARK: - Body
 
@@ -195,8 +191,7 @@ struct ConsumerDisputeResultSheet: View {
     private var mainFeeCard: some View {
         FeeResultCard(
             title: LocalizationKeys.Result.mediationFee.localized,
-            formattedAmount: LocalizationHelper.formatCurrency(result.totalFee),
-            showShadow: true
+            formattedAmount: LocalizationHelper.formatCurrency(result.totalFee)
         )
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -209,19 +204,9 @@ struct ConsumerDisputeResultSheet: View {
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: 0) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationInfo.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
             }
 
             revealRow(order: 1) {
@@ -261,9 +246,6 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Interpretation Card
@@ -274,19 +256,9 @@ struct ConsumerDisputeResultSheet: View {
         mediatorLabel: String,
         baseOrder: Int
     ) -> some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: baseOrder) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(title)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: title)
             }
 
             revealRow(order: baseOrder + 1) {
@@ -327,9 +299,6 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Disclaimer + PDF Link
@@ -373,33 +342,17 @@ struct ConsumerDisputeResultSheet: View {
             .padding(theme.spacingL)
             .glassEffect(isAnimatedBackground ? .clear : .regular,
                          in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
-            // Orange pulsing glow — mirrors MediationFeeView's blue inline-result-card pulse.
-            .shadow(color: Color.orange.opacity(disclaimerGlowPhase ? 0.5 : 0.15),
-                    radius: disclaimerGlowPhase ? 12 : 4)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                    disclaimerGlowPhase = true
-                }
-            }
+            // Not animated: an endless animation here also caught the glass of the other cards while the sheet opened
+            .shadow(color: Color.orange.opacity(0.35), radius: 8)
         }
     }
 
     // MARK: - Calculation Method Card (Bracket Breakdown)
 
     private var calculationMethodCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: 17) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationMethod.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationMethod.localized)
             }
 
             ForEach(Array(result.bracketSteps.enumerated()), id: \.offset) { index, step in
@@ -437,9 +390,6 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     private func bracketStepRow(step: BracketBreakdownStep, index: Int, isLast: Bool) -> some View {

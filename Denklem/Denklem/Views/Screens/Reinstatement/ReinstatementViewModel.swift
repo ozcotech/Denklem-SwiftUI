@@ -10,7 +10,7 @@ import Combine
 
 // MARK: - Reinstatement ViewModel
 /// ViewModel for ReinstatementView - manages input state and calculation
-/// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
+/// Legal basis: Labor Courts Law Art. 3/13, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
 @MainActor
 final class ReinstatementViewModel: ObservableObject {

@@ -99,4 +99,19 @@ final class TenancyFormTests: XCTestCase {
         XCTAssertEqual(titles(.mediationFee, makeForm(eviction: "600.000")), [LocalizationKeys.Result.mediationFee.localized])
         XCTAssertEqual(titles(.attorneyFee, makeForm(determination: "600.000")), [attorney])
     }
+
+    /// "One quarter more" is said only when it is true: compared with the Attorney Fee calculation (Art. 16/2-a)
+    func testCourtFeeNote() {
+        for year in AttorneyFeeTariffYear.allCases {
+            for amount in [1_000.0, 50_000, 100_000, 180_000, 200_000, 300_000, 600_000, 5_000_000] {
+                let court = TenancyCalculator.calculateAttorneyFee(tariffYear: year, evictionAmount: amount)
+                let mediation = AttorneyFeeCalculator.calculate(input: AttorneyFeeInput(
+                    isMonetary: true, hasAgreement: true, agreementAmount: amount, courtType: nil, tariffYear: year.rawValue)).fee
+                let isOneQuarterMore = abs(court.fee * 1.25 - mediation) < 0.01
+                XCTAssertEqual(court.courtFeeNote == LocalizationKeys.RentSpecial.attorneyCourtFeeNote.localized,
+                               isOneQuarterMore, "\(year) \(amount)")
+                XCTAssertTrue(court.courtFeeNote.contains("16/2-a"), court.courtFeeNote)
+            }
+        }
+    }
 }
