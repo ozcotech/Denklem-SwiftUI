@@ -729,10 +729,8 @@ struct LocalizationKeys {
         static let fileCountFieldHint = "a11y.hint.file_count_field"
         static let checkboxHint = "a11y.hint.checkbox"
         static let expandCollapseHint = "a11y.hint.expand_collapse"
-        static let surveyOptionHint = "a11y.hint.survey_option"
         static let documentCardHint = "a11y.hint.document_card"
         static let enterButtonHint = "a11y.hint.enter_button"
-        static let surveyButtonHint = "a11y.hint.survey_button"
         static let mediationFeeButtonHint = "a11y.hint.mediation_fee_button"
         static let consumerDisputeButtonHint = "a11y.hint.consumer_dispute_button"
         static let consumerDisputePayerMenuHint = "a11y.hint.consumer_dispute_payer_menu"
@@ -750,13 +748,8 @@ struct LocalizationKeys {
         // Announcements
         static let detailsExpanded = "a11y.announce.details_expanded"
         static let detailsCollapsed = "a11y.announce.details_collapsed"
-        static let correctAnswer = "a11y.announce.correct_answer"
-        static let wrongAnswer = "a11y.announce.wrong_answer"
-        static let surveyCompleted = "a11y.announce.survey_completed"
 
         // Labels
-        static let surveyButton = "a11y.label.survey_button"
-        static let questionCounter = "a11y.label.question_counter"
         static let previousResult = "a11y.label.previous_result"
         static let nextResult = "a11y.label.next_result"
         static let searchResultPosition = "a11y.label.search_result_position"
@@ -769,27 +762,6 @@ struct LocalizationKeys {
         static let previousDay = "a11y.label.previous_day"
         static let nextDay = "a11y.label.next_day"
         static let calendarHint = "a11y.hint.calendar"
-    }
-
-    // MARK: - Survey
-    struct Survey {
-        static let screenTitle = "survey.screen_title"
-        static let question1Title = "survey.question1.title"
-        static let question1OptionA = "survey.question1.option_a"
-        static let question1OptionB = "survey.question1.option_b"
-        static let question1Explanation = "survey.question1.explanation"
-        static let question2Title = "survey.question2.title"
-        static let question2OptionA = "survey.question2.option_a"
-        static let question2OptionB = "survey.question2.option_b"
-        static let question2Explanation = "survey.question2.explanation"
-        static let correctAnswer = "survey.correct_answer"
-        static let wrongAnswer = "survey.wrong_answer"
-        static let nextQuestion = "survey.next_question"
-        static let thankYouTitle = "survey.thank_you_title"
-        static let thankYouMessage = "survey.thank_you_message"
-        static let closeButton = "survey.close_button"
-        static let questionCounter = "survey.question_counter"
-        static let emailLabel = "survey.email_label"
     }
 }
 

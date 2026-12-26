@@ -198,7 +198,6 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 ### **1. StartScreen (Welcome Screen)**
 Application entry point:
 - **Introduction**: Opens once on first launch (and once after an update that brings a new introduction)
-- **Mini Quiz**: Quick legal knowledge survey
 - **Entry Button**: Direct navigation to calculations screen
 - **Logo**: App branding
 
@@ -370,7 +369,6 @@ Denklem/
 │   │   ├── TenancySpecial/
 │   │   ├── TimeCalculation/
 │   │   ├── SMMCalculation/
-│   │   ├── Survey/
 │   │   ├── About/                # Settings & about
 │   │   └── Legislation/
 │   └── Components/               # Reusable components (Common, Navigation)

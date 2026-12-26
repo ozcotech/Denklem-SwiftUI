@@ -157,7 +157,6 @@ StartScreen
 - Year selection dropdown (2025/2026)
 - Entry button → DisputeCategoryView
 - Quick access button → MediationFeeView
-- Survey toolbar button (hidden after completion)
 
 ### DisputeCategoryView
 **File:** `Views/Screens/DisputeCategory/DisputeCategoryView.swift`

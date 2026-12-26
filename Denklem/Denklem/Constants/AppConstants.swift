@@ -67,7 +67,6 @@ struct AppConstants {
         static let hasSeenOnboarding = "hasSeenOnboarding"
         static let calculationHistory = "calculationHistory"
         static let userPreferences = "userPreferences"
-        static let surveyCompleted = "surveyCompleted"
         static let animatedBackground = "animatedBackground"
         static let onboardingVersionSeen = "onboardingVersionSeen"
     }

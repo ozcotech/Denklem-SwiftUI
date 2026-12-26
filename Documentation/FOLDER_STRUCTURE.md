@@ -97,9 +97,6 @@ Views/
 │   │   ├── TenancySelectionViewModel.swift # Tenancy logic
 │   │   ├── TenancyAttorneyFeeResultSheet.swift  # Attorney result
 │   │   └── TenancyMediationFeeResultSheet.swift # Mediation result
-│   ├── Survey/
-│   │   ├── SurveyView.swift               # Mini quiz UI
-│   │   └── SurveyViewModel.swift          # Survey logic
 │   ├── TimeCalculation/
 │   │   ├── TimeCalculationView.swift       # Time calculation UI
 │   │   └── TimeCalculationViewModel.swift  # Time calc logic

@@ -77,36 +77,11 @@ struct StartScreenView: View {
         .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .navigationBar)
-        // Survey button: Not a toolbar item — toolbar applies opaque glass in light theme.
-        // Placed as overlay with .glass(.clear) + .buttonBorderShape(.circle) for a
-        // theme-independent transparent circular button (like iOS lock screen buttons).
-        .overlay(alignment: .topTrailing) {
-            if !viewModel.isSurveyCompleted {
-                Button {
-                    viewModel.navigateToSurvey = true
-                } label: {
-                    Image(systemName: "list.bullet")
-                        .font(.title3)
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.white)
-                        .frame(width: 30, height: 30)
-                }
-                .buttonStyle(.glass(.clear))
-                .buttonBorderShape(.circle)
-                .padding(.trailing, theme.spacingM)
-                .padding(.top, theme.spacingXS)
-                .accessibilityLabel(LocalizationKeys.Accessibility.surveyButton.localized)
-                .accessibilityHint(LocalizationKeys.Accessibility.surveyButtonHint.localized)
-            }
-        }
         .navigationDestination(isPresented: $viewModel.navigateToDisputeType) {
             // Quick access: Navigate directly to MediationFeeView
             MediationFeeView(selectedYear: viewModel.selectedYear)
         }
-        .navigationDestination(isPresented: $viewModel.navigateToSurvey) {
-            SurveyView()
-        }
-        .onChange(of: viewModel.navigateToDisputeType || viewModel.navigateToSurvey) { _, isOpen in
+        .onChange(of: viewModel.navigateToDisputeType) { _, isOpen in
             isPhotoCovered = isOpen
         }
     }
@@ -134,19 +109,37 @@ struct StartScreenView: View {
     
     // MARK: - Primary Action Button
 
+    /// Exactly as large as the tab bar below it: 62 points high, 21 points from the edges of the screen
+    /// (measured on iOS 27.3, the system does not tell these sizes)
+    private static let buttonHeight: CGFloat = 62
+    private static let buttonMargin: CGFloat = 21
+
     private var primaryActionButton: some View {
         Button {
             UIImpactFeedbackGenerator(style: .light).impactOccurred()
             viewModel.proceedToDisputeType()
         } label: {
-            Text(LocalizationKeys.Start.enterButton.localized)
-                .font(theme.headline)
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity, minHeight: theme.buttonHeightLarge)
-                .contentShape(Rectangle())
+            HStack {
+                Text(LocalizationKeys.Start.enterButton.localized)
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                    // Clear glass lets the photo through: a soft shadow keeps the text crisp on light areas
+                    .shadow(color: .black.opacity(0.3), radius: 3, y: 1)
+
+                Spacer()
+
+                ActionArrow()
+            }
+            .padding(.leading, theme.spacingL)
+            // The arrow keeps one distance to the edge on three sides
+            .padding(.trailing, (Self.buttonHeight - ActionArrow.size) / 2)
+            .frame(height: Self.buttonHeight)
+            .contentShape(Capsule())
         }
-        .buttonStyle(.glass(.clear))
-        .frame(maxWidth: .infinity)
+        // The glass gives the press response
+        .buttonStyle(GlassLabelButtonStyle())
+        .glassEffect(.clear.interactive(), in: Capsule())
+        .padding(.horizontal, Self.buttonMargin - theme.spacingM)
         .accessibilityHint(LocalizationKeys.Accessibility.enterButtonHint.localized)
     }
     

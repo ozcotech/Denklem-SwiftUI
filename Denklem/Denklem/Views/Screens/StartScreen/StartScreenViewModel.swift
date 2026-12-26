@@ -25,15 +25,6 @@ final class StartScreenViewModel: ObservableObject {
     /// Navigation flag for DisputeTypeView (quick access to monetary disputes)
     @Published var navigateToDisputeType: Bool = false
 
-    /// Navigation flag for SurveyView
-    @Published var navigateToSurvey: Bool = false
-    
-    // MARK: - Private Properties
-
-    /// Tracks whether the survey has been completed
-    @AppStorage(AppConstants.UserDefaultsKeys.surveyCompleted)
-    var isSurveyCompleted: Bool = false
-
     // MARK: - Public Methods
 
     /// Selects a tariff year
