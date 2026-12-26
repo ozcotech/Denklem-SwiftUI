@@ -96,8 +96,8 @@ struct DisputeCategoryView: View {
         .navigationDestination(isPresented: $viewModel.navigateToTenancySpecial) {
             TenancySelectionView(selectedYear: viewModel.selectedYear)
         }
-        .sheet(isPresented: $viewModel.showSerialDisputesSheet) {
-            SerialDisputesSheet(selectedYear: viewModel.selectedYear)
+        .navigationDestination(isPresented: $viewModel.navigateToSerialDisputes) {
+            SerialDisputesView(selectedYear: viewModel.selectedYear)
         }
         .navigationDestination(isPresented: $viewModel.navigateToReinstatement) {
             ReinstatementView(selectedYear: viewModel.selectedYear)

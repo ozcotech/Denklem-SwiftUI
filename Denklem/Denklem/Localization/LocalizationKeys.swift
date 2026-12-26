@@ -248,6 +248,8 @@ struct LocalizationKeys {
         struct FileCount {
             static let min = "validation.file_count.min"
             static let max = "validation.file_count.max"
+            static let tooFew = "validation.file_count.too_few"
+            static let tooMany = "validation.file_count.too_many"
         }
 
         static let requiredField = "validation.required_field"
@@ -321,6 +323,8 @@ struct LocalizationKeys {
         static let selectDisputeType = "serial_disputes.select_dispute_type"
         static let commercialDispute = "serial_disputes.commercial_dispute"
         static let nonCommercialDispute = "serial_disputes.non_commercial_dispute"
+        static let commercialShort = "serial_disputes.commercial_short"
+        static let nonCommercialShort = "serial_disputes.non_commercial_short"
 
         // Input Labels
         static let fileCount = "serial_disputes.file_count"
@@ -746,6 +750,8 @@ struct LocalizationKeys {
         static let clearAmount = "a11y.label.clear_amount"
         static let partyCountDecrease = "a11y.label.party_count_decrease"
         static let partyCountIncrease = "a11y.label.party_count_increase"
+        static let fileCountDecrease = "a11y.label.file_count_decrease"
+        static let fileCountIncrease = "a11y.label.file_count_increase"
     }
 
     // MARK: - Survey

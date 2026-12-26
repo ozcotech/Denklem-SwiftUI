@@ -1,5 +1,5 @@
 //
-//  FormPartyCountField.swift
+//  FormCountField.swift
 //  Denklem
 //
 //  Created by ozkan on 25.12.2026.
@@ -8,36 +8,78 @@
 import SwiftUI
 
 // MARK: - Form Party Count Field
-/// Number of parties inside a FormCard: minus and plus around a number that can also be typed.
-/// Hold a button to count faster. A number outside the legal limits is possible while typing
-/// ("1" of "12"): then the note under the field says what is allowed.
+/// Number of parties inside a FormCard
 @available(iOS 26.0, *)
 struct FormPartyCountField<FocusValue: Hashable>: View {
+    @Binding var text: String
+    let focus: FocusState<FocusValue?>.Binding
+    let focusValue: FocusValue
+
+    var body: some View {
+        FormCountField(
+            text: $text,
+            focus: focus,
+            focusValue: focusValue,
+            limits: ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum,
+            texts: FormCountTexts(
+                label: LocalizationKeys.Input.partyCount.localized,
+                hint: LocalizationKeys.Accessibility.partyCountFieldHint.localized,
+                decrease: LocalizationKeys.Accessibility.partyCountDecrease.localized,
+                increase: LocalizationKeys.Accessibility.partyCountIncrease.localized,
+                tooFew: LocalizationKeys.Validation.PartyCount.tooFew.localized,
+                tooMany: LocalizationKeys.Validation.PartyCount.tooMany.localized
+            )
+        )
+    }
+}
+
+// MARK: - Form Count Texts
+/// What a FormCountField says about the things it counts. `tooFew` and `tooMany` contain the limit as "%lld".
+struct FormCountTexts {
+    let label: String
+    let hint: String
+    let decrease: String
+    let increase: String
+    let tooFew: String
+    let tooMany: String
+}
+
+// MARK: - Form Count Field
+/// Minus and plus around a number that can also be typed. Hold a button to count faster.
+/// A number outside the limits is possible while typing ("1" of "12"): then the note under the
+/// field says what is allowed.
+@available(iOS 26.0, *)
+struct FormCountField<FocusValue: Hashable>: View {
     @Environment(\.theme) private var theme
 
     @Binding var text: String
     let focus: FocusState<FocusValue?>.Binding
     let focusValue: FocusValue
+    let limits: ClosedRange<Int>
+    let texts: FormCountTexts
+    /// True: left empty, the field goes back to the lowest number. False: an open question, it stays empty.
+    var hasDefault = true
+    /// Set while the number is missing, see FormMissingMark
+    var missingMark: FormMissingMark?
 
     @State private var note: String?
 
-    private let minimum = ValidationConstants.PartyCount.minimum
-    private let maximum = ValidationConstants.PartyCount.maximum
-
+    private var minimum: Int { limits.lowerBound }
+    private var maximum: Int { limits.upperBound }
     private var count: Int { Int(text) ?? 0 }
     private var isFocused: Bool { focus.wrappedValue == focusValue }
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacingS) {
             HStack(spacing: 0) {
-                stepButton("minus", label: LocalizationKeys.Accessibility.partyCountDecrease.localized,
+                stepButton("minus", label: texts.decrease,
                            isEnabled: count > minimum) {
                     text = String(min(count - 1, maximum))
                 }
 
                 numberField
 
-                stepButton("plus", label: LocalizationKeys.Accessibility.partyCountIncrease.localized,
+                stepButton("plus", label: texts.increase,
                            isEnabled: count < maximum) {
                     text = String(max(count + 1, minimum))
                 }
@@ -56,8 +98,7 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
         .animation(.glassAppear, value: note)
         .task(id: text) { await updateNote() }
         .onChange(of: isFocused) { _, isFocused in
-            // Left empty: back to the legal minimum
-            if !isFocused, text.isEmpty { text = String(minimum) }
+            if hasDefault, !isFocused, text.isEmpty { text = String(minimum) }
         }
     }
 
@@ -65,7 +106,7 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
 
     private var numberField: some View {
         TextField(text: $text) {
-            Text(verbatim: String(minimum))
+            Text(verbatim: hasDefault ? String(minimum) : "0")
         }
         .keyboardType(.numberPad)
         .textFieldStyle(.plain)
@@ -74,9 +115,15 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
         .multilineTextAlignment(.center)
         .foregroundStyle(theme.textPrimary)
         .focused(focus, equals: focusValue)
-        .accessibilityLabel(LocalizationKeys.Input.partyCount.localized)
-        .accessibilityHint(LocalizationKeys.Accessibility.partyCountFieldHint.localized)
+        .accessibilityLabel(FormMissingMark.spokenLabel(texts.label, isMissing: missingMark != nil))
+        .accessibilityHint(texts.hint)
         .frame(maxHeight: .infinity)
+        .overlay(alignment: .trailing) {
+            missingMark
+                .padding(.trailing, theme.spacingM)
+                .allowsHitTesting(false)
+        }
+        .animation(.glassAppear, value: missingMark != nil)
         // The space around the number opens the keyboard too
         .contentShape(Rectangle())
         .onTapGesture { focus.wrappedValue = focusValue }
@@ -86,7 +133,7 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
     }
 
     /// Selects the whole number when the field is tapped, so that typing replaces it:
-    /// otherwise "5" typed after the "2" that is already there would become 25 parties.
+    /// otherwise "5" typed after the "2" that is already there would become 25.
     private func selectNumber(in field: UITextField?) {
         // The focus state follows one step after the notification
         DispatchQueue.main.async {
@@ -124,15 +171,15 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
 
     /// Waits a moment before it complains: "12" starts with a "1"
     private func updateNote() async {
-        guard !(minimum...maximum).contains(count) else {
+        guard !limits.contains(count), hasDefault || !text.isEmpty else {
             note = nil
             return
         }
         try? await Task.sleep(for: .milliseconds(700))
         guard !Task.isCancelled else { return }
         let message = count > maximum
-            ? String(format: LocalizationKeys.Validation.PartyCount.tooMany.localized, maximum)
-            : String(format: LocalizationKeys.Validation.PartyCount.tooFew.localized, minimum)
+            ? String(format: texts.tooMany, maximum)
+            : String(format: texts.tooFew, minimum)
         note = message
         AccessibilityNotification.Announcement(message).post()
     }

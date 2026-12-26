@@ -1,5 +1,5 @@
 //
-//  SerialDisputesResultView.swift
+//  SerialDisputesResultSheet.swift
 //  Denklem
 //
 //  Created by ozkan on 31.01.2026.
@@ -7,20 +7,20 @@
 
 import SwiftUI
 
-// MARK: - Serial Disputes Result View
-/// View displaying serial disputes calculation result
-/// Shown inline within SerialDisputesSheet after calculation
+// MARK: - Serial Disputes Result Sheet
+/// Bottom sheet with the details of the serial disputes calculation
+/// Opened from the fee under the Calculate button of SerialDisputesView
 @available(iOS 26.0, *)
-struct SerialDisputesResultView: View {
+struct SerialDisputesResultSheet: View {
 
     // MARK: - Properties
 
     let result: SerialDisputesResult
-    let theme: ThemeProtocol
-    let onDismiss: () -> Void
-    let onRecalculate: () -> Void
 
+    @Environment(\.theme) var theme
+    @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
+    @State private var showShareSheet = false
 
     // MARK: - Body
 
@@ -28,24 +28,51 @@ struct SerialDisputesResultView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ScrollView {
-            VStack(spacing: theme.spacingL) {
-
-                // Main Fee Card
-                mainFeeCard
-
-                // Details Card
-                detailsCard
-
-                // Legal Reference Card
-                legalReferenceCard
-
-                // Recalculate Button
-                recalculateButton
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: theme.spacingL) {
+                    mainFeeCard
+                    detailsCard
+                    LegalReferenceCard(text: result.legalReference)
+                }
+                .padding(.horizontal, theme.spacingM)
+                .padding(.bottom, theme.spacingXXL)
             }
-            .padding(.horizontal, theme.spacingM)
-            .padding(.bottom, theme.spacingXXL)
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showShareSheet = true
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(theme.body)
+                            .foregroundStyle(theme.textSecondary)
+                    }
+                    .accessibilityLabel(LocalizationKeys.Accessibility.share.localized)
+                    .accessibilityHint(LocalizationKeys.Accessibility.shareHint.localized)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "checkmark")
+                            .font(theme.body)
+                            .foregroundStyle(theme.textSecondary)
+                    }
+                    .accessibilityLabel(LocalizationKeys.Accessibility.done.localized)
+                    .accessibilityHint(LocalizationKeys.Accessibility.dismissHint.localized)
+                }
+            }
         }
+        .sheet(isPresented: $showShareSheet) {
+            ShareSheet(items: [ShareTextFile.url(for: result.shareText, name: "Denklem_SerialDisputes")])
+        }
+        .animatedBackground()
+        .presentationBackground(.clear)
+        .presentationBackgroundInteraction(.enabled)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
     }
 
     // MARK: - Main Fee Card
@@ -101,18 +128,6 @@ struct SerialDisputesResultView: View {
         }
     }
 
-    // MARK: - Legal Reference Card
-
-    private var legalReferenceCard: some View {
-        LegalReferenceCard(text: result.legalReference)
-    }
-
-    // MARK: - Recalculate Button
-
-    private var recalculateButton: some View {
-        RecalculateButton(action: onRecalculate)
-    }
-
     // MARK: - Detail Row
 
     private func detailRow(label: String, value: String) -> some View {
@@ -124,7 +139,7 @@ struct SerialDisputesResultView: View {
 
 extension SerialDisputesResult {
 
-    /// Plain-text summary for sharing; mirrors SerialDisputesResultView
+    /// Plain-text summary for sharing; mirrors SerialDisputesResultSheet
     var shareText: String {
         var lines: [String] = []
 
@@ -149,49 +164,9 @@ extension SerialDisputesResult {
 // MARK: - Preview
 
 @available(iOS 26.0, *)
-struct SerialDisputesResultView_Previews: PreviewProvider {
-    static var previews: some View {
-        Group {
-            // Commercial 2026
-            NavigationStack {
-                SerialDisputesResultView(
-                    result: SerialDisputesResult(
-                        totalFee: 37500,
-                        feePerFile: 7500,
-                        disputeType: .commercial,
-                        fileCount: 5,
-                        tariffYear: 2026
-                    ),
-                    theme: LightTheme(),
-                    onDismiss: {},
-                    onRecalculate: {}
-                )
-                .navigationTitle(LocalizationKeys.SerialDisputes.resultTitle.localized)
-                .navigationBarTitleDisplayMode(.inline)
-            }
-            .injectTheme(LightTheme())
-            .previewDisplayName("Commercial 2026 - Light")
-
-            // Non-Commercial 2025
-            NavigationStack {
-                SerialDisputesResultView(
-                    result: SerialDisputesResult(
-                        totalFee: 120000,
-                        feePerFile: 4000,
-                        disputeType: .nonCommercial,
-                        fileCount: 30,
-                        tariffYear: 2025
-                    ),
-                    theme: DarkTheme(),
-                    onDismiss: {},
-                    onRecalculate: {}
-                )
-                .navigationTitle(LocalizationKeys.SerialDisputes.resultTitle.localized)
-                .navigationBarTitleDisplayMode(.inline)
-            }
-            .injectTheme(DarkTheme())
-            .preferredColorScheme(.dark)
-            .previewDisplayName("Non-Commercial 2025 - Dark")
-        }
-    }
+#Preview {
+    SerialDisputesResultSheet(result: SerialDisputesCalculator.calculate(
+        disputeType: .commercial, fileCount: 12, tariffYear: .year2026
+    ))
+    .injectTheme(LightTheme())
 }

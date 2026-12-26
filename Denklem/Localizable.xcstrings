@@ -970,6 +970,54 @@
         }
       }
     },
+    "a11y.label.file_count_decrease" : {
+      "comment" : "Serial disputes - minus button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Decrease file count"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minska antalet ärenden"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya sayısını azalt"
+          }
+        }
+      }
+    },
+    "a11y.label.file_count_increase" : {
+      "comment" : "Serial disputes - plus button",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increase file count"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öka antalet ärenden"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya sayısını artır"
+          }
+        }
+      }
+    },
     "a11y.label.next_result" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -10894,6 +10942,30 @@
         }
       }
     },
+    "serial_disputes.commercial_short" : {
+      "comment" : "Serial disputes - short name in the choice between two kinds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commercial"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Handelstvister"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticari"
+          }
+        }
+      }
+    },
     "serial_disputes.dispute_type_label" : {
       "comment" : "Serial disputes result - dispute type label",
       "extractionState" : "manual",
@@ -11106,6 +11178,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ticari Harici Uyuşmazlıklar"
+          }
+        }
+      }
+    },
+    "serial_disputes.non_commercial_short" : {
+      "comment" : "Serial disputes - short name in the choice between two kinds",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non-Commercial"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Icke-kommersiella"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ticari Harici"
           }
         }
       }
@@ -13579,6 +13675,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Minimum dosya sayısı 1 olmalıdır"
+          }
+        }
+      }
+    },
+    "validation.file_count.too_few" : {
+      "comment" : "Serial disputes - note under the number of files",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file count must be at least %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antalet ärenden måste vara minst %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya sayısı en az %lld olmalı"
+          }
+        }
+      }
+    },
+    "validation.file_count.too_many" : {
+      "comment" : "Serial disputes - note under the number of files",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file count can be at most %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antalet ärenden får vara högst %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya sayısı en fazla %lld olabilir"
           }
         }
       }

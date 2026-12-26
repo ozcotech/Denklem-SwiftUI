@@ -8,21 +8,38 @@
 import SwiftUI
 import Combine
 
+// MARK: - Focus Field
+/// Focus field enum for keyboard handling
+enum SerialDisputesFocusedField: Hashable {
+    case fileCount
+}
+
 // MARK: - Serial Disputes ViewModel
-/// ViewModel for SerialDisputesSheet - manages input state and calculation
+/// ViewModel for SerialDisputesView - manages input state and calculation
 @available(iOS 26.0, *)
 @MainActor
 final class SerialDisputesViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
+    // Every answer updates a fee that is on the screen. A tap into the field hides it (FormScreen).
+
     /// Selected dispute type (commercial or non-commercial)
-    @Published var selectedDisputeType: SerialDisputesConstants.DisputeType = .commercial
+    @Published var selectedDisputeType: SerialDisputesConstants.DisputeType = .commercial {
+        didSet { if oldValue != selectedDisputeType { updateResult() } }
+    }
 
     /// File count input
-    @Published var fileCountText: String = ""
+    @Published var fileCountText: String = "" {
+        didSet { if oldValue != fileCountText { updateResult() } }
+    }
 
-    /// Show result view
+    /// Selected tariff year
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { updateResult() } }
+    }
+
+    /// Show the details (opened from the fee under the Calculate button)
     @Published var showResult: Bool = false
 
     /// Calculation result
@@ -34,11 +51,6 @@ final class SerialDisputesViewModel: ObservableObject {
     /// Loading state
     @Published var isCalculating: Bool = false
 
-    // MARK: - Published Properties (continued)
-
-    /// Selected tariff year (can be changed via dropdown)
-    @Published var selectedYear: TariffYear
-
     // MARK: - Computed Properties
 
     /// Screen title
@@ -46,50 +58,30 @@ final class SerialDisputesViewModel: ObservableObject {
         LocalizationKeys.SerialDisputes.screenTitle.localized
     }
 
-    /// Calculate button text
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
-    /// Whether calculate button is enabled
-    var isCalculateButtonEnabled: Bool {
-        guard let fileCount = Int(fileCountText) else { return false }
-        return fileCount >= SerialDisputesConstants.Validation.minimumFileCount
-    }
-
-    /// Available dispute types for selection
-    var availableDisputeTypes: [SerialDisputesConstants.DisputeType] {
-        SerialDisputesConstants.DisputeType.allCases
-    }
-
     /// Available tariff years for selection
     var availableYears: [TariffYear] {
         TariffYear.allCases
     }
 
-    /// Dispute type section title
-    var disputeTypeSectionTitle: String {
-        LocalizationKeys.SerialDisputes.selectDisputeType.localized
+    static let fileCountLimits =
+        SerialDisputesConstants.Validation.minimumFileCount...SerialDisputesConstants.Validation.maximumFileCount
+
+    /// Whether calculate button is enabled
+    var isCalculateButtonEnabled: Bool {
+        guard let fileCount = Int(fileCountText) else { return false }
+        return Self.fileCountLimits.contains(fileCount)
     }
 
-    /// File count section title
-    var fileCountSectionTitle: String {
-        LocalizationKeys.SerialDisputes.fileCount.localized
+    /// How often Calculate was tapped while the number of files was missing; from the first time on it is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
     }
 
-    /// File count placeholder
-    var fileCountPlaceholder: String {
-        LocalizationKeys.SerialDisputes.fileCountPlaceholder.localized
-    }
-
-    /// File count hint
-    var fileCountHint: String {
-        LocalizationKeys.SerialDisputes.fileCountHint.localized
-    }
-
-    /// Current year display
-    var currentYearDisplay: String {
-        selectedYear.displayName
+    /// Marked after a tap on the gray Calculate button, until there is a usable number
+    var isFileCountMissing: Bool {
+        incompleteAttempts > 0 && !isCalculateButtonEnabled
     }
 
     // MARK: - Initialization
@@ -100,7 +92,7 @@ final class SerialDisputesViewModel: ObservableObject {
 
     // MARK: - Public Methods
 
-    /// Performs calculation and shows result
+    /// Performs the calculation; the view shows the fee under the Calculate button
     func calculate() {
         // Clear previous error
         errorMessage = nil
@@ -127,7 +119,6 @@ final class SerialDisputesViewModel: ObservableObject {
         case .success(let result):
             calculationResult = result
             isCalculating = false
-            showResult = true
 
         case .failure(let validation):
             errorMessage = validation.errorMessage ?? LocalizationKeys.ErrorMessage.calculationFailed.localized
@@ -135,70 +126,30 @@ final class SerialDisputesViewModel: ObservableObject {
         }
     }
 
-    /// Selects a dispute type
-    /// - Parameter disputeType: The dispute type to select
-    func selectDisputeType(_ disputeType: SerialDisputesConstants.DisputeType) {
-        selectedDisputeType = disputeType
+    /// Formats file count input as user types: digits only, no 0 at the start, at most four digits
+    func formatFileCountInput() {
+        let digits = fileCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        let formatted = String(digits.prefix(4))
+
+        if fileCountText != formatted {
+            fileCountText = formatted
+        }
     }
 
-    /// Resets all inputs while preserving the selected dispute type
-    func reset() {
-        fileCountText = ""
+    // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        if hadResult, isCalculateButtonEnabled { calculate() }
+    }
+
+    /// Hides a result or an error that no longer matches the answers
+    private func invalidateResult() {
         calculationResult = nil
         errorMessage = nil
         showResult = false
     }
-
-    /// Formats file count input - only allows numeric characters
-    func formatFileCountInput() {
-        // Keep only digits
-        let cleaned = fileCountText.filter { $0.isNumber }
-
-        // Limit to maximum allowed digits (4 digits for max 1000)
-        let limited = String(cleaned.prefix(4))
-
-        // Update if changed
-        if fileCountText != limited {
-            fileCountText = limited
-        }
-    }
 }
-
-// MARK: - Preview Support
-
-#if DEBUG
-@available(iOS 26.0, *)
-extension SerialDisputesViewModel {
-    /// Creates a preview instance for 2026
-    static var preview2026: SerialDisputesViewModel {
-        SerialDisputesViewModel(selectedYear: .year2026)
-    }
-
-    /// Creates a preview instance for 2025
-    static var preview2025: SerialDisputesViewModel {
-        SerialDisputesViewModel(selectedYear: .year2025)
-    }
-
-    /// Creates a preview instance with sample data
-    static var previewWithData: SerialDisputesViewModel {
-        let vm = SerialDisputesViewModel(selectedYear: .year2026)
-        vm.selectedDisputeType = .commercial
-        vm.fileCountText = "5"
-        return vm
-    }
-
-    /// Creates a preview instance with result
-    static var previewWithResult: SerialDisputesViewModel {
-        let vm = SerialDisputesViewModel(selectedYear: .year2026)
-        vm.selectedDisputeType = .commercial
-        vm.fileCountText = "5"
-        vm.calculationResult = SerialDisputesCalculator.calculate(
-            disputeType: .commercial,
-            fileCount: 5,
-            tariffYear: .year2026
-        )
-        vm.showResult = true
-        return vm
-    }
-}
-#endif
