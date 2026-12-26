@@ -385,7 +385,6 @@ struct LocalizationKeys {
 
     // MARK: - Screen Titles
     struct ScreenTitle {
-        static let home = "screen.title.home"
         static let subjectSelection = "screen.title.subject_selection"
         static let agreementStatus = "screen.title.agreement_status"
         static let disputeType = "screen.title.dispute_type"
@@ -473,26 +472,6 @@ struct LocalizationKeys {
         }
     }
     
-    // MARK: - Home Screen
-    struct Home {
-        static let welcome = "home.welcome"
-        static let selectYear = "home.select_year"
-        static let otherCalculations = "home.other_calculations"
-        static let timeCalculation = "home.time_calculation"
-        static let smmCalculation = "home.smm_calculation"
-    }
-    
-    // MARK: - Start Screen
-    struct Start {
-        static let invalidAgreementAmount = "validation.invalid_agreement_amount"
-        static let missingCourtType = "validation.missing_court_type"
-        /* Lines 161-173 omitted */
-        static let tariffYearLabel = "start.tariff_year_label"
-        static let enterButton = "start.enter_button"
-        static let year2025 = "start.year_2025"
-        static let year2026 = "start.year_2026"
-    }
-    
     // MARK: - About Screen
     struct About {
         static let appInfo = "about.app_info"
@@ -568,14 +547,8 @@ struct LocalizationKeys {
     // MARK: - Tab Bar
     struct TabBar {
         static let home = "tab.home"
-        static let tools = "tab.tools"
         static let legislation = "tab.legislation"
         static let settings = "tab.settings"
-    }
-
-    // MARK: - Tools Screen
-    struct Tools {
-        static let title = "tools.title"
     }
 
     // MARK: - Language Settings
@@ -730,7 +703,6 @@ struct LocalizationKeys {
         static let checkboxHint = "a11y.hint.checkbox"
         static let expandCollapseHint = "a11y.hint.expand_collapse"
         static let documentCardHint = "a11y.hint.document_card"
-        static let enterButtonHint = "a11y.hint.enter_button"
         static let mediationFeeButtonHint = "a11y.hint.mediation_fee_button"
         static let consumerDisputeButtonHint = "a11y.hint.consumer_dispute_button"
         static let consumerDisputePayerMenuHint = "a11y.hint.consumer_dispute_payer_menu"

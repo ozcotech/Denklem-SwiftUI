@@ -175,7 +175,8 @@ final class DisputeCategoryViewModel: ObservableObject {
     
     // MARK: - Published Properties
     
-    /// Selected tariff year from StartScreen
+    /// Tariff year the opened screens start with: always the active one. A year saved by an old version
+    /// (key "lastUsedTariffYear", app ≤ 2.6.1) would stay stuck after a new tariff year starts.
     @Published var selectedYear: TariffYear
     
     /// Navigation flags
@@ -199,7 +200,7 @@ final class DisputeCategoryViewModel: ObservableObject {
     
     // MARK: - Initialization
     
-    init(selectedYear: TariffYear) {
+    init(selectedYear: TariffYear = .current) {
         self.selectedYear = selectedYear
     }
     

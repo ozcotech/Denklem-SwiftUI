@@ -69,11 +69,8 @@ Models/
 ```
 Views/
 ├── Screens/                                # App screens (MVVM pattern)
-│   ├── StartScreen/
-│   │   ├── StartScreenView.swift           # Landing screen UI
-│   │   └── StartScreenViewModel.swift      # Start screen logic
 │   ├── DisputeCategory/
-│   │   ├── DisputeCategoryView.swift       # Category selection UI
+│   │   ├── DisputeCategoryView.swift       # Home screen: all calculations
 │   │   └── DisputeCategoryViewModel.swift  # Category logic
 │   ├── MediationFee/
 │   │   ├── MediationFeeView.swift          # Unified mediation fee screen

@@ -136,19 +136,15 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 
 <table>
   <tr>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/start-screen.png" width="200" alt="Start Screen">
-      <br><strong>Start Screen</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/calculations-screen.png" width="200" alt="Home Screen">
+      <br><strong>Home Screen</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/calculations-screen.png" width="200" alt="Calculations Screen">
-      <br><strong>Calculations Screen</strong>
-    </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/dispute-type-screen-1.png" width="200" alt="Dispute Type 1">
       <br><strong>Dispute Type 1</strong>
     </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/dispute-type-screen-2.png" width="200" alt="Dispute Type 2">
       <br><strong>Dispute Type 2</strong>
     </td>
@@ -195,14 +191,11 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 
 ## 📱 User Journey & Screens
 
-### **1. StartScreen (Welcome Screen)**
-Application entry point:
-- **Introduction**: Opens once on first launch (and once after an update that brings a new introduction)
-- **Entry Button**: Direct navigation to calculations screen
-- **Logo**: App branding
+### **1. Introduction**
+Opens once on first launch (and once after an update that brings a new introduction), and again from Settings on request
 
-### **2. CalculationsScreen (Calculations)**
-Central hub for all calculation types with categorized buttons:
+### **2. Home Screen (Calculations)**
+The app opens here: all calculation types with categorized buttons:
 - **General Calculation**:
   - 🧮 **Mediation Fee**: General mediation fee calculation
 - **Special Calculations**:
@@ -238,8 +231,7 @@ Comprehensive result display (as Sheet):
 
 ### **6. Tab Bar Navigation**
 Tab bar accessible from any screen:
-- 🏠 **Home**: Return to start screen
-- 🧮 **Calculations**: Access all calculation types (general, special, and other calculators)
+- 🏠 **Home**: Access all calculation types (general, special, and other calculators)
 - 📚 **Legislation**: View legal legislation
 - ⚙️ **Settings**: Language selection (Turkish ↔ English ↔ Swedish), theme preferences (Light/Dark), animated background toggle, introduction replay, and about information
 
@@ -358,9 +350,8 @@ Denklem/
 │
 ├── Views/
 │   ├── Screens/                  # Screen views and ViewModels
-│   │   ├── StartScreen/
 │   │   ├── Onboarding/           # Introduction (first launch, Settings)
-│   │   ├── DisputeCategory/      # Calculations hub
+│   │   ├── DisputeCategory/      # Home screen, calculations hub
 │   │   ├── MediationFee/         # Unified mediation fee calculation
 │   │   ├── ConsumerDispute/
 │   │   ├── AttorneyFee/

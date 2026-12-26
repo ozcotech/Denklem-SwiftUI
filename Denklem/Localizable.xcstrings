@@ -592,30 +592,6 @@
         }
       }
     },
-    "a11y.hint.enter_button" : {
-      "comment" : "VoiceOver accessibility",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proceeds to calculation tools"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fortsätter till beräkningsverktyg"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesaplama araçlarına ilerler"
-          }
-        }
-      }
-    },
     "a11y.hint.expand_collapse" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -6010,222 +5986,6 @@
         }
       }
     },
-    "home.dispute_categories" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dispute Categories"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tvistekategorier"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Uyuşmazlık Kategorileri"
-          }
-        }
-      }
-    },
-    "home.monetary_disputes" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Monetary Disputes"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ekonomiska tvister"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konusu Para Olan Uyuşmazlıklar"
-          }
-        }
-      }
-    },
-    "home.non_monetary_disputes" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non-Monetary Disputes"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Icke-ekonomiska tvister"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konusu Para Olmayan Uyuşmazlıklar"
-          }
-        }
-      }
-    },
-    "home.other_calculations" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other Calculations"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Övriga beräkningar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diğer Hesaplamalar"
-          }
-        }
-      }
-    },
-    "home.select_year" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select Year"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Välj år"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yıl Seçiniz"
-          }
-        }
-      }
-    },
-    "home.smm_calculation" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SMM Calculation"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SMM-beräkning"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "SMM Hesaplama"
-          }
-        }
-      }
-    },
-    "home.time_calculation" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Time Calculation"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidsberäkning"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Süre Hesaplama"
-          }
-        }
-      }
-    },
-    "home.welcome" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Welcome"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Välkommen"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hoş Geldiniz"
-          }
-        }
-      }
-    },
-    "home.year_warning" : {
-      "comment" : "home screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scroll up and select year"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skrolla upp och välj år"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yukarı kaydırınız ve yıl seçiniz"
-          }
-        }
-      }
-    },
     "input.agreement_amount" : {
       "comment" : "input field",
       "extractionState" : "manual",
@@ -8346,19 +8106,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In Calculations, tap Mediation Fee."
+            "value" : "On the Home tab, tap Mediation Fee."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryck på Medlingsarvode under Beräkningar."
+            "value" : "Tryck på Medlingsarvode på fliken Hem."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hesaplamalar'da Arabuluculuk Ücreti'ne dokunun."
+            "value" : "Ana Sayfa'da Arabuluculuk Ücreti'ne dokunun."
           }
         }
       }
@@ -10547,30 +10307,6 @@
         }
       }
     },
-    "screen.title.home" : {
-      "comment" : "screen title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Home"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hem"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ana Sayfa"
-          }
-        }
-      }
-    },
     "screen.title.input" : {
       "comment" : "screen title",
       "extractionState" : "manual",
@@ -11987,174 +11723,6 @@
         }
       }
     },
-    "start.enter_button" : {
-      "comment" : "start screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öppna"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giriş"
-          }
-        }
-      }
-    },
-    "start.enter_button_with_year" : {
-      "comment" : "start screen - enter button",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter - %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Öppna - %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Giriş - %@"
-          }
-        }
-      }
-    },
-    "start.scroll_to_select" : {
-      "comment" : "start screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Scroll To Select"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skrolla för att välja"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kaydırarak Seçin"
-          }
-        }
-      }
-    },
-    "start.select_year_hint" : {
-      "comment" : "start screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Select Tariff Year"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Välj tariffår"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarife yılını Seçin"
-          }
-        }
-      }
-    },
-    "start.tariff_year_label" : {
-      "comment" : "start screen - dropdown label",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tariff Year: %@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tariffår: %@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tarife Yılı: %@"
-          }
-        }
-      }
-    },
-    "start.year_2025" : {
-      "comment" : "start screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2025"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2025"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2025"
-          }
-        }
-      }
-    },
-    "start.year_2026" : {
-      "comment" : "start screen",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2026"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2026"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2026"
-          }
-        }
-      }
-    },
     "success.calculation_completed" : {
       "comment" : "success message",
       "extractionState" : "manual",
@@ -12319,30 +11887,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ayarlar"
-          }
-        }
-      }
-    },
-    "tab.tools" : {
-      "comment" : "tab bar",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculations"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beräkningar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesaplamalar"
           }
         }
       }
@@ -13280,30 +12824,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld + %2$lld hafta"
-          }
-        }
-      }
-    },
-    "tools.title" : {
-      "comment" : "tools screen title",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Calculations"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Beräkningar"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hesaplamalar"
           }
         }
       }

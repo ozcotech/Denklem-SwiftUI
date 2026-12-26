@@ -8,8 +8,7 @@
 import SwiftUI
 
 // MARK: - Dispute Category View
-/// Displays dispute category selection (Monetary, Non-Monetary, Time, SMM)
-/// First screen after year selection in the calculation flow
+/// The home screen of the app: all calculations, the mediation fee as the large card
 /// Uses Apple native Liquid Glass button styles
 @available(iOS 26.0, *)
 struct DisputeCategoryView: View {
@@ -26,7 +25,7 @@ struct DisputeCategoryView: View {
     /// Set by the introduction's Start button: opens the mediation fee screen
     @Binding private var openMediationFee: Bool
 
-    init(selectedYear: TariffYear, openMediationFee: Binding<Bool> = .constant(false)) {
+    init(selectedYear: TariffYear = .current, openMediationFee: Binding<Bool> = .constant(false)) {
         _viewModel = StateObject(wrappedValue: DisputeCategoryViewModel(selectedYear: selectedYear))
         _openMediationFee = openMediationFee
     }
@@ -77,8 +76,8 @@ struct DisputeCategoryView: View {
         }
         .tabBarGrass()
         .animatedBackground()
-        // Navigation bar title for Tools screen ("Hesaplama Araçları" / "Calculation Tools")
-        .navigationTitle(LocalizationKeys.Tools.title.localized)
+        // The tab says "Home", the screen carries the name of the app
+        .navigationTitle(LocalizationKeys.AppInfo.name.localized)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $viewModel.navigateToDisputeType) {
             MediationFeeView(selectedYear: viewModel.selectedYear)

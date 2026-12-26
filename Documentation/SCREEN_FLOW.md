@@ -1,14 +1,13 @@
 # DENKLEM - Screen Flow
 
 ## Application Flow Overview
-DENKLEM uses a tab-based navigation structure with calculation flows branching from the Calculations tab. Each feature uses NavigationStack with `.navigationDestination` for push navigation and `.sheet` for modal presentations.
+DENKLEM uses a tab-based navigation structure with calculation flows branching from the Home tab. Each feature uses NavigationStack with `.navigationDestination` for push navigation and `.sheet` for modal presentations.
 
 ## Tab Bar Navigation
 ```
-[Home]  [Calculations]  [Legislation]  [Settings]
+[Home]  [Legislation]  [Settings]
 ```
-- **Home (StartScreen)**: Welcome screen, year selection, quick access button
-- **Calculations (DisputeCategoryView)**: All calculation categories
+- **Home (DisputeCategoryView)**: All calculations, the mediation fee as the large card; the app always opens here
 - **Legislation**: Legal documents viewer
 - **Settings**: Language (TR/EN), theme, about
 
@@ -141,22 +140,7 @@ DisputeCategoryView
 
 ---
 
-## Quick Access (Home Screen)
-```
-StartScreen
-  └─ [Direct Entry Button] ──→ MediationFeeView (isMonetary: true)
-```
-
----
-
 ## Screen Details
-
-### StartScreen
-**File:** `Views/Screens/StartScreen/StartScreenView.swift`
-- Welcome screen with logo animation
-- Year selection dropdown (2025/2026)
-- Entry button → DisputeCategoryView
-- Quick access button → MediationFeeView
 
 ### DisputeCategoryView
 **File:** `Views/Screens/DisputeCategory/DisputeCategoryView.swift`
@@ -176,5 +160,5 @@ StartScreen
 ---
 
 **Screen Flow Version:** 2.0
-**Last Updated:** February 2026
+**Last Updated:** December 2026
 **Navigation Pattern:** NavigationStack with .navigationDestination + .sheet modals

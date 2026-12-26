@@ -72,7 +72,7 @@ struct NavyActionButton: View {
 }
 
 // MARK: - Action Arrow
-/// The round arrow on the right end of a main button, also on the start screen
+/// The round arrow on the right end of a main button
 @available(iOS 26.0, *)
 struct ActionArrow: View {
     @Environment(\.theme) private var theme

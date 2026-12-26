@@ -64,7 +64,6 @@ struct AppConstants {
         static let selectedLanguage = "selectedLanguage"
         static let selectedTheme = "selectedTheme"
         static let isFirstLaunch = "isFirstLaunch"
-        static let hasSeenOnboarding = "hasSeenOnboarding"
         static let calculationHistory = "calculationHistory"
         static let userPreferences = "userPreferences"
         static let animatedBackground = "animatedBackground"

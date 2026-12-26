@@ -83,7 +83,7 @@ struct OnboardingScenes: View {
         .padding(.top, barHeight)
         .frame(width: size.width, height: size.height, alignment: .top)
         .background(alignment: .top) { CalculationsHeaderPhoto(height: barHeight + layout.headerHeight) }
-        .overlay(alignment: .top) { bar(title: LocalizationKeys.Tools.title.localized) }
+        .overlay(alignment: .top) { bar(title: LocalizationKeys.AppInfo.name.localized) }
         .background(theme.background)
     }
 
