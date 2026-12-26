@@ -9473,19 +9473,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Annual Rent Difference"
+            "value" : "Annual Rent Difference"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange årlig hyresskillnad"
+            "value" : "Årlig hyresskillnad"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Yıllık Kira Bedeli Farkını Giriniz"
+            "value" : "1 Yıllık Kira Bedeli Farkı"
           }
         }
       }
@@ -9569,19 +9569,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enter Annual Rent Amount"
+            "value" : "Annual Rent Amount"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ange årligt hyresbelopp"
+            "value" : "Årligt hyresbelopp"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 Yıllık Kira Bedeli Tutarını Giriniz"
+            "value" : "1 Yıllık Kira Bedeli"
           }
         }
       }

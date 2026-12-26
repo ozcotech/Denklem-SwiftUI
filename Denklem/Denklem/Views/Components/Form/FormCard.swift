@@ -35,6 +35,8 @@ struct FormRow<Content: View>: View {
 
     let label: String
     var isFirst = false
+    /// Beside the label, for a question whose control has no room for it, see FormMissingMark
+    var missingMark: FormMissingMark?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -44,10 +46,16 @@ struct FormRow<Content: View>: View {
             }
 
             VStack(alignment: .leading, spacing: theme.spacingS) {
-                Text(label)
-                    .font(theme.subheadline)
-                    .foregroundStyle(theme.textSecondary)
-                    .accessibilityAddTraits(.isHeader)
+                HStack(spacing: theme.spacingS) {
+                    Text(label)
+                        .font(theme.subheadline)
+                        .foregroundStyle(theme.textSecondary)
+                        .accessibilityLabel(FormMissingMark.spokenLabel(label, isMissing: missingMark != nil))
+                        .accessibilityAddTraits(.isHeader)
+
+                    missingMark
+                }
+                .animation(.glassAppear, value: missingMark != nil)
 
                 content
             }

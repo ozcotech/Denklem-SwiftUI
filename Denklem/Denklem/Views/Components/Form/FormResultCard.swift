@@ -11,33 +11,44 @@ import SwiftUI
 /// Calculated fee under the Calculate button; the amount rolls in. Everything starts on the left,
 /// like the questions above it.
 /// The whole card is the button that opens the details, the row below the amount says so.
+/// Usually one fee; two when the answers ask for two fees that have no total.
 @available(iOS 26.0, *)
 struct FormResultCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
-    let title: String
-    let amount: Double
+    let fees: [(title: String, amount: Double)]
     let action: () -> Void
+
+    init(fees: [(title: String, amount: Double)], action: @escaping () -> Void) {
+        self.fees = fees
+        self.action = action
+    }
+
+    init(title: String, amount: Double, action: @escaping () -> Void) {
+        self.init(fees: [(title, amount)], action: action)
+    }
 
     var body: some View {
         Button(action: action) {
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: theme.spacingXS) {
-                    Text(title)
-                        .font(theme.subheadline)
-                        .foregroundStyle(theme.textSecondary)
+                ForEach(fees, id: \.title) { fee in
+                    VStack(alignment: .leading, spacing: theme.spacingXS) {
+                        Text(fee.title)
+                            .font(theme.subheadline)
+                            .foregroundStyle(theme.textSecondary)
 
-                    RollingAmountText(amount: amount)
-                        .font(.system(size: 40, weight: .bold, design: .rounded))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .accentText()
+                        RollingAmountText(amount: fee.amount)
+                            .font(.system(size: 40, weight: .bold, design: .rounded))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
+                            .accentText()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12)
+
+                    Divider()
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 12)
-
-                Divider()
 
                 HStack {
                     Text(LocalizationKeys.Result.details.localized)
@@ -64,7 +75,8 @@ struct FormResultCard: View {
         .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
         // The card appears below the button that was just tapped: VoiceOver says the fee
         .onAppear {
-            AccessibilityNotification.Announcement("\(title): \(LocalizationHelper.formatCurrency(amount))").post()
+            let spokenFees = fees.map { "\($0.title): \(LocalizationHelper.formatCurrency($0.amount))" }
+            AccessibilityNotification.Announcement(spokenFees.joined(separator: ", ")).post()
         }
     }
 }

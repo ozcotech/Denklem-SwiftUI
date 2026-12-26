@@ -9,7 +9,7 @@ import SwiftUI
 import Combine
 
 // MARK: - Tenancy Selection ViewModel
-/// ViewModel for TenancySelectionView - unified screen with segmented picker
+/// ViewModel for TenancySelectionView
 /// Combines attorney fee and mediation fee calculation in a single view
 /// Legal basis: Attorney Fee Tariff Art. 9/1, Mediation Fee Tariff Art. 7/5
 @available(iOS 26.0, *)
@@ -87,11 +87,6 @@ final class TenancySelectionViewModel: ObservableObject {
         selectedFeeMode == .attorneyFee
     }
 
-    /// Calculate button label
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
     /// Whether at least one checkbox is selected
     var hasSelection: Bool {
         isEvictionSelected || isDeterminationSelected
@@ -136,19 +131,31 @@ final class TenancySelectionViewModel: ObservableObject {
         return true
     }
 
-    /// Eviction is ticked and still has no amount, although the user has started to fill the form
+    /// How often Calculate was tapped while an answer was missing; from the first time on every
+    /// missing answer is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    /// Neither eviction nor determination is chosen
+    var isSelectionMissing: Bool {
+        incompleteAttempts > 0 && !hasSelection
+    }
+
     var isEvictionAmountMissing: Bool {
-        hasStartedAmounts && isEvictionSelected && !isValidAmount(evictionAmountText)
+        marksMissingAmounts && isEvictionSelected && !isValidAmount(evictionAmountText)
     }
 
-    /// Determination is ticked and still has no amount, although the user has started to fill the form
     var isDeterminationAmountMissing: Bool {
-        hasStartedAmounts && isDeterminationSelected && !isValidAmount(determinationAmountText)
+        marksMissingAmounts && isDeterminationSelected && !isValidAmount(determinationAmountText)
     }
 
-    /// An untouched form shows no marks: they start with the first amount
-    private var hasStartedAmounts: Bool {
-        !(evictionAmountText.isEmpty && determinationAmountText.isEmpty)
+    /// The amounts are marked as soon as another amount is typed, or after a tap on the gray
+    /// Calculate button. An untouched form shows no marks.
+    private var marksMissingAmounts: Bool {
+        incompleteAttempts > 0 || !(evictionAmountText.isEmpty && determinationAmountText.isEmpty)
     }
 
     // MARK: - Initialization
@@ -170,6 +177,7 @@ final class TenancySelectionViewModel: ObservableObject {
     /// Toggle eviction checkbox
     func toggleEviction() {
         isEvictionSelected.toggle()
+        incompleteAttempts = 0
         if !isEvictionSelected {
             evictionAmountText = ""
         }
@@ -178,6 +186,7 @@ final class TenancySelectionViewModel: ObservableObject {
     /// Toggle determination checkbox
     func toggleDetermination() {
         isDeterminationSelected.toggle()
+        incompleteAttempts = 0
         if !isDeterminationSelected {
             determinationAmountText = ""
         }
