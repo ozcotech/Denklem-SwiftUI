@@ -210,6 +210,9 @@ extension ThemeProtocol {
 
     var primaryText: Color { primary }
     var action: Color { Color("AppAction") }
+
+    /// Orange for the text of a reminder, dark enough to be read on a light card
+    var reminder: Color { Color("AppReminder") }
     var segment: Color { Color("AppSegment") }
     var segmentText: Color { Color("AppSegmentText") }
     var cardMain: Color { primary.opacity(0.12) }

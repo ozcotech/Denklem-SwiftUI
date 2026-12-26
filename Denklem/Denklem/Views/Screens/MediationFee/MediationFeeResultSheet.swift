@@ -183,9 +183,9 @@ struct MediationFeeResultSheet: View {
                 lines.append("\(LocalizationKeys.Result.minimumFee.localized): \(LocalizationHelper.formatCurrency(minimumFee))")
             }
 
-            lines.append(breakdown.usedMinimumFee
-                         ? LocalizationKeys.Result.minimumFeeApplied.localized
-                         : LocalizationKeys.Result.bracketTotalApplied.localized)
+            if let note = result.minimumFeeNote {
+                lines.append(note)
+            }
         }
 
         // SMM (non-agreement cases)
@@ -389,25 +389,13 @@ struct MediationFeeResultSheet: View {
                 }
             }
 
-            revealRow(order: 7 + breakdown.bracketSteps.count) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.border)
+            if let note = result.minimumFeeNote {
+                revealRow(order: 7 + breakdown.bracketSteps.count) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider()
+                            .background(theme.border)
 
-                    // Result explanation
-                    HStack(spacing: theme.spacingXS) {
-                        Image(systemName: "info.circle.fill")
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.primaryText)
-                            .accessibilityHidden(true)
-
-                        Text(breakdown.usedMinimumFee
-                             ? LocalizationKeys.Result.minimumFeeApplied.localized
-                             : LocalizationKeys.Result.bracketTotalApplied.localized)
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.textSecondary)
-
-                        Spacer()
+                        ResultNote(text: note)
                     }
                 }
             }

@@ -121,8 +121,8 @@ struct TenancyMediationFeeResultSheet: View {
             lines.append("\(LocalizationKeys.RentSpecial.determination.localized): \(LocalizationHelper.formatCurrency(determinationInputAmount))")
         }
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear)")
-        if result.isMinimumApplied {
-            lines.append(LocalizationKeys.RentSpecial.mediationMinimumApplied.localized)
+        if let note = result.minimumFeeNote {
+            lines.append(note)
         }
 
         lines.append("")
@@ -228,22 +228,11 @@ struct TenancyMediationFeeResultSheet: View {
             )
 
             // Minimum Fee Applied indicator
-            if result.isMinimumApplied {
+            if let note = result.minimumFeeNote {
                 Divider()
                     .background(theme.outline.opacity(0.2))
 
-                HStack {
-                    Image(systemName: "info.circle.fill")
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.primaryText)
-                        .accessibilityHidden(true)
-
-                    Text(LocalizationKeys.RentSpecial.mediationMinimumApplied.localized)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-
-                    Spacer()
-                }
+                ResultNote(text: note)
             }
         }
         .padding(theme.spacingL)

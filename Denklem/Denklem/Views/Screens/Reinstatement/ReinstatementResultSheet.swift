@@ -171,24 +171,6 @@ struct ReinstatementResultSheet: View {
                     value: breakdown.formattedTotalAmount,
                     isHighlighted: true
                 )
-
-                // Minimum Fee Note (if applied)
-                if breakdown.isMinimumApplied {
-                    Divider()
-                        .background(theme.outline.opacity(0.2))
-
-                    HStack(spacing: theme.spacingXS) {
-                        Image(systemName: "info.circle")
-                            .font(theme.caption)
-                            .foregroundStyle(theme.warning)
-                            .accessibilityHidden(true)
-
-                        Text(LocalizationKeys.Reinstatement.minimumFeeApplied.localized)
-                            .font(theme.caption)
-                            .foregroundStyle(theme.warning)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
             }
 
             Divider()
@@ -199,6 +181,14 @@ struct ReinstatementResultSheet: View {
                 label: LocalizationKeys.Result.tariffYear.localized,
                 value: "\(result.tariffYear.rawValue)"
             )
+
+            // Minimum Fee Applied indicator
+            if let note = result.minimumFeeNote {
+                Divider()
+                    .background(theme.outline.opacity(0.2))
+
+                ResultNote(text: note)
+            }
         }
         .padding(theme.spacingL)
         .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
@@ -330,8 +320,8 @@ extension ReinstatementResult {
                     lines.append("\(LocalizationKeys.Reinstatement.otherRights.localized): \(otherRights)")
                 }
                 lines.append("\(LocalizationKeys.Reinstatement.totalAmount.localized): \(breakdown.formattedTotalAmount)")
-                if breakdown.isMinimumApplied {
-                    lines.append(LocalizationKeys.Reinstatement.minimumFeeApplied.localized)
+                if let minimumFeeNote {
+                    lines.append(minimumFeeNote)
                 }
             }
             lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(tariffYear.rawValue)")

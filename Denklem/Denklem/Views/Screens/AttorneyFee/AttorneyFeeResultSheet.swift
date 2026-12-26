@@ -220,18 +220,7 @@ struct AttorneyFeeResultSheet: View {
                 Divider()
                     .background(theme.outline.opacity(0.2))
 
-                HStack {
-                    Image(systemName: "info.circle.fill")
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.primaryText)
-                        .accessibilityHidden(true)
-
-                    Text(LocalizationKeys.AttorneyFee.minimumFeeApplied.localized)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-
-                    Spacer()
-                }
+                ResultNote(text: LocalizationKeys.AttorneyFee.minimumFeeApplied.localized)
             }
         }
         .padding(theme.spacingL)

@@ -360,7 +360,6 @@ struct LocalizationKeys {
         static let totalFee = "reinstatement.total_fee"
         static let totalAmount = "reinstatement.total_amount"
         static let calculationBreakdown = "reinstatement.calculation_breakdown"
-        static let minimumFeeApplied = "reinstatement.minimum_fee_applied"
         
         // Legal References (localized)
         static let legalAgreementArticle = "reinstatement.legal_agreement_article"
@@ -422,8 +421,7 @@ struct LocalizationKeys {
         static let calculationMethod = "result.calculation_method"
         static let bracketTotal = "result.bracket_total"
         static let minimumFee = "result.minimum_fee"
-        static let minimumFeeApplied = "result.minimum_fee_applied"
-        static let bracketTotalApplied = "result.bracket_total_applied"
+        static let mediationMinimumAppliedFormat = "result.mediation_minimum_applied_format"
         static let firstTier = "result.first_tier"
         static let nextTier = "result.next_tier"
         static let aboveTier = "result.above_tier"
@@ -655,7 +653,6 @@ struct LocalizationKeys {
 
         // Minimum Fee Info
         static let attorneyMinimumApplied = "rent_special.attorney_minimum_applied"
-        static let mediationMinimumApplied = "rent_special.mediation_minimum_applied"
 
         // Legal References
         static let attorneyFeeLegalReference = "rent_special.attorney_fee_legal_reference"

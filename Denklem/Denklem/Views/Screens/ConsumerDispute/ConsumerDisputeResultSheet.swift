@@ -428,20 +428,11 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 19 + result.bracketSteps.count) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.border)
-                    HStack(spacing: theme.spacingXS) {
-                        Image(systemName: "info.circle.fill")
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.primaryText)
-                            .accessibilityHidden(true)
-                        Text(result.usedMinimumFee
-                             ? LocalizationKeys.Result.minimumFeeApplied.localized
-                             : LocalizationKeys.Result.bracketTotalApplied.localized)
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.textSecondary)
-                        Spacer()
+            if let note = result.minimumFeeNote {
+                revealRow(order: 19 + result.bracketSteps.count) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.border)
+                        ResultNote(text: note)
                     }
                 }
             }

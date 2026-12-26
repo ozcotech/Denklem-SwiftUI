@@ -8794,30 +8794,6 @@
         }
       }
     },
-    "reinstatement.minimum_fee_applied" : {
-      "comment" : "Reinstatement result - minimum fee applied note",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum fee applied"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimiarvode tillämpat"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum ücret uygulandı"
-          }
-        }
-      }
-    },
     "reinstatement.no_agreement_description" : {
       "comment" : "Reinstatement - no agreement case description",
       "extractionState" : "manual",
@@ -9826,30 +9802,6 @@
         }
       }
     },
-    "rent_special.mediation_minimum_applied" : {
-      "comment" : "Rent Special - mediation fee minimum applied info (Art. 7/7)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum mediation fee has been applied per Article 7/7."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimiarvode för medling har tillämpats enligt artikel 7/7."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Madde 7/7 gereği asgari arabuluculuk ücreti uygulanmıştır."
-          }
-        }
-      }
-    },
     "rent_special.picker_attorney_fee" : {
       "comment" : "Rent Special - segmented picker label for attorney fee",
       "extractionState" : "manual",
@@ -10062,30 +10014,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kademe Toplamı"
-          }
-        }
-      }
-    },
-    "result.bracket_total_applied" : {
-      "comment" : "result label - bracket total was applied",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bracket total applied"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Intervallsumma tillämpad"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kademe toplamı uygulandı"
           }
         }
       }
@@ -10354,6 +10282,30 @@
         }
       }
     },
+    "result.mediation_minimum_applied_format" : {
+      "comment" : "result note - minimum fee of the mediation tariff was applied, %@ = paragraph (7/6 or 7/7)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediation Fee Tariff Art. %@ (minimum fee) applied."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medlingsarvodets tariff art. %@ (minimiarvode) tillämpad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabuluculuk Asgari Ücret Tarifesi madde %@ uygulandı."
+          }
+        }
+      }
+    },
     "result.minimum_fee" : {
       "comment" : "result label - minimum fee threshold",
       "extractionState" : "manual",
@@ -10374,30 +10326,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Asgari Ücret"
-          }
-        }
-      }
-    },
-    "result.minimum_fee_applied" : {
-      "comment" : "result label - minimum fee was applied",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimum fee applied"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minimiarvode tillämpat"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Asgari ücret uygulandı"
           }
         }
       }
