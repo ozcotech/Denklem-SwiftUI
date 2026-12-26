@@ -83,8 +83,8 @@ struct DisputeCategoryView: View {
         .navigationDestination(isPresented: $viewModel.navigateToDisputeType) {
             MediationFeeView(selectedYear: viewModel.selectedYear)
         }
-        .sheet(isPresented: $viewModel.navigateToTimeCalculation) {
-            TimeCalculationSheet()
+        .navigationDestination(isPresented: $viewModel.navigateToTimeCalculation) {
+            TimeCalculationView()
         }
         .navigationDestination(isPresented: $viewModel.navigateToSMMCalculation) {
             SMMCalculationView()

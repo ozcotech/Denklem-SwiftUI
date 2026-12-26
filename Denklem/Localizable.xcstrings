@@ -490,6 +490,30 @@
         }
       }
     },
+    "a11y.hint.calendar" : {
+      "comment" : "Time calculation - tap on the date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens or closes the calendar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar eller stänger kalendern"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takvimi açar veya kapatır"
+          }
+        }
+      }
+    },
     "a11y.hint.checkbox" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -1018,6 +1042,30 @@
         }
       }
     },
+    "a11y.label.next_day" : {
+      "comment" : "Time calculation - arrow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nästa dag"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki gün"
+          }
+        }
+      }
+    },
     "a11y.label.next_result" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -1086,6 +1134,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Taraf sayısını artır"
+          }
+        }
+      }
+    },
+    "a11y.label.previous_day" : {
+      "comment" : "Time calculation - arrow",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Previous day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föregående dag"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önceki gün"
           }
         }
       }
@@ -6424,7 +6496,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Görev Tarihi"
+            "value" : "Görevlendirme Tarihi"
           }
         }
       }
@@ -13247,6 +13319,54 @@
         }
       }
     },
+    "time_calculation.day_left" : {
+      "comment" : "Time calculation - one day left",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld day left"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dag kvar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün kaldı"
+          }
+        }
+      }
+    },
+    "time_calculation.days_left" : {
+      "comment" : "Time calculation - days left",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld days left"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dagar kvar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld gün kaldı"
+          }
+        }
+      }
+    },
     "time_calculation.deadline" : {
       "comment" : "time calculation label",
       "extractionState" : "manual",
@@ -13266,7 +13386,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son Tarih"
+            "value" : "Süre Sonu"
           }
         }
       }
@@ -13319,6 +13439,30 @@
         }
       }
     },
+    "time_calculation.ended" : {
+      "comment" : "Time calculation - both ends have passed",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expired"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiden är ute"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre doldu"
+          }
+        }
+      }
+    },
     "time_calculation.extended_deadline" : {
       "comment" : "time calculation result",
       "extractionState" : "manual",
@@ -13338,7 +13482,103 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uzatılmış Son Tarih"
+            "value" : "Uzatma Sonu"
+          }
+        }
+      }
+    },
+    "time_calculation.extension" : {
+      "comment" : "Time calculation - legend of the calendar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlängning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzatma"
+          }
+        }
+      }
+    },
+    "time_calculation.extension_day_left" : {
+      "comment" : "Time calculation - one day of the extension left",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension: %lld day left"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlängning: %lld dag kvar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzatma: %lld gün kaldı"
+          }
+        }
+      }
+    },
+    "time_calculation.extension_days_left" : {
+      "comment" : "Time calculation - days of the extension left",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension: %lld days left"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlängning: %lld dagar kvar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzatma: %lld gün kaldı"
+          }
+        }
+      }
+    },
+    "time_calculation.extension_last_day" : {
+      "comment" : "Time calculation - last day of the extension is today",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension: last day"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlängning: sista dagen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uzatma: son gün"
           }
         }
       }
@@ -13367,6 +13607,54 @@
         }
       }
     },
+    "time_calculation.last_day" : {
+      "comment" : "Time calculation - last day is today",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last day today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sista dagen i dag"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün son gün"
+          }
+        }
+      }
+    },
+    "time_calculation.legal_basis" : {
+      "comment" : "Time calculation - law and article",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Law No. %1$@, Article %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lag nr %1$@, artikel %2$@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ sayılı Kanun, Madde %2$@"
+          }
+        }
+      }
+    },
     "time_calculation.neighbor_law" : {
       "comment" : "time calculation label",
       "extractionState" : "manual",
@@ -13387,6 +13675,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komşu Hukukundan Kaynaklanan Uyuşmazlıklar"
+          }
+        }
+      }
+    },
+    "time_calculation.normal_period" : {
+      "comment" : "Time calculation - legend of the calendar",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time limit"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidsfrist"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Süre"
+          }
+        }
+      }
+    },
+    "time_calculation.nth_week" : {
+      "comment" : "Time calculation - small text beside an end date",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "week %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vecka %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld. hafta"
           }
         }
       }
@@ -13463,6 +13799,54 @@
         }
       }
     },
+    "time_calculation.today" : {
+      "comment" : "Time calculation - button and legend",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün"
+          }
+        }
+      }
+    },
+    "time_calculation.today_nth_day" : {
+      "comment" : "Time calculation - mark on the time line",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today: day %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag: dag %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bugün: %lld. gün"
+          }
+        }
+      }
+    },
     "time_calculation.week" : {
       "comment" : "time calculation result",
       "extractionState" : "manual",
@@ -13507,6 +13891,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hafta"
+          }
+        }
+      }
+    },
+    "time_calculation.weeks_sum" : {
+      "comment" : "Time calculation - title of a card, time limit plus extension",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld + %2$lld weeks"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld + %2$lld veckor"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld + %2$lld hafta"
           }
         }
       }

@@ -25,6 +25,10 @@ extension View {
 extension Animation {
     /// Soft start and end, no bounce
     static let glassAppear: Animation = .smooth(duration: 0.4)
+
+    /// For a card that grows a lot, such as the one with the calendar: slower, the way is longer.
+    /// Used with `withAnimation`, so that the card and everything below it move together.
+    static let glassExpand: Animation = .smooth(duration: 0.6)
 }
 
 /// Blur, light scale and fade; a plain fade with Reduce Motion

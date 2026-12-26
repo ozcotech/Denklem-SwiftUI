@@ -154,6 +154,15 @@ struct LocalizationHelper {
         return formatter.string(from: date)
     }
     
+    /// Name of the weekday (e.g., "Pazartesi")
+    static func formatWeekday(_ date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = currentLocale
+        formatter.dateFormat = "EEEE"
+
+        return formatter.string(from: date)
+    }
+
     /// Formats date for export (consistent format)
     static func formatDateForExport(_ date: Date) -> String {
         let formatter = DateFormatter()

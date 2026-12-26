@@ -449,6 +449,20 @@ struct LocalizationKeys {
         static let condominiumLaw = "time_calculation.condominium_law"
         static let neighborLaw = "time_calculation.neighbor_law"
         static let agriculturalProduction = "time_calculation.agricultural_production"
+        static let weeksSum = "time_calculation.weeks_sum"
+        static let nthWeek = "time_calculation.nth_week"
+        static let dayLeft = "time_calculation.day_left"
+        static let daysLeft = "time_calculation.days_left"
+        static let lastDay = "time_calculation.last_day"
+        static let extensionDayLeft = "time_calculation.extension_day_left"
+        static let extensionDaysLeft = "time_calculation.extension_days_left"
+        static let extensionLastDay = "time_calculation.extension_last_day"
+        static let ended = "time_calculation.ended"
+        static let today = "time_calculation.today"
+        static let todayNthDay = "time_calculation.today_nth_day"
+        static let normalPeriod = "time_calculation.normal_period"
+        static let extensionPeriod = "time_calculation.extension"
+        static let legalBasis = "time_calculation.legal_basis"
         
         struct Result {
             static let week = "time_calculation.week"
@@ -752,6 +766,9 @@ struct LocalizationKeys {
         static let partyCountIncrease = "a11y.label.party_count_increase"
         static let fileCountDecrease = "a11y.label.file_count_decrease"
         static let fileCountIncrease = "a11y.label.file_count_increase"
+        static let previousDay = "a11y.label.previous_day"
+        static let nextDay = "a11y.label.next_day"
+        static let calendarHint = "a11y.hint.calendar"
     }
 
     // MARK: - Survey
