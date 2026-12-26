@@ -86,7 +86,7 @@ extension LawDocumentContent {
                 number: "8",
                 title: "Taraflarla görüşme ve iletişim kurulması",
                 paragraphs: [
-                    "Arabulucu, tarafların her biri ile ayrı ayrı veya birlikte görüşebilir ve iletişim kurabilir."
+                    "Arabulucu, tarafların her biri ile ayrı ayrı veya birlikte görüşebilir ve iletişim kurabilir. (…)"
                 ]
             ),
             LawArticle(
@@ -216,7 +216,7 @@ extension LawDocumentContent {
                     "Arabulucu, komisyon başkanlıklarına bildirilen listeden büro tarafından belirlenir. Ancak tarafların listede yer alan herhangi bir arabulucu üzerinde anlaşmaları hâlinde bu arabulucu görevlendirilir.",
                     "Başvuran taraf, kendisine ve elinde bulunması hâlinde karşı tarafa ait her türlü iletişim bilgisini arabuluculuk bürosuna verir. Büro, tarafların resmî kayıtlarda yer alan iletişim bilgilerini araştırmaya da yetkilidir. İlgili kurum ve kuruluşlar, büro tarafından talep edilen bilgi ve belgeleri vermekle yükümlüdür.",
                     "Taraflara ait iletişim bilgileri, görevlendirilen arabulucuya büro tarafından verilir. Arabulucu bu iletişim bilgilerini esas alır, ihtiyaç duyduğunda kendiliğinden araştırma da yapabilir. Elindeki bilgiler itibarıyla her türlü iletişim vasıtasını kullanarak görevlendirme konusunda tarafları bilgilendirir ve ilk toplantıya davet eder. Avukatı bulunsa bile asıl tarafı da bilgilendirir. Bilgilendirme ve davete ilişkin işlemlerini belgeye bağlar.",
-                    "Arabulucu, görevlendirmeyi yapan büronun yetkili olup olmadığını kendiliğinden dikkate alamaz. Karşı taraf en geç ilk toplantıda, yetkiye ilişkin belgeleri sunmak suretiyle arabuluculuk bürosunun yetkisine itiraz edebilir. Bu durumda arabulucu, dosyayı derhâl ilgili sulh hukuk mahkemesine gönderilmek üzere büroya teslim eder. Mahkeme, harç alınmaksızın dosya üzerinden yapacağı inceleme sonunda en geç bir hafta içinde yetkili büroyu kesin olarak karara bağlar ve dosyayı büroya iade eder.",
+                    "Arabulucu, görevlendirmeyi yapan büronun yetkili olup olmadığını kendiliğinden dikkate alamaz. Karşı taraf en geç ilk toplantıda, yetkiye ilişkin belgeleri sunmak suretiyle arabuluculuk bürosunun yetkisine itiraz edebilir. Bu durumda arabulucu, dosyayı derhâl ilgili sulh hukuk mahkemesine gönderilmek üzere büroya teslim eder. Mahkeme, harç alınmaksızın dosya üzerinden yapacağı inceleme sonunda en geç bir hafta içinde yetkili büroyu kesin olarak karara bağlar ve dosyayı büroya iade eder. Mahkeme kararı büro tarafından 11/2/1959 tarihli ve 7201 sayılı Tebligat Kanunu hükümleri uyarınca taraflara tebliğ edilir. Yetki itirazının reddi durumunda aynı arabulucu yeniden görevlendirilir ve dokuzuncu fıkrada belirtilen süreler yeni görevlendirme tarihinden başlar. Yetki itirazının kabulü durumunda ise kararın tebliğinden itibaren bir hafta içinde yetkili büroya başvurulabilir. Bu takdirde yetkisiz büroya başvurma tarihi yetkili büroya başvurma tarihi olarak kabul edilir. Yetkili büro, beşinci fıkra uyarınca arabulucu görevlendirir.",
                     "Arabulucu, yapılan başvuruyu görevlendirildiği tarihten itibaren üç hafta içinde sonuçlandırır. Bu süre zorunlu hâllerde arabulucu tarafından en fazla bir hafta uzatılabilir.",
                     "Arabulucu; taraflara ulaşılamaması veya taraflar katılmadığı için görüşme yapılamaması ya da tarafların anlaşması yahut tarafların anlaşamaması hâllerinde arabuluculuk faaliyetini sona erdirir ve son tutanağı düzenleyerek durumu derhâl arabuluculuk bürosuna bildirir.",
                     "Taraflardan birinin geçerli bir mazeret göstermeksizin ilk toplantıya katılmaması sebebiyle arabuluculuk faaliyetinin sona ermesi durumunda toplantıya katılmayan taraf, son tutanakta belirtilir ve bu taraf davada kısmen veya tamamen haklı çıksa bile karşı tarafın ödemekle yükümlü olduğu yargılama giderlerinin yarısından sorumlu tutulur. Ayrıca bu taraf lehine Avukatlık Asgari Ücret Tarifesine göre belirlenen vekâlet ücretinin yarısına hükmedilir. Her iki tarafın da ilk toplantıya katılmaması sebebiyle sona eren arabuluculuk faaliyeti üzerine açılacak davalarda tarafların yaptıkları yargılama giderleri kendi üzerlerinde bırakılır.",
@@ -224,7 +224,7 @@ extension LawDocumentContent {
                     "Arabuluculuk faaliyeti sonunda taraflara ulaşılamaması, taraflar katılmadığı için görüşme yapılamaması veya iki saatten az süren görüşmeler sonunda tarafların anlaşamamaları hâllerinde, iki saatlik ücret tutarı Tarifenin Birinci Kısmına göre Adalet Bakanlığı bütçesinden ödenir. İki saatten fazla süren görüşmeler sonunda tarafların anlaşamamaları hâlinde ise iki saati aşan kısma ilişkin ücret aksi kararlaştırılmadıkça taraflarca eşit şekilde uyuşmazlığın konusu dikkate alınarak Tarifenin Birinci Kısmına göre karşılanır. Adalet Bakanlığı bütçesinden ödenen ve taraflarca karşılanan arabuluculuk ücreti, yargılama giderlerinden sayılır.",
                     "Bu madde uyarınca arabuluculuk bürosu tarafından yapılması gereken zaruri giderler; arabuluculuk faaliyeti sonunda anlaşmaya varılması hâlinde anlaşma uyarınca taraflarca ödenmek, anlaşmaya varılamaması hâlinde ise ileride haksız çıkacak taraftan tahsil olunmak üzere Adalet Bakanlığı bütçesinden karşılanır.",
                     "Arabuluculuk bürosuna başvurulmasından son tutanağın düzenlendiği tarihe kadar geçen sürede zamanaşımı durur ve hak düşürücü süre işlemez.",
-                    "Dava açılmadan önce ihtiyati tedbir kararı verilmesi hâlinde 6100 sayılı Kanunun 397 nci maddesinin birinci fıkrasında, ihtiyati haciz kararı verilmesi hâlinde ise 9/6/1932 tarihli ve 2004 sayılı İcra ve İflas Kanununun 264 üncü maddesinin birinci fıkrasında düzenlenen dava açma süresi, arabuluculuk bürosuna başvurulmasından son tutanağın düzenlendiği tarihe kadar işlemez.",
+                    "Dava açılmadan önce ihtiyati tedbir kararı verilmesi hâlinde 6100 sayılı Kanunun 397 nci maddesinin birinci fıkrasında, ihtiyati haciz kararı verilmesi hâlinde ise 9/6/1932 tarihli ve 2004 sayılı İcra ve İflas Kanununun 264 üncü maddesinin birinci fıkrasında düzenlenen dava açma süresi, arabuluculuk bürosuna başvurulmasından son tutanağın düzenlendiği tarihe kadar işlemez. Arabuluculuk bürosuna başvurulmasından sonra, başvuran taraf aleyhine uyuşmazlık konusuyla ilgili olarak icra takibi yapılması durumunda, başvuran tarafın bu takibe karşı son tutanağın düzenlendiği tarihten itibaren iki hafta içinde 2004 sayılı Kanunun 72 nci maddesi uyarınca menfi tespit davası açması ve talep etmesi halinde 2004 sayılı Kanunun 72 nci maddesinin ikinci fıkrası hükmü uygulanır.",
                     "Arabuluculuk görüşmeleri, taraflarca aksi kararlaştırılmadıkça, arabulucuyu görevlendiren büronun bağlı bulunduğu adli yargı ilk derece mahkemesi adalet komisyonunun yetki alanı içinde yürütülür.",
                     "Özel kanunlarda tahkim veya başka bir alternatif uyuşmazlık çözüm yoluna başvurma zorunluluğunun olduğu veya tahkim sözleşmesinin bulunduğu hâllerde, dava şartı olarak arabuluculuğa ilişkin hükümler uygulanmaz.",
                     "İlgili kanunlarda dava şartı olarak arabuluculuğa ilişkin kabul edilen özel hükümler saklıdır.",
@@ -237,9 +237,9 @@ extension LawDocumentContent {
                 paragraphs: [
                     "(Ek:28/3/2023-7445/37 md.) Aşağıdaki uyuşmazlıklarda, dava açılmadan önce arabulucuya başvurulmuş olması dava şartıdır:\na) Kiralanan taşınmazların 2004 sayılı Kanuna göre ilamsız icra yoluyla tahliyesine ilişkin hükümler hariç olmak üzere, kira ilişkisinden kaynaklanan uyuşmazlıklar.\nb) Taşınır ve taşınmazların paylaştırılmasına ve ortaklığın giderilmesine ilişkin uyuşmazlıklar.\nc) 23/6/1965 tarihli ve 634 sayılı Kat Mülkiyeti Kanunundan kaynaklanan uyuşmazlıklar.\nç) Komşu hakkından kaynaklanan uyuşmazlıklar.",
                     "Arabuluculuk süreci sonunda tarafların anlaşması halinde anlaşma belgesi, taşınmazla ilgili olarak kanunlarda yer alan sınırlamalar ile usul ve esaslar gözetilmek suretiyle düzenlenir.",
-                    "Bu madde kapsamında düzenlenen anlaşma belgesinin icra edilebilirliğine ilişkin şerhin alınması zorunlu olup bu şerh taşınmazla ilgili anlaşma belgeleri bakımından taşınmazın bulunduğu yer, diğer anlaşma belgeleri bakımından ise arabulucunun görev yaptığı yer sulh hukuk mahkemesinden alınır.",
+                    "Bu madde kapsamında düzenlenen anlaşma belgesinin icra edilebilirliğine ilişkin şerhin alınması zorunlu olup bu şerh taşınmazla ilgili anlaşma belgeleri bakımından taşınmazın bulunduğu yer, diğer anlaşma belgeleri bakımından ise arabulucunun görev yaptığı yer sulh hukuk mahkemesinden alınır. Mahkeme taşınmazla ilgili anlaşma belgeleri bakımından yapacağı incelemede anlaşma içeriğini, arabuluculuğa ve cebri icraya elverişli olup olmadığı ve taşınmazla ilgili olarak kanunlarda yer alan sınırlamalar ile usul ve esaslara uyulup uyulmadığı yönünden denetler; bu kapsamda kurum veya kuruluşlardan bilgi veya belge talep edebilir ve gerektiğinde duruşma açabilir.",
                     "Anlaşma belgesinin icra edilebilirliğine ilişkin şerhin verilmesiyle ilgili diğer hususlar hakkında 18 inci madde hükmü uygulanır.",
-                    "(Ek:7/11/2024-7531/26 md.) Taşınmazın devrine veya taşınmaz üzerinde sınırlı ayni hak kurulmasına ilişkin anlaşma belgesinin taraflarından biri, icra edilebilirlik şerhi verilmesinden sonra tapu müdürlüğünden tescil talebinde bulunabilir."
+                    "(Ek:7/11/2024-7531/26 md.) Taşınmazın devrine veya taşınmaz üzerinde sınırlı ayni hak kurulmasına ilişkin anlaşma belgesinin taraflarından biri, icra edilebilirlik şerhi verilmesinden sonra tapu müdürlüğünden tescil talebinde bulunabilir. Tapu müdürlüğünce taşınmaza ilişkin mevzuatta öngörülen gerekli inceleme ve değerlendirme yapıldıktan sonra resmi senet düzenlenmeksizin tescil talebi yerine getirilir."
                 ]
             ),
             // ALTINCI BÖLÜM - Arabulucular Sicili
@@ -256,7 +256,7 @@ extension LawDocumentContent {
                 title: "Arabulucular siciline kayıt şartları",
                 paragraphs: [
                     "Sicile kayıt, ilgilinin Daire Başkanlığına yazılı olarak başvurması üzerine yapılır.",
-                    "Arabulucular siciline kaydedilebilmek için;\na) Türk vatandaşı olmak,\nb) Mesleğinde en az beş yıllık kıdeme sahip hukuk fakültesi mezunu olmak,\nc) Tam ehliyetli olmak,\nç) (Değişik: 12/10/2017-7036/25 md.) 5237 sayılı Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile; kasten işlenen bir suçtan dolayı bir yıldan fazla süreyle hapis cezasına ya da affa uğramış olsa bile belirli suçlardan mahkûm olmamak,\nd) (Ek: 5/6/2017-KHK-691/9 md.) Terör örgütleriyle iltisaklı veya irtibatlı olmamak,\ne) Arabuluculuk eğitimini tamamlamak ve mesleğinde yirmi yıl kıdeme sahip olanlar hariç Bakanlıkça yapılan yazılı sınavda başarılı olmak,\ngerekir.",
+                    "Arabulucular siciline kaydedilebilmek için;\na) Türk vatandaşı olmak,\nb) Mesleğinde en az beş yıllık kıdeme sahip hukuk fakültesi mezunu olmak,\nc) Tam ehliyetli olmak,\nç) (Değişik: 12/10/2017-7036/25 md.) 26/9/2004 tarihli ve 5237 sayılı Türk Ceza Kanununun 53 üncü maddesinde belirtilen süreler geçmiş olsa bile; kasten işlenen bir suçtan dolayı bir yıldan fazla süreyle hapis cezasına ya da affa uğramış olsa bile Devletin güvenliğine karşı suçlar, Anayasal düzene ve bu düzenin işleyişine karşı suçlar, zimmet, irtikâp, rüşvet, hırsızlık, dolandırıcılık, sahtecilik, güveni kötüye kullanma, hileli iflas, ihaleye fesat karıştırma, edimin ifasına fesat karıştırma, suçtan kaynaklanan malvarlığı değerlerini aklama veya kaçakçılık, gerçeğe aykırı bilirkişilik yapma, yalan tanıklık ve yalan yere yemin suçlarından mahkûm olmamak,\nd) (Ek: 5/6/2017-KHK-691/9 md.; Aynen kabul: 31/1/2018-7069/9 md.) Terör örgütleriyle iltisaklı veya irtibatlı olmamak,\ne) Arabuluculuk eğitimini tamamlamak ve mesleğinde yirmi yıl kıdeme sahip olanlar hariç Bakanlıkça yapılan yazılı (…) sınavda başarılı olmak,\ngerekir.",
                     "Arabulucu, sicile kayıt tarihinden itibaren faaliyetine başlayabilir.",
                     "(Ek: 12/10/2017-7036/25 md.) Daire Başkanlığı, sicile kayıtlı arabulucuları, görev yapmak istedikleri adli yargı ilk derece mahkemesi adalet komisyonlarına göre listeler ve listeleri ilgili komisyon başkanlıklarına gönderir. Bir arabulucu, en fazla üç komisyon listesine kaydolabilir."
                 ]
@@ -272,24 +272,92 @@ extension LawDocumentContent {
             ),
             // YEDİNCİ BÖLÜM - Arabuluculuk Eğitimi ve Eğitim Kuruluşları
             LawArticle(
-                number: "22-27",
-                title: "Arabuluculuk Eğitimi ve Eğitim Kuruluşları",
+                number: "22",
+                title: "Arabuluculuk eğitimi",
                 paragraphs: [
-                    "Arabuluculuk eğitimi, hukuk fakültesinin tamamlanmasından sonra alınan, arabuluculuk faaliyetinin yürütülmesiyle ilgili temel bilgileri, iletişim teknikleri, müzakere ve uyuşmazlık çözüm yöntemleri ve davranış psikolojisi ile yönetmelikte gösterilecek olan diğer teorik ve pratik bilgileri içeren eğitimi ifade eder.",
-                    "Arabuluculuk eğitimi, bünyesinde hukuk fakültesi bulunan üniversitelerin hukuk fakülteleri, Türkiye Barolar Birliği ve Türkiye Adalet Akademisi tarafından verilir. Bu kuruluşlar Bakanlıktan izin alarak eğitim verebilirler.",
-                    "Eğitim kuruluşları, eğitimlerini başarıyla tamamlayan kişilere arabuluculuk eğitimini tamamladıklarına dair bir belge verir.",
-                    "Eğitim kuruluşuna verilmiş olan izin, Kanunda belirtilen hallerde Bakanlığın talebi üzerine Kurul tarafından iptal edilir."
+                    "Arabuluculuk eğitimi, hukuk fakültesinin tamamlanmasından sonra alınan, arabuluculuk faaliyetinin yürütülmesiyle ilgili temel bilgileri, iletişim teknikleri, müzakere ve uyuşmazlık çözüm yöntemleri ve davranış psikolojisi ile yönetmelikte gösterilecek olan diğer teorik ve pratik bilgileri içeren eğitimi ifade eder."
+                ]
+            ),
+            LawArticle(
+                number: "23",
+                title: "Eğitim kuruluşlarına izin verilmesi",
+                paragraphs: [
+                    "Arabuluculuk eğitimi, bünyesinde hukuk fakültesi bulunan üniversitelerin hukuk fakülteleri, Türkiye Barolar Birliği ve Türkiye Adalet Akademisi tarafından verilir. Bu kuruluşlar Bakanlıktan izin alarak eğitim verebilirler. İzin verilen eğitim kuruluşlarının listesi elektronik ortamda yayımlanır.",
+                    "İzin için yazılı olarak başvurulur. Bu başvuruda eğitim programı, eğiticilerin sayısı ve uzmanlıkları ile eğitim kuruluşu veya eğitim programının finansman kaynakları hakkında gerekçeli bilgi verilir.",
+                    "Başvuruda sunulan belgelere dayalı olarak, eğitimin amacına ulaşacağı ve eğitim kuruluşlarında eğitim faaliyetinin devamlılığının sağlanacağı tespit edilirse, ilgili eğitim kuruluşuna en çok üç yıl için geçerli olmak üzere izin verilir."
+                ]
+            ),
+            LawArticle(
+                number: "24",
+                title: "İzin süresinin uzatılması",
+                paragraphs: [
+                    "Sicile kayıtlı olan bir eğitim kuruluşu kayıt süresinin bitiminden en erken bir yıl ve en geç üç ay önce, sicildeki kaydının geçerlilik süresinin uzatılmasını yazılı olarak talep edebilir. Eğitim kuruluşunun 26 ncı maddeye göre sunduğu raporlardan, arabuluculuk eğitiminin başarılı şekilde devam ettiğinin anlaşıldığı ve 27 nci maddede belirtilen sebeplerin bulunmadığı hâllerde, verilmiş bulunan iznin geçerlilik süresi her defasında üç yıl uzatılabilir. Eğitim kuruluşu, süresi içinde yaptığı başvuru hakkında karar verilinceye kadar listede kayıtlı kalır."
+                ]
+            ),
+            LawArticle(
+                number: "25",
+                title: "Arabuluculuk yetki belgesi",
+                paragraphs: [
+                    "Eğitim kuruluşları, eğitimlerini başarıyla tamamlayan kişilere arabuluculuk eğitimini tamamladıklarına dair bir belge verir."
+                ]
+            ),
+            LawArticle(
+                number: "26",
+                title: "Daire Başkanlığına bilgi verme yükümlülüğü",
+                paragraphs: [
+                    "Eğitim kuruluşları, her yıl ocak ayında bir önceki yıl içinde gerçekleştirdikleri eğitim faaliyetinin kapsamı, içeriği ve başarısı konusunda Daire Başkanlığına bir rapor sunar."
+                ]
+            ),
+            LawArticle(
+                number: "27",
+                title: "Eğitim kuruluşuna verilen iznin iptali",
+                paragraphs: [
+                    "Aşağıdaki hâllerde eğitim kuruluşuna verilmiş olan izin, Bakanlığın talebi üzerine Kurul tarafından iptal edilir:\na) İzin verilebilmesi için aranan şartlardan birinin ortadan kalkmış veya mevcut olmadığının tespit edilmiş olması.\nb) Eğitimin yeterli şekilde verilememesi.\nc) Arabuluculuk yetki belgelerinin düzenlenmesinde sahtecilik veya önemli hatalar yapılması.\nç) 26 ncı maddedeki rapor verme yükümlülüğünün yapılan ihtara rağmen yerine getirilmemesi.\nd) Eğitim faaliyetinin devamlılığının sağlanmadığının tespit edilmesi."
                 ]
             ),
             // SEKİZİNCİ BÖLÜM - Kuruluş ve Görevler
             LawArticle(
-                number: "28-32",
-                title: "Kuruluş ve Görevler",
+                number: "28",
+                title: "Kuruluş ve teşkilat",
                 paragraphs: [
-                    "Bu Kanunda belirtilen görevleri yerine getirmek üzere, Genel Müdürlük bünyesinde Daire Başkanlığı kurulur. Arabuluculuk hizmetlerine ilişkin olarak bu Kanunda belirtilen görevleri yerine getirmek üzere, Bakanlık bünyesinde Arabuluculuk Kurulu oluşturulur.",
-                    "Arabuluculuğa başvuranları bilgilendirmek, arabulucuları görevlendirmek ve kanunla verilen diğer görevleri yerine getirmek üzere Bakanlık tarafından uygun görülen adliyelerde arabuluculuk büroları kurulur.",
-                    "Daire Başkanlığının görevleri arasında arabuluculuk hizmetlerinin düzenli ve verimli olarak yürütülmesini sağlamak, arabuluculukla ilgili yayın yapmak, arabulucu sicilini tutmak ve Yıllık Arabuluculuk Asgari Ücret Tarifesini hazırlamak yer alır.",
-                    "Kurulun görevleri arasında arabuluculuk hizmetlerine ilişkin temel ilkeler ile arabuluculuk meslek kurallarını belirlemek, eğitime ilişkin standartları tespit etmek ve Arabuluculuk Asgari Ücret Tarifesini onaylamak yer alır."
+                    "Bu Kanunda belirtilen görevleri yerine getirmek üzere, Genel Müdürlük bünyesinde Daire Başkanlığı kurulur.",
+                    "Arabuluculuk hizmetlerine ilişkin olarak bu Kanunda belirtilen görevleri yerine getirmek üzere, Bakanlık bünyesinde Arabuluculuk Kurulu oluşturulur.",
+                    "(Ek: 12/10/2017-7036/26 md.) Arabuluculuğa başvuranları bilgilendirmek, arabulucuları görevlendirmek ve kanunla verilen diğer görevleri yerine getirmek üzere Bakanlık tarafından uygun görülen adliyelerde arabuluculuk büroları kurulur. Adli yargı ilk derece mahkemesi adalet komisyonu tarafından, münhasıran bu bürolarda çalışmak üzere bir yazı işleri müdürü ile yeteri kadar personel görevlendirilir. Arabuluculuk büroları, Hâkimler ve Savcılar Kurulu tarafından belirlenen sulh hukuk hâkiminin gözetim ve denetimi altında görev yapar. Arabuluculuk bürosu kurulmayan yerlerde bu büroların görevi, adli yargı ilk derece mahkemesi adalet komisyonunca görevlendirilen sulh hukuk mahkemesi yazı işleri müdürlüğü tarafından ilgili hâkimin gözetim ve denetimi altında yerine getirilir."
+                ]
+            ),
+            LawArticle(
+                number: "29",
+                title: "Daire Başkanlığı",
+                paragraphs: [
+                    "Daire Başkanlığı, bir daire başkanı, yeteri kadar tetkik hâkimi ve diğer personelden oluşur."
+                ]
+            ),
+            LawArticle(
+                number: "30",
+                title: "Daire Başkanlığının görevleri",
+                paragraphs: [
+                    "Daire Başkanlığının görevleri şunlardır:\na) Arabuluculuk hizmetlerinin düzenli ve verimli olarak yürütülmesini sağlamak.\nb) Arabuluculukla ilgili yayın yapmak, bu konudaki bilimsel çalışmaları teşvik etmek ve desteklemek.\nc) Kurulun çalışması ile ilgili her türlü karar ve işlemi yürütmek ve görevleri ile ilgili bakanlık, diğer kamu kurum ve kuruluşları, üniversiteler, kamu kurumu niteliğindeki meslek kuruluşları, kamu yararına çalışan vakıf ve dernekler ile uygun görülen gönüllü gerçek ve tüzel kişilerle işbirliği yapmak.\nç) Arabuluculuk kurumunun tanıtımını yapmak, bu konuda kamuoyunu bilgilendirmek, ulusal ve uluslararası kongre, sempozyum ve seminer gibi bilimsel organizasyonları düzenlemek veya desteklemek.\nd) Ülke genelinde arabuluculuk uygulamalarını izlemek, ilgili istatistikleri tutmak ve yayımlamak.\ne) Arabuluculuk eğitimi verecek kuruluşlar tarafından bu amaçla yapılan başvuru ile sicildeki kaydın geçerlilik süresinin uzatılması talebinin karara bağlanmasını Bakanlığın onayına sunmak, arabuluculuk eğitimi verecek eğitim kuruluşlarını listelemek ve elektronik ortamda yayımlamak.\nf) Arabulucu sicilini tutmak, sicile kayıt taleplerini karara bağlamak, 21 inci maddenin birinci ve üçüncü fıkraları kapsamında arabulucunun sicilden silinmesine karar vermek ve bu sicilde yer alan kişilere ilişkin bilgileri elektronik ortamda duyurmak.\ng) Arabulucular tarafından arabuluculuk faaliyeti sonunda düzenlenen son tutanakların kayıtlarını tutmak ve birer örneklerini saklamak.\nğ) Görev alanına giren kanun ve düzenleyici işlemler hakkında inceleme ve araştırma yaparak Genel Müdürlüğe öneride bulunmak.\nh) Yıllık faaliyet raporunu ve izleyen yıl faaliyet planını hazırlayarak Kurulun bilgisine sunmak.\nı) Yıllık Arabuluculuk Asgari Ücret Tarifesini hazırlamak."
+                ]
+            ),
+            LawArticle(
+                number: "31",
+                title: "Kurul",
+                paragraphs: [
+                    "Kurul aşağıdaki üyelerden oluşur:\na) Hukuk İşleri Genel Müdürü.\nb) Daire Başkanı.\nc) Hâkimler ve Savcılar Kurulu tarafından hukuk mahkemelerinde görev yapmakta olan birinci sınıfa ayrılmış hâkimler arasından seçilecek iki hâkim.\nç) Türkiye Barolar Birliğinden üç temsilci.\nd) Türkiye Noterler Birliğinden bir temsilci.\ne) Yükseköğretim Kurulu tarafından seçilen özel hukuk alanından bir öğretim üyesi.\nf) Adalet Bakanı tarafından seçilecek üç arabulucu.\ng) Türkiye Odalar ve Borsalar Birliğinden bir temsilci.\nğ) (Ek: 12/10/2017-7036/27 md.) Kendisine mensup işçi sayısı en çok olan üç işçi sendikaları konfederasyonunca seçilecek birer temsilci.\nh) (Ek: 12/10/2017-7036/27 md.) En çok işveren mensubu olan işveren sendikaları konfederasyonunca seçilecek bir temsilci.\nı) Türkiye Esnaf ve Sanatkarları Konfederasyonundan bir temsilci.\ni) Türkiye Adalet Akademisi Eğitim Merkezi Başkanı.",
+                    "Başkan ihtiyaca göre Kurul toplantılarına uzman kişileri çağırabilir.",
+                    "Kurul başkanı Genel Müdürdür. Genel Müdürün bulunmadığı toplantılarda Başkanlık görevi Daire Başkanı tarafından yerine getirilir.",
+                    "Kurul, mart ve eylül aylarında olmak üzere yılda en az iki kez toplanır. Ayrıca, Başkanın veya en az beş üyenin talebiyle Kurul her zaman toplantıya çağrılabilir.",
+                    "Kurul üye tam sayısının salt çoğunluğu ile karar alır. Mazeretsiz olarak art arda iki toplantıya katılmayan üyenin üyeliği düşer.",
+                    "Kurulun Bakanlık dışından görevlendirilen üyelerinin görev süresi üç yıldır. Görev süresi dolan üyeler yeniden görevlendirilebilir.",
+                    "Başka yerden katılan Kurul üyelerinin gündelik, yol gideri, konaklama ve diğer zorunlu giderleri 10/2/1954 tarihli ve 6245 sayılı Harcırah Kanunu hükümlerine göre Bakanlıkça karşılanır.",
+                    "Kurulun çalışma usul ve esasları yönetmelikle düzenlenir."
+                ]
+            ),
+            LawArticle(
+                number: "32",
+                title: "Kurulun görevleri",
+                paragraphs: [
+                    "Kurulun görevleri şunlardır:\na) Arabuluculuk hizmetlerine ilişkin temel ilkeler ile arabuluculuk meslek kurallarını belirlemek.\nb) Arabuluculuk eğitimine ve bu eğitimin sonunda yapılacak olan sınava ilişkin temel ilke ve standartları tespit etmek.\nc) Arabulucuların denetimine ilişkin kuralları belirlemek.\nç) Bu Kanuna göre çıkarılması gereken ve Genel Müdürlük tarafından hazırlanan yönetmelik taslaklarına, gerekirse değişiklik yaparak son şeklini vermek.\nd) Eğitim kuruluşlarının eğitim izinlerini iptal etmek.\ne) 21 inci maddenin ikinci fıkrası kapsamında arabulucunun sicilden silinmesine karar vermek.\nf) Arabulucuların ödeyecekleri sicile kayıt aidatını ve yıllık aidatları tespit etmek.\ng) Arabuluculuk Asgari Ücret Tarifesini gerekiyorsa değişiklik yapmak suretiyle onaylamak.\nğ) Daire Başkanlığı tarafından yürütülecek faaliyetlerin etkinliğini artırmak üzere tavsiyelerde bulunmak.\nh) Daire Başkanlığının yıllık faaliyet raporu ve plânı hakkında görüş bildirmek.\nı) Daire Başkanlığının faaliyet planında yer alan konularla ilgili kurum ve kuruluşların uygulamaya sağlayabileceği katkıları belirlemek."
                 ]
             ),
             // DOKUZUNCU BÖLÜM - Ceza Hükümleri
@@ -303,12 +371,25 @@ extension LawDocumentContent {
             ),
             // ONUNCU BÖLÜM - Son ve Geçici Hükümler
             LawArticle(
-                number: "34-36",
-                title: "Kadrolar, Değiştirilen hükümler ve Yönetmelikler",
+                number: "34",
+                title: "Kadrolar",
                 paragraphs: [
-                    "Ekli listelerde yer alan kadrolar ihdas edilerek 190 sayılı Genel Kadro ve Usulü Hakkında Kanun Hükmünde Kararnameye ekli cetvellerin Adalet Bakanlığına ait bölümlerine eklenmiştir.",
-                    "1136 sayılı Avukatlık Kanununun 12 nci maddesinin birinci fıkrasının (d) bendine \"Hakemlik\" ibaresinden sonra gelmek üzere \"arabuluculuk,\" ibaresi eklenmiştir.",
-                    "Arabuluculuk eğitimi verecek kuruluşların denetlenmesi ile eğitimin süresi, içeriği ve standartları, yapılacak olan yazılı sınavın ilke ve kurallarının belirlenmesi, arabulucular sicilinin düzenlenmesi ve arabulucularda aranacak koşullar, arabulucuların denetlenmesi ve izlenmesi ile bu Kanunun uygulanmasını gösteren diğer hususlar, Bakanlıkça çıkarılacak yönetmeliklerle düzenlenir."
+                    "Ekli (1) ve (2) sayılı listelerde yer alan kadrolar ihdas edilerek 13/12/1983 tarihli ve 190 sayılı Genel Kadro ve Usulü Hakkında Kanun Hükmünde Kararnameye ekli (I) ve (II) sayılı cetvellerin Adalet Bakanlığına ait bölümlerine eklenmiştir."
+                ]
+            ),
+            LawArticle(
+                number: "35",
+                title: "Değiştirilen hükümler",
+                paragraphs: [
+                    "19/3/1969 tarihli ve 1136 sayılı Avukatlık Kanununun 12 nci maddesinin birinci fıkrasının (d) bendine \"Hakemlik\" ibaresinden sonra gelmek üzere \"arabuluculuk,\" ibaresi eklenmiştir.",
+                    "12/1/2011 tarihli ve 6100 sayılı Hukuk Muhakemeleri Kanununun;\na) 137 nci maddesinin birinci fıkrasına \"sulhe\" ibaresinden sonra gelmek üzere \"veya arabuluculuğa\" ibaresi,\nb) 140 ıncı maddesinin ikinci fıkrasına \"sulhe\" ibaresinden sonra gelmek üzere \"veya arabuluculuğa\", üçüncü fıkrasına \"sulh\" ibaresinden sonra gelmek üzere \"veya arabuluculuk\" ibaresi,\nc) 320 nci maddesinin ikinci fıkrasına \"tarafları sulhe\" ibaresinden sonra gelmek üzere \"veya arabuluculuğa\" ibaresi,\neklenmiştir."
+                ]
+            ),
+            LawArticle(
+                number: "36",
+                title: "Yönetmelikler",
+                paragraphs: [
+                    "Arabuluculuk eğitimi verecek kuruluşların denetlenmesi ile eğitimin süresi, içeriği ve standartları, yapılacak olan yazılı (…) sınavın ilke ve kurallarının belirlenmesi, arabulucular sicilinin düzenlenmesi ve arabulucularda aranacak koşullar, arabulucuların denetlenmesi ve izlenmesi ile bu Kanunun uygulanmasını gösteren diğer hususlar, Bakanlıkça çıkarılacak yönetmeliklerle düzenlenir."
                 ]
             ),
             LawArticle(
@@ -316,9 +397,9 @@ extension LawDocumentContent {
                 title: "Geçiş hükümleri",
                 paragraphs: [
                     "Bu Kanunun yayımı tarihinden itibaren iki ay içinde kuruluş ve teşkilatlanma tamamlanır.",
-                    "Bu Kanunun 31 inci maddesinde öngörülen kurum ve kuruluşlar, Kurulda görev yapacak temsilcileri Kanunun yayımı tarihinden itibaren iki ay içinde Genel Müdürlüğe bildirirler.",
-                    "Arabulucu yerine ilgili kurumlardan bildirilen temsilcilerin Kuruldaki görev süresi bir yıldır.",
-                    "Birinci fıkrada belirtilen kuruluş ve teşkilatlanmanın tamamlanmasından itibaren üç ay içinde Kurul toplanır."
+                    "Bu Kanunun 31 inci maddesinde öngörülen kurum ve kuruluşlar, Kurulda görev yapacak temsilcileri Kanunun yayımı tarihinden itibaren iki ay içinde Genel Müdürlüğe bildirirler. İlk üç yıl için Adalet Bakanı tarafından seçilecek üç arabulucu yerine 31 inci maddenin birinci fıkrasının (ç), (g) ve (ğ) bentlerindeki kurumlar birer fazla temsilci bildirirler.",
+                    "Arabulucu yerine ilgili kurumlardan bildirilen temsilcilerin Kuruldaki görev süresi bir yıldır. Adalet Bakanlığı tarafından bu sürenin sonunda seçilecek üç arabulucu ismi Kurula bildirilir. Bu şekilde seçimi yapılan arabulucular yerlerine atandıkları Kurul üyelerinin görev sürelerini tamamlarlar.",
+                    "Birinci fıkrada belirtilen kuruluş ve teşkilatlanmanın tamamlanmasından itibaren üç ay içinde Kurul toplanır. Kurulun ilk toplantı tarihi, Kurul üyeleri bakımından üç yıllık görev süresinin başlangıcı olarak kabul edilir."
                 ]
             ),
             LawArticle(
