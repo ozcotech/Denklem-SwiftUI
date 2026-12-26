@@ -111,13 +111,12 @@ final class AttorneyFeeViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    // Any change to a calculation parameter invalidates the displayed result,
-    // otherwise a result from a previous selection (e.g. 2026) stays on screen
-    // after the user switches to another year (e.g. 2025).
+    // Tapped answers (tariff year, court) update a fee on the screen,
+    // every other change hides it.
 
     /// Selected attorney fee tariff year (independent of the mediation tariff year)
     @Published var selectedYear: AttorneyFeeTariffYear {
-        didSet { if oldValue != selectedYear { invalidateResult() } }
+        didSet { if oldValue != selectedYear { updateResult() } }
     }
 
     /// Selected dispute type (Monetary/Non-Monetary)
@@ -137,7 +136,7 @@ final class AttorneyFeeViewModel: ObservableObject {
 
     /// Selected court type (for non-monetary agreement)
     @Published var selectedCourtType: AttorneyFeeConstants.CourtType? {
-        didSet { if oldValue != selectedCourtType { invalidateResult() } }
+        didSet { if oldValue != selectedCourtType { updateResult() } }
     }
 
     /// Show result sheet
@@ -344,6 +343,14 @@ final class AttorneyFeeViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        if hadResult, isCalculateButtonEnabled { calculate() }
+    }
 
     /// Hides a result or an error that no longer matches the answers
     private func invalidateResult() {

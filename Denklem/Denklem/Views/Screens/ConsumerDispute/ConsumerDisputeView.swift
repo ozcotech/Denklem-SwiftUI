@@ -4,12 +4,17 @@
 //
 //  Created by ozkan on 13.05.2026.
 //
-//  Input screen for the Consumer Dispute mediation fee calculation.
-//  Year + Settlement amount + Payment responsibility (3-way Menu) → Calculate → Result Sheet.
-//
 
 import SwiftUI
 
+// MARK: - Focused Field Enum
+enum ConsumerDisputeFocusedField: Hashable {
+    case amount
+}
+
+// MARK: - Consumer Dispute View
+/// Screen for the mediation fee of consumer disputes: one card with the questions, the Calculate
+/// button and the fee below it. A tap on the fee opens the details with who pays what.
 @available(iOS 26.0, *)
 struct ConsumerDisputeView: View {
 
@@ -18,12 +23,10 @@ struct ConsumerDisputeView: View {
     @StateObject private var viewModel: ConsumerDisputeViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
-    @FocusState private var amountFieldFocused: Bool
+    @FocusState private var focusedField: ConsumerDisputeFocusedField?
 
-    // MARK: - Init
+    // MARK: - Initialization
 
     init(selectedYear: TariffYear) {
         _viewModel = StateObject(wrappedValue: ConsumerDisputeViewModel(selectedYear: selectedYear))
@@ -32,39 +35,60 @@ struct ConsumerDisputeView: View {
     // MARK: - Body
 
     var body: some View {
+        // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ScrollView {
-            VStack(spacing: theme.spacingL) {
-                yearPickerSection
-                amountInputSection
-                payerMenuSection
+        FormScreen(focus: $focusedField, firstField: .amount, onEditingBegan: {
+            viewModel.calculationResult = nil
+        }) { proxy in
+            formCard
 
-                if let message = viewModel.errorMessage {
-                    ErrorBannerView(message: message)
-                }
-
-                calculateButton
-
-                if let result = viewModel.calculationResult {
-                    inlineResultCard(result: result)
-                        .glassAppear()
-                }
-
-                Spacer(minLength: 0)
+            if let errorMessage = viewModel.errorMessage {
+                ErrorBannerView(message: errorMessage)
             }
-            .padding(.horizontal, theme.spacingM)
-            .padding(.top, theme.spacingM)
-            .padding(.bottom, theme.spacingXXL)
+
+            FormCalculateButton(
+                isCalculating: viewModel.isLoading,
+                isEnabled: viewModel.canCalculate
+            ) {
+                focusedField = nil
+                viewModel.calculate()
+                if viewModel.calculationResult != nil {
+                    proxy.revealFeeResult()
+                }
+            } onIncomplete: {
+                focusedField = nil
+                viewModel.markMissingAnswers()
+                FormMissingMark.announce([LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized])
+            }
+            .id("calculate")
+
+            if let result = viewModel.calculationResult {
+                FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.totalFee) {
+                    viewModel.showResults = true
+                }
+                .id("feeResult")
+                .glassAppear()
+            }
         }
-        .scrollDismissesKeyboard(.interactively)
-        .contentShape(Rectangle())
-        .onTapGesture { amountFieldFocused = false }
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                YearToolbarMenu(
+                    availableYears: viewModel.availableYears,
+                    selectedYear: viewModel.selectedYear,
+                    onYearSelected: { viewModel.selectedYear = $0 }
+                )
+            }
+        }
+        .tabBarGrass()
         .animatedBackground()
-        .sheet(isPresented: $viewModel.showResults) {
+        .sheet(isPresented: $viewModel.showResults, onDismiss: {
+            focusedField = nil
+        }) {
             if let result = viewModel.calculationResult {
                 ConsumerDisputeResultSheet(result: result)
             }
@@ -74,131 +98,44 @@ struct ConsumerDisputeView: View {
                 AccessibilityNotification.Announcement(msg).post()
             }
         }
-        .onChange(of: viewModel.calculationResult != nil) { _, hasResult in
-            // Announce the freshly-calculated total so VoiceOver users don't have to
-            // hunt for the inline result card that just slid in below the Calculate button.
-            // (Result is always cleared to nil before any recalculation, so this fires on every fresh calc.)
-            if hasResult, let result = viewModel.calculationResult {
-                let msg = "\(LocalizationKeys.Result.mediationFee.localized): \(LocalizationHelper.formatCurrency(result.totalFee))"
-                AccessibilityNotification.Announcement(msg).post()
-            }
-        }
-        .onDisappear { amountFieldFocused = false }
     }
 
-    // MARK: - Year Picker
+    // MARK: - Form
 
-    private var yearPickerSection: some View {
-        YearPickerSection(
-            availableYears: viewModel.availableYears,
-            selectedYear: viewModel.selectedYear,
-            onYearSelected: { newYear in
-                viewModel.selectedYear = newYear
-                // Recalculation requires a re-tap; clear stale result so it doesn't mislead.
-                viewModel.calculationResult = nil
+    private var formCard: some View {
+        FormCard {
+            FormRow(label: LocalizationKeys.ConsumerDispute.payerLabel.localized, isFirst: true) {
+                FormSegmentedControl(selection: $viewModel.paymentResponsibility,
+                                     options: PaymentResponsibility.allCases) { $0.shortName }
             }
-        )
-    }
 
-    // MARK: - Amount Input Section
-
-    private var amountInputSection: some View {
-        VStack(alignment: .leading, spacing: theme.spacingXS) {
-            Text(LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized)
-                .font(theme.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityAddTraits(.isHeader)
-
-            InputField(
-                LocalizationKeys.Input.Placeholder.amount.localized,
-                text: $viewModel.amountText,
-                focus: $amountFieldFocused,
-                equals: true,
-                accessibilityLabel: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
-            )
-            .onChange(of: viewModel.amountText) { oldValue, _ in
-                viewModel.formatAmountInput(previous: oldValue)
-                // Editing invalidates any previous result; clear it so the inline card doesn't lie.
-                if viewModel.calculationResult != nil {
-                    viewModel.calculationResult = nil
+            FormRow(label: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized) {
+                FormAmountField(
+                    text: $viewModel.amountText,
+                    focus: $focusedField,
+                    focusValue: .amount,
+                    accessibilityLabel: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized,
+                    missingMark: viewModel.isAmountMissing
+                        ? FormMissingMark(attempts: viewModel.incompleteAttempts)
+                        : nil
+                )
+                .onChange(of: viewModel.amountText) { oldValue, _ in
+                    viewModel.formatAmountInput(previous: oldValue)
                 }
             }
         }
     }
+}
 
-    // MARK: - Payer Menu Section
+// MARK: - Short Name
 
-    private var payerMenuSection: some View {
-        VStack(alignment: .leading, spacing: theme.spacingXS) {
-            Text(LocalizationKeys.ConsumerDispute.payerLabel.localized)
-                .font(theme.footnote)
-                .fontWeight(.medium)
-                .foregroundStyle(theme.textSecondary)
-                .accessibilityAddTraits(.isHeader)
+private extension PaymentResponsibility {
 
-            Menu {
-                ForEach(PaymentResponsibility.allCases) { option in
-                    Button {
-                        viewModel.paymentResponsibility = option
-                        // Switching the payer changes the result; clear the stale inline card.
-                        viewModel.calculationResult = nil
-                    } label: {
-                        HStack {
-                            Text(option.displayName)
-                            if viewModel.paymentResponsibility == option {
-                                Image(systemName: "checkmark")
-                            }
-                        }
-                    }
-                }
-            } label: {
-                HStack(spacing: theme.spacingXS) {
-                    Text(viewModel.paymentResponsibility.displayName)
-                        .font(theme.subheadline)
-                        .fontWeight(.medium)
-                        .menuText()
-
-                    Spacer()
-
-                    Image(systemName: "chevron.up.chevron.down")
-                        .font(.caption2)
-                        .menuText()
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, theme.spacingM)
-                .padding(.vertical, theme.spacingM)
-                .frame(maxWidth: .infinity)
-                .frame(height: theme.buttonHeight)
-                .contentShape(Rectangle())
-                .glassEffect(isAnimatedBackground ? .clear : .regular)
-            }
-            .accessibilityLabel(LocalizationKeys.ConsumerDispute.payerLabel.localized)
-            .accessibilityValue(viewModel.paymentResponsibility.displayName)
-            .accessibilityHint(LocalizationKeys.Accessibility.consumerDisputePayerMenuHint.localized)
-        }
-    }
-
-    // MARK: - Calculate Button
-
-    private var calculateButton: some View {
-        CalculateButton(
-            buttonText: viewModel.calculateButtonText,
-            isCalculating: viewModel.isLoading,
-            isEnabled: viewModel.canCalculate
-        ) {
-            amountFieldFocused = false
-            viewModel.calculate()
-        }
-    }
-
-    // MARK: - Inline Result
-
-    private func inlineResultCard(result: ConsumerDisputeResult) -> some View {
-        InlineFeeResult(title: LocalizationKeys.Result.mediationFee.localized,
-                        amount: result.totalFee) {
-            viewModel.showResults = true
+    /// "Satıcı (Karşı Taraf)" is too long for one of three parts beside each other
+    var shortName: String {
+        switch self {
+        case .consumer, .equal: return displayName
+        case .seller: return LocalizationKeys.ConsumerDispute.payerSellerShort.localized
         }
     }
 }

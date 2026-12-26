@@ -63,15 +63,13 @@ final class TenancyFormTests: XCTestCase {
         XCTAssertEqual(marks(form), [false, false, false])
     }
 
-    /// Every change of an answer hides the fee: it would belong to the old answers
+    /// Typed amounts and answers that bring other questions hide the fee
     func testChangedAnswerHidesTheFee() {
         let changes: [(String, (TenancySelectionViewModel) -> Void)] = [
             ("eviction amount", { $0.evictionAmountText = "200.000" }),
             ("determination amount", { $0.determinationAmountText = "200.000" }),
             ("eviction", { $0.toggleEviction() }),
-            ("determination", { $0.toggleDetermination() }),
-            ("fee", { $0.selectedFeeMode = .attorneyFee }),
-            ("year", { $0.selectedYear = .year2025 })
+            ("determination", { $0.toggleDetermination() })
         ]
         for (name, change) in changes {
             let form = makeForm(eviction: "600.000", determination: "300.000")
@@ -111,6 +109,56 @@ final class TenancyFormTests: XCTestCase {
                 XCTAssertEqual(court.courtFeeNote == LocalizationKeys.RentSpecial.attorneyCourtFeeNote.localized,
                                isOneQuarterMore, "\(year) \(amount)")
                 XCTAssertTrue(court.courtFeeNote.contains("16/2-a"), court.courtFeeNote)
+            }
+        }
+    }
+
+    /// The year updates the fee on the screen: always the fees of a new form
+    func testYearUpdatesTheFee() {
+        func fees(_ form: TenancySelectionViewModel) -> [Double] { form.inlineFees.map(\.amount) }
+        func newForm(_ mode: TenancyCalculationConstants.TenancyFeeMode) -> TenancySelectionViewModel {
+            let form = makeForm(eviction: "600.000", determination: "300.000")
+            form.selectedFeeMode = mode
+            return form
+        }
+        let mediation = newForm(.mediationFee)
+        mediation.calculate()
+        for year in [TariffYear.year2025, .year2026] {
+            mediation.selectedYear = year
+            let expected = newForm(.mediationFee)
+            expected.selectedYear = year
+            XCTAssertFalse(expected.hasResult)
+            expected.calculate()
+            XCTAssertEqual(fees(mediation), fees(expected), "\(year)")
+            XCTAssertEqual(fees(mediation).count, 1)
+        }
+        let attorney = newForm(.attorneyFee)
+        attorney.calculate()
+        for year in AttorneyFeeTariffYear.allCases {
+            attorney.selectedAttorneyYear = year
+            let expected = newForm(.attorneyFee)
+            expected.selectedAttorneyYear = year
+            expected.calculate()
+            XCTAssertEqual(fees(attorney), fees(expected), "\(year)")
+            XCTAssertEqual(fees(attorney).count, 2)
+        }
+    }
+
+    /// Mediation and attorney fee need the same answers: the other fee is there at once, never both
+    func testKindOfFeeUpdatesTheFee() {
+        for (eviction, determination) in [("600.000", nil), (nil, "300.000"), ("600.000", "300.000")] as [(String?, String?)] {
+            let form = makeForm(eviction: eviction, determination: determination)
+            form.calculate()
+            for mode in [TenancyCalculationConstants.TenancyFeeMode.attorneyFee, .mediationFee, .attorneyFee] {
+                form.selectedFeeMode = mode
+                let expected = makeForm(eviction: eviction, determination: determination)
+                expected.selectedFeeMode = mode
+                expected.calculate()
+                XCTAssertTrue(expected.hasResult)
+                XCTAssertEqual(form.inlineFees.map(\.amount), expected.inlineFees.map(\.amount), "\(mode)")
+                XCTAssertEqual(form.inlineFees.map(\.title), expected.inlineFees.map(\.title), "\(mode)")
+                XCTAssertEqual(form.attorneyCalculationResult != nil, mode == .attorneyFee)
+                XCTAssertEqual(form.mediationCalculationResult != nil, mode == .mediationFee)
             }
         }
     }

@@ -18,22 +18,32 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     // MARK: - Inputs
 
+    // Tapped answers (tariff year, payer) update a fee on the screen,
+    // every other change hides it.
+
     /// Tariff year selected by the user
-    @Published var selectedYear: TariffYear
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { updateResult() } }
+    }
 
     /// Settlement amount entered by the user (raw text from the input field)
-    @Published var amountText: String = ""
+    @Published var amountText: String = "" {
+        didSet { if oldValue != amountText { invalidateResult() } }
+    }
 
-    /// Who covers the mediation fee. Defaults to .consumer because the typical real-world
-    /// scenario is the consumer initiating the application and bearing the cost.
-    @Published var paymentResponsibility: PaymentResponsibility = .consumer
+    /// Who covers the mediation fee. Starts with .equal: unless agreed otherwise,
+    /// the parties share the fee equally (Law 6325, Art. 7/2 and 18/A-12).
+    /// The total fee is the same for every answer, only the shares in the details differ.
+    @Published var paymentResponsibility: PaymentResponsibility = .equal {
+        didSet { if oldValue != paymentResponsibility { updateResult() } }
+    }
 
     // MARK: - Outputs
 
-    /// Latest computed result. Reset whenever inputs change materially.
+    /// Latest result, shown below the Calculate button. Another amount clears it.
     @Published var calculationResult: ConsumerDisputeResult?
 
-    /// Drives the result sheet presentation
+    /// Shows the details sheet (opened from the result under the Calculate button)
     @Published var showResults: Bool = false
 
     /// True while calculate() is running (kept for parity with other VMs; calc is synchronous so flips briefly)
@@ -57,7 +67,7 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     // MARK: - Computed
 
-    /// Available tariff years for the YearPicker
+    /// Available tariff years for selection
     var availableYears: [TariffYear] { TariffYear.allCases }
 
     /// Localized screen title
@@ -65,14 +75,21 @@ final class ConsumerDisputeViewModel: ObservableObject {
         LocalizationKeys.DisputeType.consumer.localized
     }
 
-    /// Localized calculate button label
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
     /// Whether the Calculate button should be enabled
     var canCalculate: Bool {
         parsedAmount != nil && !isLoading
+    }
+
+    /// How often Calculate was tapped while the amount was missing; from the first time on it is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    /// Marked after a tap on the gray Calculate button, until an amount is typed
+    var isAmountMissing: Bool {
+        incompleteAttempts > 0 && parsedAmount == nil
     }
 
     /// Parsed numeric amount from `amountText`, respecting the user's current locale
@@ -94,7 +111,7 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     // MARK: - Public API
 
-    /// Runs the calculation and, on success, sets `calculationResult` and triggers the result sheet.
+    /// Runs the calculation and, on success, sets `calculationResult`; the view shows it under the Calculate button
     func calculate() {
         errorMessage = nil
         isLoading = true
@@ -109,8 +126,6 @@ final class ConsumerDisputeViewModel: ObservableObject {
         let result = compute(amount: amount, tariff: tariff)
 
         calculationResult = result
-        // showResults is flipped by the inline result card's tap gesture, matching the
-        // MediationFee pattern — keeps the user in control of when the sheet appears.
     }
 
     /// Live-formats the amount input with locale-aware thousand separators while typing
@@ -118,10 +133,16 @@ final class ConsumerDisputeViewModel: ObservableObject {
         AmountFormatter.format(&amountText, previous: previous)
     }
 
-    /// Clears inputs and any displayed result
-    func reset() {
-        amountText = ""
-        paymentResponsibility = .consumer
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        if hadResult, canCalculate { calculate() }
+    }
+
+    /// The fee on the screen belongs to the answers before the change
+    private func invalidateResult() {
         calculationResult = nil
         errorMessage = nil
         showResults = false

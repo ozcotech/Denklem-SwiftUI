@@ -77,6 +77,8 @@ struct TenancySelectionView: View {
         .animation(.glassAppear, value: viewModel.isEvictionSelected)
         .animation(.glassAppear, value: viewModel.isDeterminationSelected)
         .animation(.glassAppear, value: viewModel.hasResult)
+        // One fee or two on the result card
+        .animation(.glassAppear, value: viewModel.selectedFeeMode)
         .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)

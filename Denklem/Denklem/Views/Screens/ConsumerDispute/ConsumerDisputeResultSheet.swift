@@ -203,6 +203,11 @@ struct ConsumerDisputeResultSheet: View {
 
     // MARK: - Calculation Info Card
 
+    /// The Ministry covers a share of the consumer: there is none when the seller pays the whole fee
+    private var hasGovernmentPayment: Bool {
+        result.paymentResponsibility != .seller
+    }
+
     private var calculationInfoCard: some View {
         DetailsCard {
             revealRow(order: 0) {
@@ -236,13 +241,15 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 4) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.outline.opacity(0.2))
-                    DetailRow(
-                        label: LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized,
-                        value: LocalizationHelper.formatCurrency(result.governmentPayment)
-                    )
+            if hasGovernmentPayment {
+                revealRow(order: 4) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.outline.opacity(0.2))
+                        DetailRow(
+                            label: LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized,
+                            value: LocalizationHelper.formatCurrency(result.governmentPayment)
+                        )
+                    }
                 }
             }
         }
@@ -427,7 +434,7 @@ struct ConsumerDisputeResultSheet: View {
 
     // MARK: - Share Text
 
-    private var shareText: String {
+    var shareText: String {
         var lines: [String] = []
         let payer = result.paymentResponsibility.displayName
 
@@ -439,7 +446,9 @@ struct ConsumerDisputeResultSheet: View {
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear.displayName)")
         lines.append("\(LocalizationKeys.Input.agreementAmount.localized): \(LocalizationHelper.formatCurrency(result.agreementAmount))")
         lines.append("\(LocalizationKeys.ConsumerDispute.payerLabel.localized) \(payer)")
-        lines.append("\(LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized): \(LocalizationHelper.formatCurrency(result.governmentPayment))")
+        if hasGovernmentPayment {
+            lines.append("\(LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized): \(LocalizationHelper.formatCurrency(result.governmentPayment))")
+        }
         lines.append("")
 
         // Mirror the on-screen layout: two cards + disclaimer for the consumer-pays

@@ -3173,6 +3173,30 @@
         }
       }
     },
+    "consumer_dispute.payer.seller_short" : {
+      "comment" : "Consumer Dispute - short name of the seller in the choice of the form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seller"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säljare"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satıcı"
+          }
+        }
+      }
+    },
     "consumer_dispute.result.details_link" : {
       "comment" : "Tappable text under the disclaimer that opens the advisory opinion PDF",
       "extractionState" : "manual",

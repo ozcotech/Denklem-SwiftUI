@@ -73,11 +73,12 @@ final class MediationFeeViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    // Any change to a calculation parameter invalidates the displayed result.
+    // Tapped answers (tariff year, agreement, dispute type, party count) update a fee on the
+    // screen as long as the form is complete, every other change hides it.
 
     /// Selected tariff year
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { invalidateResult() } }
+        didSet { if oldValue != selectedYear { updateResult() } }
     }
 
     /// Whether the dispute is monetary
@@ -85,12 +86,12 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Selected agreement status
     @Published var selectedAgreement: AgreementSelectionType = .agreed {
-        didSet { if oldValue != selectedAgreement { invalidateResult() } }
+        didSet { if oldValue != selectedAgreement { updateResult() } }
     }
 
     /// Selected dispute type from dropdown
     @Published var selectedDisputeType: DisputeType? {
-        didSet { if oldValue != selectedDisputeType { invalidateResult() } }
+        didSet { if oldValue != selectedDisputeType { updateResult() } }
     }
 
     /// Dispute amount input (for agreement cases)
@@ -100,7 +101,7 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Party count input (for non-agreement cases), starts at the legal minimum
     @Published var partyCountText: String = MediationFeeViewModel.initialPartyCount {
-        didSet { if oldValue != partyCountText { invalidateResult() } }
+        didSet { if oldValue != partyCountText { updateResult() } }
     }
 
     private static let initialPartyCount = String(ValidationConstants.PartyCount.minimum)
@@ -235,12 +236,13 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Resets form fields when monetary/non-monetary mode changes
     func resetFormForModeChange() {
+        // First: without a fee on the screen the resets below calculate nothing
+        invalidateResult()
         selectedAgreement = .agreed
         selectedDisputeType = nil
         amountText = ""
         partyCountText = Self.initialPartyCount
         incompleteAttempts = 0
-        invalidateResult()
     }
 
     // MARK: - Public Methods
@@ -341,6 +343,17 @@ final class MediationFeeViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        guard hadResult, isCalculateButtonEnabled else { return }
+        calculate()
+        // An amount like "0", typed earlier and shown again: the button says what is wrong, not the tap
+        if calculationResult == nil { invalidateResult() }
+    }
 
     /// Hides a result or an error that no longer matches the selected parameters
     private func invalidateResult() {

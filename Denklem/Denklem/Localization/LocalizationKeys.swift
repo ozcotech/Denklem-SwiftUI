@@ -138,6 +138,7 @@ struct LocalizationKeys {
         static let payerConsumer = "consumer_dispute.payer.consumer"
         static let payerEqual = "consumer_dispute.payer.equal"
         static let payerSeller = "consumer_dispute.payer.seller"
+        static let payerSellerShort = "consumer_dispute.payer.seller_short"
 
         // Result sheet — interpretation card titles, semantically named by the mediator's outcome.
         // Reused across all scenarios: consumer-pays shows both, equal/seller scenarios show one.

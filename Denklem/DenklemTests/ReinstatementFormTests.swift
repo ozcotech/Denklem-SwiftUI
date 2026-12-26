@@ -59,14 +59,12 @@ final class ReinstatementFormTests: XCTestCase {
         XCTAssertEqual(marks(form), [false, false], "asked again, no mark yet")
     }
 
-    /// Every change of an answer hides the fee: it would belong to the old answers
+    /// Typed amounts and answers that bring other questions hide the fee
     func testChangedAnswerHidesTheFee() {
         let changes: [(String, (ReinstatementViewModel) -> Void)] = [
             ("compensation", { $0.compensationText = "200.000" }),
             ("idle wage", { $0.idleWageText = "200.000" }),
-            ("other rights", { $0.otherRightsText = "200.000" }),
-            ("agreement", { $0.selectedAgreementStatus = .notAgreed }),
-            ("year", { $0.selectedYear = .year2025 })
+            ("other rights", { $0.otherRightsText = "200.000" })
         ]
         for (name, change) in changes {
             let form = makeForm(compensation: "100.000", idleWage: "50.000")
@@ -77,5 +75,66 @@ final class ReinstatementFormTests: XCTestCase {
             XCTAssertNil(form.calculationResult, name)
             XCTAssertFalse(form.showResult, name)
         }
+    }
+
+    /// Party count and year update the fee on the screen: always the fee of a new form
+    func testPartyCountAndYearUpdateTheFee() throws {
+        func newForm(_ count: Int, _ year: TariffYear) -> ReinstatementViewModel {
+            let form = ReinstatementViewModel(selectedYear: year)
+            form.selectedAgreementStatus = .notAgreed
+            form.partyCountText = String(count)
+            form.calculate()
+            return form
+        }
+        let form = newForm(2, .year2026)
+        for count in [3, 4, 5, 6, 10, 11, 10, 5, 2, 1000] {
+            form.partyCountText = String(count)
+            for year in [TariffYear.year2025, .year2026] {
+                form.selectedYear = year
+                let fee = try XCTUnwrap(form.calculationResult, "\(count) \(year)").totalFee
+                XCTAssertEqual(fee, try XCTUnwrap(newForm(count, year).calculationResult).totalFee, "\(count) \(year)")
+            }
+        }
+        // A count outside the limits shows no fee, and later answers do not bring one back
+        form.partyCountText = "1"
+        XCTAssertNil(form.calculationResult)
+        form.partyCountText = "2"
+        form.selectedYear = .year2025
+        XCTAssertNil(form.calculationResult)
+        XCTAssertNil(form.errorMessage)
+    }
+
+    func testYearUpdatesTheAgreementFee() throws {
+        let form = makeForm(compensation: "100.000", idleWage: "50.000")
+        form.calculate()
+        form.selectedYear = .year2025
+        let newForm = makeForm(compensation: "100.000", idleWage: "50.000")
+        newForm.selectedYear = .year2025
+        XCTAssertNil(newForm.calculationResult)
+        newForm.calculate()
+        XCTAssertEqual(try XCTUnwrap(form.calculationResult).totalFee, try XCTUnwrap(newForm.calculationResult).totalFee)
+    }
+
+    /// Agreement and no agreement: the fee follows when the answers of the other case are there
+    func testAgreementUpdatesTheFee() throws {
+        func fee(_ form: ReinstatementViewModel) throws -> Double { try XCTUnwrap(form.calculationResult).totalFee }
+        let agreed = makeForm(compensation: "100.000", idleWage: "50.000")
+        agreed.calculate()
+        let agreedFee = try fee(agreed)
+        let notAgreed = makeForm()
+        notAgreed.selectedAgreementStatus = .notAgreed
+        notAgreed.calculate()
+        let notAgreedFee = try fee(notAgreed)
+
+        agreed.selectedAgreementStatus = .notAgreed
+        XCTAssertEqual(try fee(agreed), notAgreedFee)
+        agreed.selectedAgreementStatus = .agreed
+        XCTAssertEqual(try fee(agreed), agreedFee)
+
+        // The amounts are missing: no fee, no error, no marks
+        notAgreed.selectedAgreementStatus = .agreed
+        XCTAssertNil(notAgreed.calculationResult)
+        XCTAssertNil(notAgreed.errorMessage)
+        XCTAssertFalse(notAgreed.isCompensationMissing || notAgreed.isIdleWageMissing)
     }
 }

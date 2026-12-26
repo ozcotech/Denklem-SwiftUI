@@ -17,7 +17,8 @@ final class ReinstatementViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    // Any change to a calculation parameter invalidates the displayed result.
+    // Tapped answers (tariff year, agreement, party count) update a fee on the
+    // screen as long as the form is complete, every other change hides it.
 
     /// Selected agreement status
     @Published var selectedAgreementStatus: AgreementStatus? = .agreed {
@@ -25,7 +26,7 @@ final class ReinstatementViewModel: ObservableObject {
             guard oldValue != selectedAgreementStatus else { return }
             // Other questions, not missing yet
             incompleteAttempts = 0
-            invalidateResult()
+            updateResult()
         }
     }
 
@@ -46,12 +47,12 @@ final class ReinstatementViewModel: ObservableObject {
 
     /// Party count input, starts at the legal minimum
     @Published var partyCountText: String = String(ReinstatementConstants.Validation.defaultPartyCount) {
-        didSet { if oldValue != partyCountText { invalidateResult() } }
+        didSet { if oldValue != partyCountText { updateResult() } }
     }
 
     /// Selected tariff year
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { invalidateResult() } }
+        didSet { if oldValue != selectedYear { updateResult() } }
     }
 
     /// Show result sheet (opened from the result under the Calculate button)
@@ -243,6 +244,14 @@ final class ReinstatementViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        if hadResult, isCalculateButtonEnabled { calculate() }
+    }
 
     /// Hides a result or an error that no longer matches the inputs
     private func invalidateResult() {

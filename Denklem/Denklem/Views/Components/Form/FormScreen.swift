@@ -27,12 +27,16 @@ struct FormScreen<Field: Hashable, Content: View>: View {
     @Environment(\.theme) private var theme
 
     let focus: FocusState<Field?>.Binding
+    /// The only open question of an untouched form: its keyboard is there as soon as the screen is
+    var firstField: Field?
     /// A field gets the keyboard: the fee on the screen is about to become wrong
     let onEditingBegan: () -> Void
     @ViewBuilder let content: (ScrollViewProxy) -> Content
 
     /// The field that had the keyboard when a menu was opened, it gets it back afterwards
     @State private var fieldBeforeMenu: Field?
+    /// The first field gets the keyboard once, not again after a tab change
+    @State private var hasOpenedFirstField = false
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -54,11 +58,22 @@ struct FormScreen<Field: Hashable, Content: View>: View {
         .onTapGesture {
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         }
+        .task { await openFirstField() }
         .onDisappear {
             fieldBeforeMenu = nil
             focus.wrappedValue = nil
         }
         .environment(\.formMenu, FormMenuActions(opened: menuOpened, closed: menuClosed))
+    }
+
+    /// Waits until the screen has slid in. VoiceOver starts with the title, the keyboard would skip it.
+    private func openFirstField() async {
+        guard let firstField, !hasOpenedFirstField else { return }
+        hasOpenedFirstField = true
+        guard !UIAccessibility.isVoiceOverRunning else { return }
+        try? await Task.sleep(for: .milliseconds(500))
+        guard !Task.isCancelled, focus.wrappedValue == nil else { return }
+        focus.wrappedValue = firstField
     }
 
     private func menuOpened() {

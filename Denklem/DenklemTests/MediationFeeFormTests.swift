@@ -100,14 +100,11 @@ final class MediationFeeFormTests: XCTestCase {
         }
     }
 
-    /// Every change of an answer hides the fee: it would belong to the old answers
+    /// Typed amounts and answers that bring other questions hide the fee
     func testChangedAnswerHidesTheFee() {
         let changes: [(String, AgreementSelectionType, (MediationFeeViewModel) -> Void)] = [
             ("amount", .agreed, { $0.amountText = "250.000" }),
-            ("party count", .notAgreed, { $0.partyCountText = "3" }),
-            ("dispute type", .agreed, { $0.selectedDisputeType = .family }),
-            ("agreement", .agreed, { $0.selectedAgreement = .notAgreed }),
-            ("year", .agreed, { $0.selectedYear = .year2025 })
+            ("subject", .agreed, { $0.isMonetary = false; $0.resetFormForModeChange() })
         ]
         for (name, agreement, change) in changes {
             let form = makeForm(agreement)
@@ -119,6 +116,114 @@ final class MediationFeeFormTests: XCTestCase {
             change(form)
             XCTAssertNil(form.calculationResult, name)
             XCTAssertFalse(form.showResult, name)
+        }
+    }
+
+    /// Minus and plus update the fee on the screen: always the fee a new form shows for that count
+    func testPartyCountUpdatesTheFee() throws {
+        for isMonetary in [true, false] {
+            for type in DisputeType.allCases {
+                func newForm(_ count: Int) -> MediationFeeViewModel {
+                    let form = MediationFeeViewModel(selectedYear: .year2026, isMonetary: isMonetary)
+                    form.selectedAgreement = .notAgreed
+                    form.selectedDisputeType = type
+                    form.partyCountText = String(count)
+                    form.calculate()
+                    return form
+                }
+                let form = newForm(2)
+                for count in [3, 4, 5, 6, 7, 10, 11, 12, 11, 10, 6, 5, 3, 2, 999, 1000] {
+                    form.partyCountText = String(count)
+                    let result = try XCTUnwrap(form.calculationResult, "\(type) \(count)")
+                    let expected = try XCTUnwrap(newForm(count).calculationResult)
+                    XCTAssertEqual(result.amount, expected.amount, "\(type) \(count)")
+                    XCTAssertEqual(result.input.partyCount, count, "\(type)")
+                    XCTAssertNil(form.errorMessage)
+                }
+            }
+        }
+    }
+
+    /// The first fee comes from the Calculate button, and a count outside the limits shows none
+    func testPartyCountAloneShowsNoFee() {
+        let form = makeForm(.notAgreed)
+        form.partyCountText = "3"
+        XCTAssertNil(form.calculationResult)
+        for count in ["", "1", "1001"] {
+            form.partyCountText = "2"
+            form.calculate()
+            XCTAssertNotNil(form.calculationResult)
+            form.partyCountText = count
+            XCTAssertNil(form.calculationResult, count)
+            XCTAssertNil(form.errorMessage, count)
+        }
+    }
+
+    /// Dispute type and year update the fee on the screen, also when the minimum fee applies
+    func testDisputeTypeAndYearUpdateTheFee() throws {
+        for isMonetary in [true, false] {
+            for agreement in AgreementSelectionType.allCases {
+                func newForm(_ type: DisputeType, _ year: TariffYear) -> MediationFeeViewModel {
+                    let form = MediationFeeViewModel(selectedYear: year, isMonetary: isMonetary)
+                    form.selectedAgreement = agreement
+                    form.selectedDisputeType = type
+                    form.amountText = "100000"
+                    form.formatAmountInput()
+                    form.calculate()
+                    return form
+                }
+                let form = newForm(.rent, .year2026)
+                for type in DisputeType.allCases + DisputeType.allCases.reversed() {
+                    form.selectedDisputeType = type
+                    for year in [TariffYear.year2025, .year2026] {
+                        form.selectedYear = year
+                        let place = "\(isMonetary) \(agreement) \(type) \(year)"
+                        let result = try XCTUnwrap(form.calculationResult, place)
+                        XCTAssertEqual(result.amount, try XCTUnwrap(newForm(type, year).calculationResult).amount, place)
+                        XCTAssertEqual(result.input.disputeType, type, place)
+                        XCTAssertEqual(result.input.tariffYear, year, place)
+                    }
+                }
+            }
+        }
+    }
+
+    /// Agreement and no agreement: the fee follows when the answers of the other case are there
+    func testAgreementUpdatesTheFee() throws {
+        func newForm(_ agreement: AgreementSelectionType, monetary: Bool, count: String) -> MediationFeeViewModel {
+            let form = MediationFeeViewModel(selectedYear: .year2026, isMonetary: monetary)
+            form.selectedDisputeType = .commercial
+            form.selectedAgreement = agreement
+            form.amountText = "400000"
+            form.formatAmountInput()
+            form.partyCountText = count
+            form.calculate()
+            return form
+        }
+        for isMonetary in [true, false] {
+            for count in ["2", "7"] {
+                let form = newForm(.agreed, monetary: isMonetary, count: count)
+                for agreement in [AgreementSelectionType.notAgreed, .agreed, .notAgreed] {
+                    form.selectedAgreement = agreement
+                    let fee = try XCTUnwrap(form.calculationResult, "\(isMonetary) \(agreement)").amount
+                    let expected = try XCTUnwrap(newForm(agreement, monetary: isMonetary, count: count).calculationResult).amount
+                    XCTAssertEqual(fee, expected, "\(isMonetary) \(agreement) \(count)")
+                }
+            }
+        }
+    }
+
+    /// Without a usable amount the agreement shows no fee, no error and no mark
+    func testAgreementWithoutAmountHidesTheFee() {
+        for amount in ["", "0"] {
+            let form = makeForm(.notAgreed)
+            form.amountText = amount
+            form.calculate()
+            XCTAssertNotNil(form.calculationResult)
+            form.selectedAgreement = .agreed
+            XCTAssertNil(form.calculationResult, amount)
+            XCTAssertNil(form.errorMessage, amount)
+            XCTAssertFalse(form.isAmountMissing, amount)
         }
     }
 }

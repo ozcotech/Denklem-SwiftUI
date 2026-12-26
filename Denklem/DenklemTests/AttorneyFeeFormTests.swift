@@ -60,14 +60,12 @@ final class AttorneyFeeFormTests: XCTestCase {
         XCTAssertFalse(form.isCourtTypeMissing)
     }
 
-    /// Every change of an answer hides the fee: it would belong to the old answers
+    /// Typed amounts and answers that bring other questions hide the fee
     func testChangedAnswerHidesTheFee() {
         let changes: [(String, AttorneyFeeDisputeType, (AttorneyFeeViewModel) -> Void)] = [
             ("amount", .monetary, { $0.amountText = "250.000" }),
-            ("court", .nonMonetary, { $0.selectCourtType(.consumer) }),
             ("subject", .monetary, { $0.selectedDisputeType = .nonMonetary }),
-            ("agreement", .monetary, { $0.selectedAgreementStatus = .notAgreed }),
-            ("year", .monetary, { $0.selectedYear = .year2025 })
+            ("agreement", .monetary, { $0.selectedAgreementStatus = .notAgreed })
         ]
         for (name, type, change) in changes {
             let form = makeForm(type, .agreed)
@@ -92,6 +90,31 @@ final class AttorneyFeeFormTests: XCTestCase {
             let names = AttorneyFeeConstants.CourtType.allCases.map(\.shortName)
             XCTAssertEqual(Set(names).count, names.count, "\(language)")
             XCTAssertFalse(names.contains { $0.isEmpty || $0.hasPrefix("court_type") }, "\(language): \(names)")
+        }
+    }
+
+    /// Court and year update the fee on the screen: always the fee of a new form
+    func testCourtAndYearUpdateTheFee() throws {
+        for (type, status) in [(AttorneyFeeDisputeType.monetary, AttorneyFeeAgreementStatus.agreed),
+                               (.monetary, .notAgreed), (.nonMonetary, .agreed), (.nonMonetary, .notAgreed)] {
+            func newForm(_ court: AttorneyFeeConstants.CourtType, _ year: AttorneyFeeTariffYear) -> AttorneyFeeViewModel {
+                let form = makeForm(type, status)
+                form.selectedYear = year
+                form.amountText = "200000"
+                form.formatAmountInput()
+                form.selectCourtType(court)
+                form.calculate()
+                return form
+            }
+            let form = newForm(.civilPeace, .year2026)
+            for court in AttorneyFeeConstants.CourtType.allCases {
+                form.selectCourtType(court)
+                for year in AttorneyFeeTariffYear.allCases {
+                    form.selectedYear = year
+                    let fee = try XCTUnwrap(form.calculationResult, "\(type) \(status) \(court) \(year)").fee
+                    XCTAssertEqual(fee, try XCTUnwrap(newForm(court, year).calculationResult).fee, "\(type) \(status) \(court) \(year)")
+                }
+            }
         }
     }
 }

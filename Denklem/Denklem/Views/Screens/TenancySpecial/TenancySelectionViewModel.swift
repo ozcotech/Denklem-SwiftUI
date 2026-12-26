@@ -18,22 +18,22 @@ final class TenancySelectionViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    // Any change to a calculation parameter invalidates the displayed result.
+    // The tariff year and the kind of fee update a fee on the screen, every other change hides it.
 
     /// Selected mediation tariff year (mediation fee mode)
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { invalidateResult() } }
+        didSet { if oldValue != selectedYear { updateResult() } }
     }
 
     /// Selected attorney fee tariff year (attorney fee mode).
     /// Independent of `selectedYear`; defaults to the attorney tariff in force today.
     @Published var selectedAttorneyYear: AttorneyFeeTariffYear = .current {
-        didSet { if oldValue != selectedAttorneyYear { invalidateResult() } }
+        didSet { if oldValue != selectedAttorneyYear { updateResult() } }
     }
 
     /// Selected fee mode (segmented picker)
     @Published var selectedFeeMode: TenancyCalculationConstants.TenancyFeeMode = .mediationFee {
-        didSet { if oldValue != selectedFeeMode { invalidateResult() } }
+        didSet { if oldValue != selectedFeeMode { updateResult() } }
     }
 
     /// Checkbox selections
@@ -246,6 +246,14 @@ final class TenancySelectionViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = hasResult
+        invalidateResult()
+        if hadResult, isCalculateButtonEnabled { calculate() }
+    }
 
     /// Hides a result or an error that no longer matches the inputs
     private func invalidateResult() {

@@ -73,10 +73,14 @@ struct FormResultCard: View {
                      in: RoundedRectangle(cornerRadius: theme.cornerRadiusXXL, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
-        // The card appears below the button that was just tapped: VoiceOver says the fee
-        .onAppear {
-            let spokenFees = fees.map { "\($0.title): \(LocalizationHelper.formatCurrency($0.amount))" }
-            AccessibilityNotification.Announcement(spokenFees.joined(separator: ", ")).post()
-        }
+        // The card appears below the button that was just tapped, and its fee can change with an
+        // answer above it: VoiceOver says the fee
+        .onAppear { announceFees() }
+        .onChange(of: fees.map(\.amount)) { announceFees() }
+    }
+
+    private func announceFees() {
+        let spokenFees = fees.map { "\($0.title): \(LocalizationHelper.formatCurrency($0.amount))" }
+        AccessibilityNotification.Announcement(spokenFees.joined(separator: ", ")).post()
     }
 }
