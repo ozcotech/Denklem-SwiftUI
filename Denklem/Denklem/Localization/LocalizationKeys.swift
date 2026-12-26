@@ -21,21 +21,13 @@ struct LocalizationKeys {
     // MARK: - General Terms
     struct General {
         static let calculate = "general.calculate"
-        static let cancel = "general.cancel"
         static let ok = "general.ok"
-        static let save = "general.save"
-        static let share = "general.share"
-        static let export = "general.export"
         static let close = "general.close"
-        static let back = "general.back"
         static let next = "general.next"
         static let done = "general.done"
         static let error = "general.error"
         static let warning = "general.warning"
         static let info = "general.info"
-        static let success = "general.success"
-        static let disputeSubject = "general.dispute_subject"
-        static let recalculate = "general.recalculate"
         static let calculatedWithDenklem = "general.calculated_with_denklem"
         // Generic "Coming Soon" alert (used by placeholder buttons like .customCalculation)
         static let comingSoonTitle = "general.coming_soon.title"
@@ -54,7 +46,6 @@ struct LocalizationKeys {
         static let partnershipDissolution = "dispute_type.partnership_dissolution"
         static let agriculturalProduction = "dispute_type.agricultural_production"
         static let other = "dispute_type.other"
-        static let selectPrompt = "dispute_type.select_prompt"
         static let notSelected = "dispute_type.not_selected"
 
         // Short names, beside the label "Dispute Type"
@@ -90,7 +81,6 @@ struct LocalizationKeys {
     struct DisputeCategory {
         // Screen
         static let title = "dispute_category.title"
-        static let subtitle = "dispute_category.subtitle"
         
         // Main Categories
         static let monetary = "dispute_category.monetary"
@@ -102,7 +92,6 @@ struct LocalizationKeys {
         static let mediationFeeDescription = "dispute_category.mediation_fee.description"
         
         // Other Calculations
-        static let otherCalculations = "dispute_category.other_calculations"
         static let timeCalculation = "dispute_category.time_calculation"
         static let timeCalculationDescription = "dispute_category.time_calculation.description"
         static let smmCalculation = "dispute_category.smm_calculation"
@@ -111,7 +100,6 @@ struct LocalizationKeys {
         // Reserved: header for a second button group ("Diğer Araçlar"). The group headers are hidden
         // for now (2026-12-15); delete this key if they do not come back. The first header
         // ("Uyuşmazlık Türleri") used About.disputeTypes (not used anywhere else either).
-        static let otherTools = "dispute_category.other_tools"
         static let rentSpecial = "dispute_category.rent_special"
         static let rentSpecialSubtitle = "dispute_category.rent_special.subtitle"
         static let rentSpecialDescription = "dispute_category.rent_special.description"
@@ -228,7 +216,6 @@ struct LocalizationKeys {
         static let included = "smm_calculation.included"
         static let excluded = "smm_calculation.excluded"
         static let amountLabel = "smm_calculation.amount_label"
-        static let amountPlaceholder = "smm_calculation.amount_placeholder"
     }
     
     // MARK: - Validation Messages
@@ -265,20 +252,16 @@ struct LocalizationKeys {
     // MARK: - Error Messages
     struct ErrorMessage {
         static let calculationFailed = "error.calculation_failed"
-        static let invalidInput = "error.invalid_input"
         static let networkError = "error.network_error"
         static let fileError = "error.file_error"
-        static let unknownError = "error.unknown_error"
         /// Type-safe alias for unknown error (for compatibility)
         static let unknown = "error.unknown_error"
-        static let tryAgain = "error.try_again"
     }
 
     // MARK: - Attorney Fee
     struct AttorneyFee {
         // Screen Titles
         static let typeScreenTitle = "attorney_fee.type_screen_title"
-        static let resultTitle = "attorney_fee.result_title"
 
         // Type Selection
         static let monetaryType = "attorney_fee.monetary_type"
@@ -291,7 +274,6 @@ struct LocalizationKeys {
         // Input Labels
         static let agreementAmount = "attorney_fee.agreement_amount"
         static let claimAmount = "attorney_fee.claim_amount"
-        static let selectCourt = "attorney_fee.select_court"
 
         // Court Types
 
@@ -309,7 +291,6 @@ struct LocalizationKeys {
         static let minimumFeeApplied = "attorney_fee.minimum_fee_applied"
 
         // Legal Reference
-        static let legalReference = "attorney_fee.legal_reference"
         static let legalReferenceFormat = "attorney_fee.legal_reference_format"
     }
 
@@ -317,30 +298,22 @@ struct LocalizationKeys {
     struct SerialDisputes {
         // Screen Titles
         static let screenTitle = "serial_disputes.screen_title"
-        static let resultTitle = "serial_disputes.result_title"
 
         // Dispute Types
-        static let selectDisputeType = "serial_disputes.select_dispute_type"
         static let commercialDispute = "serial_disputes.commercial_dispute"
         static let nonCommercialDispute = "serial_disputes.non_commercial_dispute"
         static let commercialShort = "serial_disputes.commercial_short"
         static let nonCommercialShort = "serial_disputes.non_commercial_short"
 
         // Input Labels
-        static let fileCount = "serial_disputes.file_count"
-        static let fileCountPlaceholder = "serial_disputes.file_count_placeholder"
-        static let fileCountHint = "serial_disputes.file_count_hint"
 
         // Result Labels
-        static let totalFee = "serial_disputes.total_fee"
         static let feePerFile = "serial_disputes.fee_per_file"
-        static let calculationBreakdown = "serial_disputes.calculation_breakdown"
         static let disputeTypeLabel = "serial_disputes.dispute_type_label"
         static let fileCountLabel = "serial_disputes.file_count_label"
         static let tariffYearLabel = "serial_disputes.tariff_year_label"
 
         // Legal Reference
-        static let legalReference = "serial_disputes.legal_reference"
         static let legalArticle = "serial_disputes.legal_article"
         static let tariffName = "serial_disputes.tariff_name"
     }
@@ -349,21 +322,15 @@ struct LocalizationKeys {
     struct Reinstatement {
         // Screen Titles
         static let screenTitle = "reinstatement.screen_title"
-        static let resultTitle = "reinstatement.result_title"
         
         // Agreement Status
-        static let selectAgreementStatus = "reinstatement.select_agreement_status"
-        static let agreed = "reinstatement.agreed"
-        static let notAgreed = "reinstatement.not_agreed"
         
         // Input Labels - Agreement Case
         static let nonReinstatementCompensation = "reinstatement.non_reinstatement_compensation"
         static let idlePeriodWage = "reinstatement.idle_period_wage"
         static let otherRights = "reinstatement.other_rights"
         static let otherRightsTotal = "reinstatement.other_rights_total"
-        static let otherRightsHint = "reinstatement.other_rights_hint"
         static let partyCount = "reinstatement.party_count"
-        static let partyCountHint = "reinstatement.party_count_hint"
         
         // Result Labels
         static let totalFee = "reinstatement.total_fee"
@@ -380,7 +347,6 @@ struct LocalizationKeys {
         static let noAgreementWarning = "reinstatement.no_agreement_warning"
 
         // Info/Description
-        static let description = "reinstatement.description"
     }
 
     // MARK: - Screen Titles
@@ -389,28 +355,16 @@ struct LocalizationKeys {
         static let agreementStatus = "screen.title.agreement_status"
         static let disputeType = "screen.title.dispute_type"
         static let mediationFee = "screen.title.mediation_fee"
-        static let input = "screen.title.input"
-        static let result = "screen.title.result"
         static let timeCalculation = "screen.title.time_calculation"
         static let smmCalculation = "screen.title.smm_calculation"
-        static let about = "screen.title.about"
-        static let legislation = "screen.title.legislation"
     }
     
     // MARK: - Input Fields
     struct Input {
         static let agreementAmount = "input.agreement_amount"
         static let partyCount = "input.party_count"
-        static let mediationFee = "input.mediation_fee"
-        static let startDate = "input.start_date"
         static let assignmentDate = "input.assignment_date"
         
-        struct Placeholder {
-            static let amount = "input.placeholder.amount"
-            static let claimAmount = "input.placeholder.claim_amount"
-            static let partyCount = "input.placeholder.party_count"
-            static let mediationFee = "input.placeholder.mediation_fee"
-        }
     }
     
     // MARK: - Result Labels
@@ -421,9 +375,7 @@ struct LocalizationKeys {
         static let disputeSubject = "result.dispute_subject"
         static let disputeSubjectNonMonetary = "result.dispute_subject_non_monetary"
         static let agreementStatus = "result.agreement_status"
-        static let amount = "result.amount"
         static let partyCount = "result.party_count"
-        static let calculationDate = "result.calculation_date"
         static let tariffYear = "result.tariff_year"
         static let calculationInfo = "result.calculation_info"
         static let calculationResult = "result.calculation_result"
@@ -464,11 +416,8 @@ struct LocalizationKeys {
         static let legalBasis = "time_calculation.legal_basis"
         
         struct Result {
-            static let week = "time_calculation.week"
-            static let weeks = "time_calculation.weeks"
             static let deadline = "time_calculation.deadline"
             static let extendedDeadline = "time_calculation.extended_deadline"
-            static let processEndDates = "time_calculation.process_end_dates"
         }
     }
     
@@ -478,18 +427,13 @@ struct LocalizationKeys {
         static let version = "about.version"
         static let sourceCode = "about.source_code"
         static let contact = "about.contact"
-        static let company = "about.company"
         static let disclaimer = "about.disclaimer"
         
         // Feature Information
-        static let features = "about.features"
         static let supportedYears = "about.supported_years"
-        static let disputeTypes = "about.dispute_types"
-        static let languages = "about.languages"
         
         // Legal & Data
         static let legal = "about.legal"
-        static let dataSource = "about.data_source"
         
         // Technical Information
     }
@@ -498,8 +442,6 @@ struct LocalizationKeys {
     struct Legislation {
         static let title = "legislation.title"
         static let subtitle = "legislation.subtitle"
-        static let year = "legislation.year"
-        static let source = "legislation.source"
         
         // Tariff specific
         static let tariffName = "legislation.tariff_name"
@@ -526,24 +468,8 @@ struct LocalizationKeys {
     // MARK: - Error Messages
     struct Error {
         static let calculationFailed = "error.calculation_failed"
-        static let invalidInput = "error.invalid_input"
-        static let networkError = "error.network_error"
-        static let fileError = "error.file_error"
-        static let unknownError = "error.unknown_error"
-        static let tryAgain = "error.try_again"
     }
-    
-    // MARK: - Success Messages
-    struct Success {
-        static let shared = "success.shared"
-    }
-    
-    // MARK: - Loading Messages
-    struct Loading {
-        static let calculating = "loading.calculating"
-        static let loading = "loading.loading"
-    }
-    
+
     // MARK: - Tab Bar
     struct TabBar {
         static let home = "tab.home"
@@ -553,9 +479,6 @@ struct LocalizationKeys {
 
     // MARK: - Language Settings
     struct Language {
-        static let title = "language.title"
-        static let current = "language.current"
-        static let select = "language.select"
         static let turkish = "language.turkish"
         static let english = "language.english"
         static let swedish = "language.swedish"
@@ -576,14 +499,7 @@ struct LocalizationKeys {
         static let source = "legal.source"
         static let privacyPolicy = "legal.privacy_policy"
     }
-    
-    // MARK: - Currency
-    struct Currency {
-        static let symbol = "currency.symbol"
-        static let code = "currency.code"
-        static let format = "currency.format"
-    }
-    
+
     // MARK: - Calculation Header
     struct Calculation {
         static let typeHeader = "calculation.type_header"
@@ -686,14 +602,12 @@ struct LocalizationKeys {
     // MARK: - Accessibility (VoiceOver)
     struct Accessibility {
         // General
-        static let close = "a11y.general.close"
         static let share = "a11y.general.share"
         static let done = "a11y.general.done"
 
         // Hints
         static let dismissHint = "a11y.hint.dismiss"
         static let calculateHint = "a11y.hint.calculate"
-        static let recalculateHint = "a11y.hint.recalculate"
         static let shareHint = "a11y.hint.share"
         static let yearPickerHint = "a11y.hint.year_picker"
         static let disputeTypeMenuHint = "a11y.hint.dispute_type_menu"
@@ -705,16 +619,12 @@ struct LocalizationKeys {
         static let documentCardHint = "a11y.hint.document_card"
         static let mediationFeeButtonHint = "a11y.hint.mediation_fee_button"
         static let consumerDisputeButtonHint = "a11y.hint.consumer_dispute_button"
-        static let consumerDisputePayerMenuHint = "a11y.hint.consumer_dispute_payer_menu"
-        static let calculationTypeMenuHint = "a11y.hint.calculation_type_menu"
         static let courtTypeMenuHint = "a11y.hint.court_type_menu"
 
         // Values / States
         static let expanded = "a11y.value.expanded"
         static let collapsed = "a11y.value.collapsed"
         static let calculatingStatus = "a11y.value.calculating"
-        static let selected = "a11y.value.selected"
-        static let notSelected = "a11y.value.not_selected"
         static let requiredField = "a11y.value.required_field"
 
         // Announcements

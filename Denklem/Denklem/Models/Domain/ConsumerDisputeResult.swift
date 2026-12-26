@@ -87,7 +87,7 @@ struct ConsumerDisputeResult {
 
     /// Interpretation B — narrow / mediator-favourable.
     /// 73/A-3 only caps what the Ministry pays; the consumer still owes the remainder of their share.
-    /// Endorsed by the Ministry's 2024 advisory opinion: a consumer who freely consents may pay the fee.
+    /// Endorsed by the Ministry's advisory opinion of 22.09.2023: a consumer who freely consents may pay the fee.
     let interpretationB: InterpretationResult
 
     // MARK: - Bracket Breakdown (for the calculation method card)

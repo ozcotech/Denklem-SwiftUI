@@ -156,8 +156,8 @@ final class ConsumerDisputeViewModel: ObservableObject {
         let consumerKey = DisputeConstants.DisputeTypeKeys.consumer
 
         // 1) Total mediation fee — Second Part bracket calculation on the settlement amount.
-        //    partyCount is irrelevant for the bracket math (see CONSUMER_DISPUTE_CALCULATION_PLAN.md
-        //    "Kararlar / 1"); we pass the statutory 2-party assumption used for the subsidy.
+        //    partyCount is irrelevant for the bracket math (see Documentation/CALCULATION_RULES.md,
+        //    "Consumer disputes"); we pass the statutory 2-party assumption used for the subsidy.
         let breakdown = tariff.calculateAgreementFeeWithBreakdown(
             disputeType: consumerKey,
             amount: amount,
@@ -240,7 +240,7 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     /// Interpretation B — narrow / mediator-favourable.
     /// 73/A-3 only caps what the Ministry pays; the consumer still owes the remainder of their share.
-    /// Endorsed by the Ministry's 2024 advisory opinion.
+    /// Endorsed by the Ministry's advisory opinion of 22.09.2023.
     private func computeInterpretationB(
         totalFee: Double,
         consumerShare: Double,

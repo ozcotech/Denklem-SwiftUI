@@ -88,3 +88,21 @@ struct FormResultCard: View {
         AccessibilityNotification.Announcement(spokenFees.joined(separator: ", ")).post()
     }
 }
+
+// MARK: - Reveal
+
+@available(iOS 26.0, *)
+extension ScrollViewProxy {
+
+    /// Scrolls the result (id "feeResult") into view when it does not fit, e.g. on small phones.
+    /// Waits for the keyboard to leave: before that the visible part is still short.
+    @MainActor
+    func revealFeeResult() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(350))
+            withAnimation(.smooth(duration: 0.35)) {
+                scrollTo("feeResult")
+            }
+        }
+    }
+}

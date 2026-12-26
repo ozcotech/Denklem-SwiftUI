@@ -7,6 +7,18 @@
 
 import SwiftUI
 
+// MARK: - Year Picker Option
+/// A year type that can be shown in `YearToolbarMenu`
+/// (mediation `TariffYear` or `AttorneyFeeTariffYear`)
+protocol YearPickerOption: Hashable, Identifiable {
+    var displayName: String { get }
+    /// Year value, used to list the newest year first
+    var rawValue: Int { get }
+}
+
+extension TariffYear: YearPickerOption {}
+extension AttorneyFeeTariffYear: YearPickerOption {}
+
 // MARK: - Year Toolbar Menu
 /// Tariff year in the navigation bar: always visible, also while the form is scrolled.
 /// The bar gives the button its glass.

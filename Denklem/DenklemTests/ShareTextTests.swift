@@ -4,7 +4,7 @@
 //
 //  Created by ozkan on 27.11.2026.
 //
-//  Share button of result screens (Documentation/SHARE_RESULTS_PLAN.md):
+//  Share button of result screens:
 //  the shared file has an ASCII, date-based name and the text carries the on-screen values.
 //
 

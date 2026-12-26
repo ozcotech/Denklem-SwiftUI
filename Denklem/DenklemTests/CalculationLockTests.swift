@@ -4,8 +4,8 @@
 //
 //  Created by ozkan on 25.11.2026.
 //
-//  Locks the calculation results of the live app before the 2027 preparation refactor
-//  (Documentation/CODE_CLEANUP_2027_PREP_PLAN.md). Every refactor step must keep these green.
+//  Locks the calculation results of the live app. Every change of the code must keep these green.
+//  The rules and their legal basis: Documentation/CALCULATION_RULES.md
 //
 //  Expected values are derived from the official tariff tables in Documentation/
 //  (2025_/2026_ARABULUCULUK_UCRET_TARIFESI.md, 20xx_AVUKATLIK_ASGARI_UCRET_TARIFESI.md),
