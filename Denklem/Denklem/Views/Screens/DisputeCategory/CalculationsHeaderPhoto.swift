@@ -27,8 +27,8 @@ struct CalculationsHeaderPhoto: View {
 
     /// Full height, including the part behind the status bar and the navigation bar
     let height: CGFloat
-    /// Smaller in the onboarding's miniature of the screen
-    var bottomCornerRadius: CGFloat = 32
+
+    private let bottomCornerRadius: CGFloat = 32
 
     var body: some View {
         // As an overlay of a clear view the photo fills the header and cannot widen the layout

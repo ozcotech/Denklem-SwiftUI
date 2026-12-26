@@ -22,8 +22,8 @@ struct MediationFeeCard: View {
     let layout: DisputeCategoryLayout
     let action: () -> Void
 
-    /// Clay arrow with its own disc (DenklemCardIcons.xcassets), also drawn in miniature by the onboarding
-    static let arrowImageName = "card-go"
+    /// Clay arrow with its own disc (DenklemCardIcons.xcassets)
+    private static let arrowImageName = "card-go"
 
     private var cardShape: RoundedRectangle {
         RoundedRectangle(cornerRadius: DisputeCategoryLayout.cornerRadius, style: .continuous)

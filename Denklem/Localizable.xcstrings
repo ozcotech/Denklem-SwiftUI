@@ -8573,19 +8573,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tap Enter, or choose Mediation Fee in Calculations."
+            "value" : "In Calculations, tap Mediation Fee."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryck på Öppna eller välj Medlingsarvode under Beräkningar."
+            "value" : "Tryck på Medlingsarvode under Beräkningar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş'e dokunun ya da Hesaplamalar'dan Arabuluculuk Ücreti'ni seçin."
+            "value" : "Hesaplamalar'da Arabuluculuk Ücreti'ne dokunun."
           }
         }
       }
@@ -8621,19 +8621,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the subject, agreement status and type; enter the agreement amount and tap Calculate."
+            "value" : "Choose the dispute type, enter the agreement amount and tap Calculate."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj ämne, överenskommelsestatus och typ; ange överenskommelsebeloppet och tryck på Beräkna."
+            "value" : "Välj tvistyp, ange överenskommelsebeloppet och tryck på Beräkna."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konuyu, anlaşma durumunu ve türü seçin; anlaşma tutarını girip Hesapla'ya dokunun."
+            "value" : "Uyuşmazlık türünü seçin, anlaşma tutarını yazın ve Hesapla'ya dokunun."
           }
         }
       }

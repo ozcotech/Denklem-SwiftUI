@@ -18,15 +18,18 @@ struct FormResultCard: View {
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     let fees: [(title: String, amount: Double)]
+    /// VoiceOver says a new fee; off for the picture of this card in the introduction
+    let announcesFees: Bool
     let action: () -> Void
 
-    init(fees: [(title: String, amount: Double)], action: @escaping () -> Void) {
+    init(fees: [(title: String, amount: Double)], announcesFees: Bool = true, action: @escaping () -> Void) {
         self.fees = fees
+        self.announcesFees = announcesFees
         self.action = action
     }
 
-    init(title: String, amount: Double, action: @escaping () -> Void) {
-        self.init(fees: [(title, amount)], action: action)
+    init(title: String, amount: Double, announcesFees: Bool = true, action: @escaping () -> Void) {
+        self.init(fees: [(title, amount)], announcesFees: announcesFees, action: action)
     }
 
     var body: some View {
@@ -80,6 +83,7 @@ struct FormResultCard: View {
     }
 
     private func announceFees() {
+        guard announcesFees else { return }
         let spokenFees = fees.map { "\($0.title): \(LocalizationHelper.formatCurrency($0.amount))" }
         AccessibilityNotification.Announcement(spokenFees.joined(separator: ", ")).post()
     }
