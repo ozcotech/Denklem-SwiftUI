@@ -19,7 +19,7 @@ enum ReinstatementFocusedField: Hashable {
 // MARK: - Reinstatement View
 /// Screen for reinstatement (işe iade) mediation fee calculation
 /// The result appears under the Calculate button; a tap on it opens the details sheet
-/// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
+/// Legal basis: Labor Courts Law Art. 3/13, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
 struct ReinstatementView: View {
 
@@ -139,7 +139,7 @@ struct ReinstatementView: View {
         YearPickerSection(
             availableYears: viewModel.availableYears,
             selectedYear: viewModel.selectedYear,
-            legalReferenceText: LocalizationKeys.Reinstatement.tariffSection.localized,
+            legalReferenceText: ReinstatementConstants.getTariffSectionReference(isAgreed: viewModel.selectedAgreementStatus != .notAgreed),
             showTopPadding: false,
             onYearSelected: { viewModel.selectedYear = $0 }
         )

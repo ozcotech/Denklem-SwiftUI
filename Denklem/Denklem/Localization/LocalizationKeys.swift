@@ -344,6 +344,7 @@ struct LocalizationKeys {
         static let legalAgreementArticle = "reinstatement.legal_agreement_article"
         static let legalNoAgreementArticle = "reinstatement.legal_no_agreement_article"
         static let tariffSection = "reinstatement.tariff_section"
+        static let tariffSectionNoAgreement = "reinstatement.tariff_section_no_agreement"
 
         // Warning Messages
         static let noAgreementWarning = "reinstatement.no_agreement_warning"

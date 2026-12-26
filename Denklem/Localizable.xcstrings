@@ -8248,19 +8248,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Labor Courts Law Art. 3/13-2"
+            "value" : "Labor Courts Law Art. 3/13"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbetsdomstolslagen art. 3/13-2"
+            "value" : "Arbetsdomstolslagen art. 3/13"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İş Mahkemeleri Kanunu m.3/13-2"
+            "value" : "İş Mahkemeleri Kanunu m.3/13"
           }
         }
       }
@@ -8296,19 +8296,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Labor Law Art. 20-2"
+            "value" : "Labor Courts Law Art. 3/14"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arbetsrätt art. 20-2"
+            "value" : "Arbetsdomstolslagen art. 3/14"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "İş Kanunu m.20-2"
+            "value" : "İş Mahkemeleri Kanunu m.3/14"
           }
         }
       }
@@ -8669,6 +8669,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tarife İkinci Kısım"
+          }
+        }
+      }
+    },
+    "reinstatement.tariff_section_no_agreement" : {
+      "comment" : "Reinstatement - tariff section reference for no agreement case",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tariff First Part"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tariffens första del"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tarife Birinci Kısım"
           }
         }
       }

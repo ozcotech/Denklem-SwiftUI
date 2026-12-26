@@ -17,7 +17,7 @@ struct ReinstatementInput: Equatable {
     /// Number of parties in the dispute
     let partyCount: Int
 
-    // MARK: - Agreement Case Fields (İş Mahkemeleri Kanunu m.3/13-2)
+    // MARK: - Agreement Case Fields (İş Mahkemeleri Kanunu m.3/13)
     /// İşe başlatılmama tazminatı (non-reinstatement compensation) - required for agreement
     let nonReinstatementCompensation: Double?
     /// Boşta geçen süre ücreti (idle period wage) - required for agreement
@@ -194,7 +194,7 @@ struct ReinstatementResult: Equatable {
 
     /// Tariff section reference
     var tariffSectionReference: String {
-        return ReinstatementConstants.getTariffSectionReference()
+        return ReinstatementConstants.getTariffSectionReference(isAgreed: agreementStatus == .agreed)
     }
 
     /// Combined legal reference with tariff year
