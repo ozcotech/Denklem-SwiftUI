@@ -19,9 +19,14 @@ final class ReinstatementViewModel: ObservableObject {
 
     // Any change to a calculation parameter invalidates the displayed result.
 
-    /// Selected agreement status (nil = not selected yet)
-    @Published var selectedAgreementStatus: AgreementStatus? {
-        didSet { if oldValue != selectedAgreementStatus { invalidateResult() } }
+    /// Selected agreement status
+    @Published var selectedAgreementStatus: AgreementStatus? = .agreed {
+        didSet {
+            guard oldValue != selectedAgreementStatus else { return }
+            // Other questions, not missing yet
+            incompleteAttempts = 0
+            invalidateResult()
+        }
     }
 
     /// Non-reinstatement compensation input (İşe başlatılmama tazminatı)
@@ -39,8 +44,8 @@ final class ReinstatementViewModel: ObservableObject {
         didSet { if oldValue != otherRightsText { invalidateResult() } }
     }
 
-    /// Party count input
-    @Published var partyCountText: String = "" {
+    /// Party count input, starts at the legal minimum
+    @Published var partyCountText: String = String(ReinstatementConstants.Validation.defaultPartyCount) {
         didSet { if oldValue != partyCountText { invalidateResult() } }
     }
 
@@ -68,11 +73,6 @@ final class ReinstatementViewModel: ObservableObject {
         LocalizationKeys.Reinstatement.screenTitle.localized
     }
 
-    /// Calculate button text
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
     /// Compensation field label
     var compensationLabel: String {
         LocalizationKeys.Reinstatement.nonReinstatementCompensation.localized
@@ -88,36 +88,16 @@ final class ReinstatementViewModel: ObservableObject {
         LocalizationKeys.Reinstatement.otherRightsTotal.localized
     }
 
-    /// Other rights hint
-    var otherRightsHint: String {
-        LocalizationKeys.Reinstatement.otherRightsHint.localized
-    }
-
     /// Party count field label
     var partyCountLabel: String {
         LocalizationKeys.Reinstatement.partyCount.localized
     }
 
-    /// Party count hint
-    var partyCountHint: String {
-        LocalizationKeys.Reinstatement.partyCountHint.localized
-    }
-
     // MARK: - Computed Properties - Validation
-
-    /// Whether agreement status is selected
-    var isAgreementStatusSelected: Bool {
-        selectedAgreementStatus != nil
-    }
 
     /// Whether it's an agreement case
     var isAgreedCase: Bool {
         selectedAgreementStatus == .agreed
-    }
-
-    /// Whether it's a no agreement case
-    var isNotAgreedCase: Bool {
-        selectedAgreementStatus == .notAgreed
     }
 
     /// Whether calculate button is enabled
@@ -128,9 +108,9 @@ final class ReinstatementViewModel: ObservableObject {
             // Agreement case needs compensation and idle wage (party count not needed)
             guard isValidAmount(compensationText), isValidAmount(idleWageText) else { return false }
         } else {
-            // Non-agreement case needs party count
+            // Non-agreement case needs a party count within the legal limits
             guard let partyCount = Int(partyCountText),
-                  partyCount >= ReinstatementConstants.Validation.minimumPartyCount else {
+                  ReinstatementConstants.validatePartyCount(partyCount).isValid else {
                 return false
             }
         }
@@ -138,19 +118,27 @@ final class ReinstatementViewModel: ObservableObject {
         return true
     }
 
-    /// Compensation is required and still has no value, although the user has started to fill the form
+    /// How often Calculate was tapped while an answer was missing; from the first time on every
+    /// missing answer is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
     var isCompensationMissing: Bool {
-        hasStartedAmounts && !isValidAmount(compensationText)
+        marksMissingAmounts && !isValidAmount(compensationText)
     }
 
-    /// Idle wage is required and still has no value, although the user has started to fill the form
     var isIdleWageMissing: Bool {
-        hasStartedAmounts && !isValidAmount(idleWageText)
+        marksMissingAmounts && !isValidAmount(idleWageText)
     }
 
-    /// An untouched form shows no marks: they start with the first amount
-    private var hasStartedAmounts: Bool {
-        !(compensationText.isEmpty && idleWageText.isEmpty && otherRightsText.isEmpty)
+    /// The two required amounts are marked as soon as another amount is typed, or after a tap on the
+    /// gray Calculate button. An untouched form shows no marks.
+    private var marksMissingAmounts: Bool {
+        let hasStartedAmounts = !(compensationText.isEmpty && idleWageText.isEmpty && otherRightsText.isEmpty)
+        return isAgreedCase && (hasStartedAmounts || incompleteAttempts > 0)
     }
 
     /// Available tariff years
@@ -241,18 +229,6 @@ final class ReinstatementViewModel: ObservableObject {
         }
     }
 
-    /// Resets all inputs and state
-    func reset() {
-        selectedAgreementStatus = nil
-        compensationText = ""
-        idleWageText = ""
-        otherRightsText = ""
-        partyCountText = ""
-        calculationResult = nil
-        errorMessage = nil
-        showResult = false
-    }
-
     // MARK: - Input Formatting
 
     /// Formats currency input as user types with locale-aware thousand separators and decimals
@@ -260,14 +236,10 @@ final class ReinstatementViewModel: ObservableObject {
         AmountFormatter.format(&text)
     }
 
-    /// Formats party count input - only allows numeric characters
+    /// Formats party count input as user types: digits only, no 0 at the start, at most four digits
     func formatPartyCountInput() {
-        let cleaned = partyCountText.filter { $0.isNumber }
-        let limited = String(cleaned.prefix(4))
-
-        if partyCountText != limited {
-            partyCountText = limited
-        }
+        let digits = partyCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        partyCountText = String(digits.prefix(4))
     }
 
     // MARK: - Private Methods

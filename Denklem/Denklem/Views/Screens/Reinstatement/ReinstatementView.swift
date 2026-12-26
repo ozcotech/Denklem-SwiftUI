@@ -17,8 +17,8 @@ enum ReinstatementFocusedField: Hashable {
 }
 
 // MARK: - Reinstatement View
-/// Screen for reinstatement (işe iade) mediation fee calculation
-/// The result appears under the Calculate button; a tap on it opens the details sheet
+/// Screen for reinstatement (işe iade) mediation fee calculation: one card with the questions, the
+/// Calculate button and the fee below it. A tap on the fee opens the details.
 /// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
 struct ReinstatementView: View {
@@ -29,7 +29,6 @@ struct ReinstatementView: View {
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
 
-    // MARK: - Focus State
     @FocusState private var focusedField: ReinstatementFocusedField?
 
     // MARK: - Initialization
@@ -44,244 +43,134 @@ struct ReinstatementView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        inputView
-            .onTapGesture {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+        FormScreen(focus: $focusedField, onEditingBegan: { viewModel.calculationResult = nil }) { proxy in
+            formCard
+
+            if let errorMessage = viewModel.errorMessage {
+                ErrorBannerView(message: errorMessage)
             }
-            .animatedBackground()
-            .navigationTitle(viewModel.screenTitle)
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(isPresented: $viewModel.showResult, onDismiss: {
+
+            FormCalculateButton(
+                isCalculating: viewModel.isCalculating,
+                isEnabled: viewModel.isCalculateButtonEnabled
+            ) {
                 focusedField = nil
-            }) {
-                if let result = viewModel.calculationResult {
-                    ReinstatementResultSheet(result: result)
+                viewModel.calculate()
+                if viewModel.calculationResult != nil {
+                    proxy.revealFeeResult()
                 }
-            }
-            .onChange(of: viewModel.errorMessage) { _, newValue in
-                if let msg = newValue {
-                    AccessibilityNotification.Announcement(msg).post()
-                }
-            }
-            .onDisappear {
+            } onIncomplete: {
                 focusedField = nil
+                viewModel.markMissingAnswers()
+                FormMissingMark.announce(missingLabels)
             }
-    }
+            .id("calculate")
 
-    // MARK: - Input View
-
-    private var inputView: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                VStack(spacing: theme.spacingM) {
-
-                    // Year Picker Section
-                    yearPickerSection
-
-                    // Agreement Status Segmented Picker
-                    agreementStatusSection
-
-                    // Conditional Input Fields
-                    if viewModel.isAgreedCase {
-                        agreementInputFieldsWithFocus
-                    } else if viewModel.isNotAgreedCase {
-                        noAgreementInputFieldsWithFocus
-                    }
-
-                    // Error Message
-                    if let errorMessage = viewModel.errorMessage {
-                        errorMessageView(errorMessage)
-                    }
-
-                    // Calculate Button (only show after agreement status selected)
-                    if viewModel.isAgreementStatusSelected {
-                        calculateButton
-                            .id("calculateButton")
-                    }
-
-                    // Fee under the Calculate button; opens the details
-                    if let result = viewModel.calculationResult {
-                        InlineFeeResult(title: LocalizationKeys.Reinstatement.totalFee.localized,
-                                        amount: result.totalFee) {
-                            viewModel.showResult = true
-                        }
-                        .id("feeResult")
-                        .glassAppear()
-                    }
+            if let result = viewModel.calculationResult {
+                FormResultCard(title: LocalizationKeys.Reinstatement.totalFee.localized, amount: result.totalFee) {
+                    viewModel.showResult = true
                 }
-                .padding(.horizontal, theme.spacingM)
-                .padding(.top, theme.spacingS)
-                .padding(.bottom, theme.spacingXXL)
-                // The inputs of the two cases replace each other (not the automatic choice on opening)
-                .animation(.glassAppear, value: viewModel.isNotAgreedCase)
-                .animation(.glassAppear, value: viewModel.calculationResult != nil)
-                .animation(.glassAppear, value: viewModel.errorMessage)
+                .id("feeResult")
+                .glassAppear()
             }
-            .scrollDismissesKeyboard(.interactively)
-            .onChange(of: focusedField) { _, newValue in
-                guard let field = newValue else { return }
-                withAnimation(.easeInOut(duration: 0.25)) {
-                    proxy.scrollTo(field, anchor: .center)
-                }
+        }
+        .animation(.glassAppear, value: viewModel.selectedAgreementStatus)
+        .animation(.glassAppear, value: viewModel.calculationResult != nil)
+        .animation(.glassAppear, value: viewModel.errorMessage)
+        .navigationTitle(viewModel.screenTitle)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                YearToolbarMenu(
+                    availableYears: viewModel.availableYears,
+                    selectedYear: viewModel.selectedYear,
+                    onYearSelected: { viewModel.selectedYear = $0 }
+                )
             }
-            .onChange(of: viewModel.calculationResult) { _, newValue in
-                guard let result = newValue else { return }
-                let title = LocalizationKeys.Reinstatement.totalFee.localized
-                AccessibilityNotification.Announcement("\(title): \(result.formattedTotalFee)").post()
-                proxy.revealFeeResult()
+        }
+        .tabBarGrass()
+        .animatedBackground()
+        .sheet(isPresented: $viewModel.showResult, onDismiss: {
+            focusedField = nil
+        }) {
+            if let result = viewModel.calculationResult {
+                ReinstatementResultSheet(result: result)
+            }
+        }
+        .onChange(of: viewModel.errorMessage) { _, newValue in
+            if let msg = newValue {
+                AccessibilityNotification.Announcement(msg).post()
             }
         }
     }
 
-    // MARK: - Year Picker Section
+    // MARK: - Missing Answers
 
-    private var yearPickerSection: some View {
-        YearPickerSection(
-            availableYears: viewModel.availableYears,
-            selectedYear: viewModel.selectedYear,
-            legalReferenceText: LocalizationKeys.Reinstatement.tariffSection.localized,
-            showTopPadding: false,
-            onYearSelected: { viewModel.selectedYear = $0 }
-        )
+    private func missingMark(_ isMissing: Bool) -> FormMissingMark? {
+        isMissing ? FormMissingMark(attempts: viewModel.incompleteAttempts) : nil
     }
 
-    // MARK: - Agreement Status Section (Segmented Picker)
+    private var missingLabels: [String] {
+        [
+            viewModel.isCompensationMissing ? viewModel.compensationLabel : nil,
+            viewModel.isIdleWageMissing ? viewModel.idleWageLabel : nil
+        ].compactMap { $0 }
+    }
 
-    private var agreementStatusSection: some View {
-        VStack(spacing: theme.spacingM) {
-            // Uses CommonSegmentedPicker with optional enum selection.
-            CommonSegmentedPicker(
-                selection: .optional($viewModel.selectedAgreementStatus),
-                options: [.agreed, .notAgreed],
-                accessibilityLabel: LocalizationKeys.ScreenTitle.agreementStatus.localized
-            ) { status in
-                Text(status.displayName)
+    // MARK: - Form
+
+    private var formCard: some View {
+        FormCard {
+            FormRow(label: LocalizationKeys.ScreenTitle.agreementStatus.localized, isFirst: true) {
+                FormSegmentedControl(selection: $viewModel.selectedAgreementStatus,
+                                     options: [.agreed, .notAgreed]) { $0?.shortName ?? "" }
             }
 
-            // Helper text - shows selected status with color
-            if let selected = viewModel.selectedAgreementStatus {
-                HStack(spacing: theme.spacingXS) {
-                    Image(systemName: selected == .agreed ? "checkmark" : "xmark")
-                        .font(theme.footnote)
-                        .fontWeight(.semibold)
-                    Text(selected.displayName)
-                        .font(theme.subheadline)
-                        .fontWeight(.medium)
+            // Agreement: the three amounts it is made of. No agreement: the number of parties
+            if viewModel.isAgreedCase {
+                Group {
+                    amountRow(viewModel.compensationLabel, text: $viewModel.compensationText, field: .compensation,
+                              isMissing: viewModel.isCompensationMissing)
+                    amountRow(viewModel.idleWageLabel, text: $viewModel.idleWageText, field: .idleWage,
+                              isMissing: viewModel.isIdleWageMissing)
+                    amountRow(viewModel.otherRightsLabel, text: $viewModel.otherRightsText, field: .otherRights)
                 }
-                .foregroundStyle(selected == .agreed ? theme.success : theme.errorText)
-                .transition(.opacity.combined(with: .scale))
+                .glassAppear()
             } else {
-                Text(LocalizationKeys.AgreementStatus.selectPrompt.localized)
-                    .font(theme.subheadline)
-                    .foregroundStyle(theme.textSecondary)
-                    .transition(.opacity)
-            }
-        }
-        .padding(.bottom, theme.spacingM)
-        .onAppear {
-            // Auto-select first option if none selected (for better UX)
-            if viewModel.selectedAgreementStatus == nil {
-                viewModel.selectedAgreementStatus = .agreed
+                partyCountRow
+                    .glassAppear()
             }
         }
     }
 
-    // MARK: - Agreement Input Fields (with Focus tracking)
-
-    private var agreementInputFieldsWithFocus: some View {
-        VStack(spacing: theme.spacingM) {
-            // Compensation Input (İşe Başlatılmama Tazminatı)
-            InputField(
-                viewModel.compensationLabel,
-                text: $viewModel.compensationText,
+    private func amountRow(_ label: String, text: Binding<String>, field: ReinstatementFocusedField,
+                           isMissing: Bool = false) -> some View {
+        FormRow(label: label) {
+            FormAmountField(
+                text: text,
                 focus: $focusedField,
-                equals: .compensation,
-                accessibilityLabel: viewModel.compensationLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
-                isMissing: viewModel.isCompensationMissing
+                focusValue: field,
+                accessibilityLabel: label,
+                missingMark: missingMark(isMissing)
             )
-            .id(ReinstatementFocusedField.compensation)
-            .onChange(of: viewModel.compensationText) { _, newValue in
+            .onChange(of: text.wrappedValue) { _, newValue in
                 var value = newValue
                 viewModel.formatAmountInput(&value)
-                viewModel.compensationText = value
+                text.wrappedValue = value
             }
-
-            // Idle Wage Input (Boşta Geçen Süre Ücreti)
-            InputField(
-                viewModel.idleWageLabel,
-                text: $viewModel.idleWageText,
-                focus: $focusedField,
-                equals: .idleWage,
-                accessibilityLabel: viewModel.idleWageLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized,
-                isMissing: viewModel.isIdleWageMissing
-            )
-            .id(ReinstatementFocusedField.idleWage)
-            .onChange(of: viewModel.idleWageText) { _, newValue in
-                var value = newValue
-                viewModel.formatAmountInput(&value)
-                viewModel.idleWageText = value
-            }
-
-            // Other Rights Input (Diğer Haklar)
-            InputField(
-                viewModel.otherRightsLabel,
-                text: $viewModel.otherRightsText,
-                focus: $focusedField,
-                equals: .otherRights,
-                accessibilityLabel: viewModel.otherRightsLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
-            )
-            .id(ReinstatementFocusedField.otherRights)
-            .onChange(of: viewModel.otherRightsText) { _, newValue in
-                var value = newValue
-                viewModel.formatAmountInput(&value)
-                viewModel.otherRightsText = value
-            }
-
         }
-        .glassAppear()
     }
 
-    // MARK: - No Agreement Input Fields (with Focus tracking)
-
-    private var noAgreementInputFieldsWithFocus: some View {
-        VStack(spacing: theme.spacingM) {
-            // Party Count Input (Taraf Sayısı)
-            InputField(
-                viewModel.partyCountLabel,
+    private var partyCountRow: some View {
+        FormRow(label: viewModel.partyCountLabel) {
+            FormPartyCountField(
                 text: $viewModel.partyCountText,
-                keyboardType: .numberPad,
                 focus: $focusedField,
-                equals: .partyCount,
-                accessibilityLabel: viewModel.partyCountLabel,
-                accessibilityHint: LocalizationKeys.Accessibility.partyCountFieldHint.localized
+                focusValue: .partyCount
             )
-            .id(ReinstatementFocusedField.partyCount)
             .onChange(of: viewModel.partyCountText) { _, _ in
                 viewModel.formatPartyCountInput()
-                }
-        }
-        .glassAppear()
-    }
-
-    // MARK: - Error Message View
-
-    private func errorMessageView(_ message: String) -> some View {
-        ErrorBannerView(message: message)
-    }
-
-    // MARK: - Calculate Button
-
-    private var calculateButton: some View {
-        CalculateButton(
-            buttonText: viewModel.calculateButtonText,
-            isCalculating: viewModel.isCalculating,
-            isEnabled: viewModel.isCalculateButtonEnabled
-        ) {
-            focusedField = nil
-            viewModel.calculate()
+            }
         }
     }
 }
@@ -296,14 +185,14 @@ struct ReinstatementView_Previews: PreviewProvider {
                 ReinstatementView(selectedYear: .year2026)
             }
             .injectTheme(LightTheme())
-            .previewDisplayName("2026 - Light Mode")
+            .previewDisplayName("Light")
 
             NavigationStack {
-                ReinstatementView(selectedYear: .year2025)
+                ReinstatementView(selectedYear: .year2026)
             }
             .injectTheme(DarkTheme())
             .preferredColorScheme(.dark)
-            .previewDisplayName("2025 - Dark Mode")
+            .previewDisplayName("Dark")
         }
     }
 }

@@ -62,5 +62,9 @@ struct FormResultCard: View {
                      in: RoundedRectangle(cornerRadius: theme.cornerRadiusXXL, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
+        // The card appears below the button that was just tapped: VoiceOver says the fee
+        .onAppear {
+            AccessibilityNotification.Announcement("\(title): \(LocalizationHelper.formatCurrency(amount))").post()
+        }
     }
 }
