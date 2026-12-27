@@ -56,6 +56,7 @@ final class DenklemTests: XCTestCase {
     func testOnboarding_shownOncePerVersion() throws {
         guard #available(iOS 26.0, *) else { throw XCTSkip("OnboardingViewModel requires iOS 26") }
         XCTAssertTrue(OnboardingViewModel.shouldShow(seenVersion: 0))
+        XCTAssertTrue(OnboardingViewModel.shouldShow(seenVersion: 1), "users of 2.6.5 see the new one once")
         XCTAssertFalse(OnboardingViewModel.shouldShow(seenVersion: AppConstants.Onboarding.version))
     }
 
