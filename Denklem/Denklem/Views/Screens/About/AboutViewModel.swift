@@ -228,7 +228,7 @@ final class AboutViewModel: ObservableObject {
                 AboutSectionItem(
                     title: LocalizationKeys.Legal.privacyPolicy.localized,
                     systemImage: "hand.raised",
-                    action: .openURL("https://denklem.org/en/privacy/")
+                    action: .openURL(AppConstants.privacyPolicyURL(for: LocaleManager.shared.currentLanguage))
                 )
             ]
         )

@@ -51,6 +51,14 @@ struct AppConstants {
         LocalizationKeys.Legislation.ministrySource.localized
     }
     static let legislationURL = "https://www.adalet.gov.tr"
+    /// Privacy policy in the given language: the same pages as in App Store Connect
+    static func privacyPolicyURL(for language: SupportedLanguage) -> String {
+        switch language {
+        case .turkish: return "https://ozcotech.github.io/denklem-privacy/"
+        case .english: return "https://ozcotech.github.io/Denklem-privacy-en/"
+        case .swedish: return "https://ozcotech.github.io/Denklem-sekretess-sv/"
+        }
+    }
     
     // MARK: - Animation & UI
     static let fastAnimationDuration: Double = 0.2
