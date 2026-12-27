@@ -4,11 +4,9 @@
 //
 //  Created by ozkan on 13.05.2026.
 //
-//  Result sheet for the Consumer Dispute mediation fee calculation.
-//  Mirrors MediationFeeResultSheet's pattern (toolbar with share+done, main fee card,
-//  expand/collapse, staggered reveal, glass cards), and adds two interpretation
-//  cards (1.Sonuç = narrow/mediator-favourable, 2.Sonuç = broad/consumer-favourable)
-//  plus a disclaimer linking to the official Ministry advisory opinion PDF.
+//  Result sheet for the Consumer Dispute mediation fee calculation: the fee, who pays which part of it
+//  and what the mediator gets, then the calculation. When the consumer pays there are two views and
+//  two results: a card first says why, then each result explains itself (WhyTwoResultsCard).
 //
 
 import SwiftUI
@@ -41,60 +39,35 @@ struct ConsumerDisputeResultSheet: View {
                         mainFeeCard
 
                         if isExpanded {
-                            calculationInfoCard
-                                .transition(.opacity)
-
-                            // When the consumer is on the hook, both interpretations are
-                            // meaningful and the legal ambiguity matters → show both cards
-                            // plus the advisory-opinion disclaimer. For the other two
-                            // scenarios the result is unambiguous, so a single card suffices.
+                            // When the consumer pays, both interpretations matter → a card that says why
+                            // there are two results, then both. For the other two answers one card suffices.
                             switch result.paymentResponsibility {
                             case .consumer:
-                                // Disclaimer sits right under the info card so the mediator sees
-                                // it before scanning the two outcomes, not after.
-                                disclaimerCard
+                                revealRow(order: 0) {
+                                    WhyTwoResultsCard(text: LocalizationKeys.ConsumerDispute.viewsNote.localized)
+                                }
+                                .transition(.opacity)
+
+                                interpretationCard(fullFee, baseOrder: 1)
                                     .transition(.opacity)
 
-                                interpretationCard(
-                                    title: LocalizationKeys.ConsumerDispute.resultFirst.localized,
-                                    interpretation: result.interpretationB,
-                                    mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
-                                    baseOrder: 6
-                                )
-                                .transition(.opacity)
-
-                                interpretationCard(
-                                    title: LocalizationKeys.ConsumerDispute.resultSecond.localized,
-                                    interpretation: result.interpretationA,
-                                    mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
-                                    baseOrder: 11
-                                )
-                                .transition(.opacity)
+                                interpretationCard(partialFee, baseOrder: 8)
+                                    .transition(.opacity)
 
                             case .equal:
-                                // Equal split → mediator receives a partial fee under either reading.
-                                // Reuse the "Kısmi Ücret Sonucu" title so the card heading matches
-                                // the mediator-collection scenario across all three payer choices.
-                                interpretationCard(
-                                    title: LocalizationKeys.ConsumerDispute.resultSecond.localized,
-                                    interpretation: result.interpretationA,
-                                    mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
-                                    baseOrder: 5
-                                )
-                                .transition(.opacity)
+                                // Equal shares: only the partial fee is shown (Documentation/CALCULATION_RULES.md)
+                                interpretationCard(partialFee, baseOrder: 0)
+                                    .transition(.opacity)
 
                             case .seller:
-                                // Seller pays everything → consumer obligation = 0 → 73/A-3 doesn't
-                                // trigger → both interpretations produce identical numbers (mediator
-                                // gets the full fee). Reuse the "Tam Ücret Sonucu" title.
-                                interpretationCard(
-                                    title: LocalizationKeys.ConsumerDispute.resultFirst.localized,
-                                    interpretation: result.interpretationB,
-                                    mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
-                                    baseOrder: 5
-                                )
-                                .transition(.opacity)
+                                // The seller pays everything: nothing the consumer has to pay, so 73/A-3 does
+                                // not apply and both interpretations are the same
+                                interpretationCard(fullFee, baseOrder: 0)
+                                    .transition(.opacity)
                             }
+
+                            calculationInfoCard
+                                .transition(.opacity)
 
                             if !result.bracketSteps.isEmpty {
                                 calculationMethodCard
@@ -209,20 +182,24 @@ struct ConsumerDisputeResultSheet: View {
         result.paymentResponsibility != .seller
     }
 
+    /// Reveal order of the cards below the results
+    private var infoOrder: Int { result.hasTwoViews ? 15 : 7 }
+    private var methodOrder: Int { infoOrder + 5 }
+
     private var calculationInfoCard: some View {
         DetailsCard {
-            revealRow(order: 0) {
+            revealRow(order: infoOrder) {
                 DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
             }
 
-            revealRow(order: 1) {
+            revealRow(order: infoOrder + 1) {
                 DetailRow(
                     label: LocalizationKeys.Result.tariffYear.localized,
                     value: result.tariffYear.displayName
                 )
             }
 
-            revealRow(order: 2) {
+            revealRow(order: infoOrder + 2) {
                 VStack(spacing: theme.spacingS) {
                     Divider().background(theme.outline.opacity(0.2))
                     DetailRow(
@@ -232,7 +209,7 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 3) {
+            revealRow(order: infoOrder + 3) {
                 VStack(spacing: theme.spacingS) {
                     Divider().background(theme.outline.opacity(0.2))
                     DetailRow(
@@ -243,7 +220,7 @@ struct ConsumerDisputeResultSheet: View {
             }
 
             if hasGovernmentPayment {
-                revealRow(order: 4) {
+                revealRow(order: infoOrder + 4) {
                     VStack(spacing: theme.spacingS) {
                         Divider().background(theme.outline.opacity(0.2))
                         DetailRow(
@@ -258,100 +235,103 @@ struct ConsumerDisputeResultSheet: View {
 
     // MARK: - Interpretation Card
 
-    private func interpretationCard(
-        title: String,
-        interpretation: InterpretationResult,
-        mediatorLabel: String,
-        baseOrder: Int
-    ) -> some View {
+    /// What a result card says: on the screen and in the shared text
+    private struct Interpretation {
+        let title: String
+        /// How the amounts come about
+        let text: String
+        let amounts: InterpretationResult
+        let mediatorLabel: String
+        /// nil when nothing has to be proved: the seller pays the whole fee
+        let source: String?
+        /// Whether the source is the opinion in the app
+        var hasDocument = false
+    }
+
+    private var fullFee: Interpretation {
+        let isSellerPaying = result.paymentResponsibility == .seller
+        return Interpretation(
+            title: LocalizationKeys.ConsumerDispute.resultFirst.localized,
+            text: isSellerPaying
+                ? LocalizationKeys.ConsumerDispute.sellerText.localized
+                : LocalizationKeys.ConsumerDispute.fullText.localized,
+            amounts: result.interpretationB,
+            mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
+            source: isSellerPaying ? nil : LocalizationKeys.ConsumerDispute.fullSource.localized,
+            hasDocument: !isSellerPaying
+        )
+    }
+
+    private var partialFee: Interpretation {
+        Interpretation(
+            title: LocalizationKeys.ConsumerDispute.resultSecond.localized,
+            text: result.paymentResponsibility == .equal
+                ? LocalizationKeys.ConsumerDispute.equalText.localized
+                : LocalizationKeys.ConsumerDispute.partialText.localized,
+            amounts: result.interpretationA,
+            mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
+            source: LocalizationKeys.ConsumerDispute.partialSource.localized
+        )
+    }
+
+    /// Who pays how much. The seller is left out when the consumer pays the whole fee.
+    private func payments(_ amounts: InterpretationResult) -> [(label: String, amount: Double)] {
+        var payments = [
+            (LocalizationKeys.ConsumerDispute.rowMinistry.localized, amounts.governmentPays),
+            (LocalizationKeys.ConsumerDispute.payerConsumer.localized, amounts.consumerPays)
+        ]
+        if result.paymentResponsibility != .consumer {
+            payments.append((LocalizationKeys.ConsumerDispute.payerSeller.localized, amounts.sellerPays))
+        }
+        return payments
+    }
+
+    private func interpretationCard(_ interpretation: Interpretation, baseOrder: Int) -> some View {
         DetailsCard {
             revealRow(order: baseOrder) {
-                DetailsCardHeader(title: title)
+                DetailsCardHeader(title: interpretation.title)
             }
 
             revealRow(order: baseOrder + 1) {
-                DetailRow(
-                    label: LocalizationKeys.ConsumerDispute.payerConsumer.localized,
-                    value: LocalizationHelper.formatCurrency(interpretation.consumerPays)
-                )
+                ResultExplanation(text: interpretation.text)
             }
 
-            revealRow(order: baseOrder + 2) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.outline.opacity(0.2))
-                    DetailRow(
-                        label: LocalizationKeys.ConsumerDispute.payerSeller.localized,
-                        value: LocalizationHelper.formatCurrency(interpretation.sellerPays)
-                    )
+            ForEach(Array(payments(interpretation.amounts).enumerated()), id: \.offset) { index, payment in
+                revealRow(order: baseOrder + 2 + index) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.outline.opacity(0.2))
+                        DetailRow(
+                            label: payment.label,
+                            value: LocalizationHelper.formatCurrency(payment.amount)
+                        )
+                    }
                 }
             }
 
-            revealRow(order: baseOrder + 3) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.outline.opacity(0.2))
-                    DetailRow(
-                        label: LocalizationKeys.ConsumerDispute.rowMinistry.localized,
-                        value: LocalizationHelper.formatCurrency(interpretation.governmentPays)
-                    )
-                }
-            }
-
-            revealRow(order: baseOrder + 4) {
+            revealRow(order: baseOrder + 5) {
                 VStack(spacing: theme.spacingS) {
                     Divider().background(theme.border)
                     DetailRow(
-                        label: mediatorLabel,
-                        value: LocalizationHelper.formatCurrency(interpretation.mediatorReceives),
+                        label: interpretation.mediatorLabel,
+                        value: LocalizationHelper.formatCurrency(interpretation.amounts.mediatorReceives),
                         isHighlighted: true
                     )
                 }
             }
-        }
-    }
 
-    // MARK: - Disclaimer + PDF Link
-
-    private var disclaimerCard: some View {
-        // Order 5 sits between the info card (orders 0–4) and the first outcome card
-        // (order 6+), so the staggered reveal slots it into its new on-screen position.
-        revealRow(order: 5) {
-            VStack(spacing: theme.spacingS) {
-                HStack(alignment: .top, spacing: theme.spacingXS) {
-                    Image(systemName: "info.circle.fill")
-                        .font(theme.footnote)
-                        .foregroundStyle(Color.orange)
-                        .accessibilityHidden(true)
-
-                    Text(LocalizationKeys.ConsumerDispute.resultDisclaimer.localized)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-                        .multilineTextAlignment(.center)
-                }
-
-                Button {
-                    showOpinionSheet = true
-                } label: {
-                    HStack(spacing: theme.spacingXS) {
-                        Text(LocalizationKeys.ConsumerDispute.resultDetailsLink.localized)
-                            .font(theme.footnote)
-                            .fontWeight(.medium)
-                            .foregroundStyle(Color.orange)
-                        Image(systemName: "arrow.up.right.square")
-                            .font(theme.caption)
-                            .foregroundStyle(Color.orange)
-                            .accessibilityHidden(true)
+            if let source = interpretation.source {
+                revealRow(order: baseOrder + 6) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.outline.opacity(0.2))
+                        ResultSource(text: source)
+                        if interpretation.hasDocument {
+                            SourceDocumentButton(title: LocalizationKeys.ConsumerDispute.readOpinion.localized) {
+                                showOpinionSheet = true
+                            }
+                        }
                     }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(LocalizationKeys.ConsumerDispute.resultDetailsLink.localized)
-                .accessibilityAddTraits(.isLink)
             }
-            .frame(maxWidth: .infinity)
-            .padding(theme.spacingL)
-            .glassEffect(isAnimatedBackground ? .clear : .regular,
-                         in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
-            // Not animated: an endless animation here also caught the glass of the other cards while the sheet opened
-            .shadow(color: Color.orange.opacity(0.35), radius: 8)
         }
     }
 
@@ -359,12 +339,12 @@ struct ConsumerDisputeResultSheet: View {
 
     private var calculationMethodCard: some View {
         DetailsCard {
-            revealRow(order: 17) {
+            revealRow(order: methodOrder) {
                 DetailsCardHeader(title: LocalizationKeys.Result.calculationMethod.localized)
             }
 
             ForEach(Array(result.bracketSteps.enumerated()), id: \.offset) { index, step in
-                revealRow(order: 18 + index) {
+                revealRow(order: methodOrder + 1 + index) {
                     VStack(spacing: theme.spacingS) {
                         if index > 0 {
                             Divider().background(theme.outline.opacity(0.2))
@@ -374,7 +354,7 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 18 + result.bracketSteps.count) {
+            revealRow(order: methodOrder + 1 + result.bracketSteps.count) {
                 VStack(spacing: theme.spacingS) {
                     Divider().background(theme.border)
                     DetailRow(
@@ -390,7 +370,7 @@ struct ConsumerDisputeResultSheet: View {
             }
 
             if let note = result.minimumFeeNote {
-                revealRow(order: 19 + result.bracketSteps.count) {
+                revealRow(order: methodOrder + 2 + result.bracketSteps.count) {
                     VStack(spacing: theme.spacingS) {
                         Divider().background(theme.border)
                         ResultNote(text: note)
@@ -443,6 +423,20 @@ struct ConsumerDisputeResultSheet: View {
         lines.append(LocalizationHelper.formatCurrency(result.totalFee))
         lines.append("")
 
+        // Mirror the on-screen layout: both results with the reason when the consumer pays, else one
+        switch result.paymentResponsibility {
+        case .consumer:
+            lines.append(LocalizationKeys.Result.twoViewsTitle.localized)
+            lines.append(LocalizationKeys.ConsumerDispute.viewsNote.localized)
+            lines.append("")
+            append(fullFee, to: &lines)
+            append(partialFee, to: &lines)
+        case .equal:
+            append(partialFee, to: &lines)
+        case .seller:
+            append(fullFee, to: &lines)
+        }
+
         lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear.displayName)")
         lines.append("\(LocalizationKeys.Input.agreementAmount.localized): \(LocalizationHelper.formatCurrency(result.agreementAmount))")
@@ -452,52 +446,22 @@ struct ConsumerDisputeResultSheet: View {
         }
         lines.append("")
 
-        // Mirror the on-screen layout: two cards + disclaimer for the consumer-pays
-        // scenario, one card for the unambiguous equal-split and seller-pays scenarios.
-        switch result.paymentResponsibility {
-        case .consumer:
-            lines.append("\(LocalizationKeys.ConsumerDispute.resultFirst.localized):")
-            appendInterpretation(result.interpretationB,
-                                 mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
-                                 to: &lines)
-            lines.append("")
-
-            lines.append("\(LocalizationKeys.ConsumerDispute.resultSecond.localized):")
-            appendInterpretation(result.interpretationA,
-                                 mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
-                                 to: &lines)
-            lines.append("")
-
-            lines.append(LocalizationKeys.ConsumerDispute.resultDisclaimer.localized)
-            lines.append("")
-
-        case .equal:
-            lines.append("\(LocalizationKeys.ConsumerDispute.resultSecond.localized):")
-            appendInterpretation(result.interpretationA,
-                                 mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
-                                 to: &lines)
-            lines.append("")
-
-        case .seller:
-            lines.append("\(LocalizationKeys.ConsumerDispute.resultFirst.localized):")
-            appendInterpretation(result.interpretationB,
-                                 mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
-                                 to: &lines)
-            lines.append("")
-        }
-
         lines.append(LocalizationKeys.General.calculatedWithDenklem.localized)
 
         return lines.joined(separator: "\n")
     }
 
-    private func appendInterpretation(_ i: InterpretationResult,
-                                      mediatorLabel: String,
-                                      to lines: inout [String]) {
-        lines.append("\(LocalizationKeys.ConsumerDispute.payerConsumer.localized): \(LocalizationHelper.formatCurrency(i.consumerPays))")
-        lines.append("\(LocalizationKeys.ConsumerDispute.payerSeller.localized): \(LocalizationHelper.formatCurrency(i.sellerPays))")
-        lines.append("\(LocalizationKeys.ConsumerDispute.rowMinistry.localized): \(LocalizationHelper.formatCurrency(i.governmentPays))")
-        lines.append("\(mediatorLabel): \(LocalizationHelper.formatCurrency(i.mediatorReceives))")
+    private func append(_ interpretation: Interpretation, to lines: inout [String]) {
+        lines.append("\(interpretation.title):")
+        lines.append(interpretation.text)
+        for payment in payments(interpretation.amounts) {
+            lines.append("\(payment.label): \(LocalizationHelper.formatCurrency(payment.amount))")
+        }
+        lines.append("\(interpretation.mediatorLabel): \(LocalizationHelper.formatCurrency(interpretation.amounts.mediatorReceives))")
+        if let source = interpretation.source {
+            lines.append(source)
+        }
+        lines.append("")
     }
 
     private var shareFileURL: URL {

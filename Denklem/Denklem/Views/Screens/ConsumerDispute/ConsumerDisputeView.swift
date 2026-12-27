@@ -64,7 +64,8 @@ struct ConsumerDisputeView: View {
             .id("calculate")
 
             if let result = viewModel.calculationResult {
-                FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.totalFee) {
+                FormResultCard(title: LocalizationKeys.Result.mediationFee.localized, amount: result.totalFee,
+                               note: result.hasTwoViews ? LocalizationKeys.Result.twoViewsShortNote.localized : nil) {
                     viewModel.showResults = true
                 }
                 .id("feeResult")

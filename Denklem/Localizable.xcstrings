@@ -2009,6 +2009,30 @@
         }
       }
     },
+    "consumer_dispute.opinion.read" : {
+      "comment" : "Consumer Dispute - opens the opinion of the Ministry",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the Opinion (in Turkish)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs yttrandet (på turkiska)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Görüş Yazısını Oku"
+          }
+        }
+      }
+    },
     "consumer_dispute.payer_label" : {
       "comment" : "Section header above the payment responsibility dropdown on the Consumer Dispute screen",
       "extractionState" : "manual",
@@ -2129,74 +2153,26 @@
         }
       }
     },
-    "consumer_dispute.result.details_link" : {
-      "comment" : "Tappable text under the disclaimer that opens the advisory opinion PDF",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap for details"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck för detaljer"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ayrıntılar için tıklayınız"
-          }
-        }
-      }
-    },
-    "consumer_dispute.result.disclaimer" : {
-      "comment" : "Note shown below the two interpretation cards explaining that the choice between the two outcomes rests with the mediator",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The choice of outcome is at the mediator's discretion."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Valet av utfall ligger inom medlarens skön."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonuç seçimi arabulucunun takdirindedir."
-          }
-        }
-      }
-    },
     "consumer_dispute.result.first" : {
-      "comment" : "Title of the result card where the mediator receives the full fee (narrow interpretation; also used for the seller-pays scenario)",
+      "comment" : "Consumer Dispute - title of the result with the full fee",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Full Fee Outcome"
+            "value" : "The Mediator Gets the Full Fee"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Helt arvode"
+            "value" : "Medlaren får hela arvodet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tam Ücret Sonucu"
+            "value" : "Arabulucu Tam Ücret Alır"
           }
         }
       }
@@ -2298,25 +2274,193 @@
       }
     },
     "consumer_dispute.result.second" : {
-      "comment" : "Title of the result card where the mediator receives a partial fee (broad interpretation; also used for the equal-split scenario)",
+      "comment" : "Consumer Dispute - title of the result with a partial fee",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Partial Fee Outcome"
+            "value" : "The Mediator Gets Part of the Fee"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Delvis arvode"
+            "value" : "Medlaren får en del av arvodet"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kısmi Ücret Sonucu"
+            "value" : "Arabulucu Kısmi Ücret Alır"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.views_note" : {
+      "comment" : "Consumer Dispute - why there are two results when the consumer pays",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When the consumer covers the fee, there are two views on how the contribution of the Ministry applies. Both are shown below. The choice of outcome is at the mediator's discretion."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När konsumenten står för arvodet finns det två synsätt på hur departementets bidrag tillämpas. Båda visas nedan. Valet av utfall ligger inom medlarens skön."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücreti tüketici üstlendiğinde Bakanlık katkısının nasıl uygulanacağı konusunda iki farklı görüş var. Aşağıda ikisini de görebilirsiniz. Sonuç seçimi arabulucunun takdirindedir."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.full_text" : {
+      "comment" : "Consumer Dispute - full fee explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The consumer may freely agree to pay the fee. The Ministry pays the fee of two hours, the consumer pays the rest."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konsumenten kan frivilligt gå med på att betala arvodet. Departementet betalar arvodet för två timmar, konsumenten betalar resten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüketici, ücreti ödemeyi serbest iradesiyle kabul edebilir. Bakanlık iki saatlik ücreti öder, kalanını tüketici tamamlar."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.full_source" : {
+      "comment" : "Consumer Dispute - source of the first view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Advisory opinion of the Ministry of Justice, Department of Mediation, 22 September 2023"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källa: Yttrande från Justitiedepartementets medlingsavdelning, 22 september 2023"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak: Adalet Bakanlığı Arabuluculuk Daire Başkanlığı görüş yazısı, 22.09.2023"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.partial_text" : {
+      "comment" : "Consumer Dispute - partial fee explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half of the fee is the share of the consumer, half is the share of the seller. Instead of the share of the consumer, the Ministry pays the fee of two hours. The consumer only takes over the share of the seller."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halva arvodet är konsumentens andel, halva är säljarens. I stället för konsumentens andel betalar departementet arvodet för två timmar. Konsumenten tar bara över säljarens andel."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretin yarısı tüketicinin, yarısı satıcının payıdır. Tüketicinin payı yerine Bakanlık iki saatlik ücreti öder. Tüketici yalnızca satıcının payını üstlenir."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.partial_source" : {
+      "comment" : "Consumer Dispute - basis of the second view",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis: Consumer Protection Law No. 6502, Art. 73/A-3"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grund: Konsumentskyddslag nr 6502, art. 73/A-3"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayanak: 6502 sayılı Kanun m.73/A-3"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.equal_text" : {
+      "comment" : "Consumer Dispute - result with equal shares explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The seller pays their own share. Instead of the share of the consumer, the Ministry pays the fee of two hours."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säljaren betalar sin egen andel. I stället för konsumentens andel betalar departementet arvodet för två timmar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satıcı kendi payını öder. Tüketicinin payı yerine Bakanlık iki saatlik ücreti öder."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.seller_text" : {
+      "comment" : "Consumer Dispute - result when the seller pays explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The seller pays the whole fee. In this case there is no contribution of the Ministry."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säljaren betalar hela arvodet. I detta fall finns det inget bidrag från departementet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretin tamamını satıcı öder. Bu durumda Bakanlık katkısı olmaz."
           }
         }
       }
@@ -6935,30 +7079,6 @@
         }
       }
     },
-    "rent_special.readings.short_note" : {
-      "comment" : "Rent Special - under two fees on the form",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "There are two views on this calculation."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det finns två synsätt på den här beräkningen."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bu hesaplamada iki farklı görüş var."
-          }
-        }
-      }
-    },
     "rent_special.readings.separate_source" : {
       "comment" : "Rent Special - basis of the second reading",
       "extractionState" : "manual",
@@ -7027,30 +7147,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tahliye ve kira tespitinde birlikte anlaşıldığında ücretin hesaplanması konusunda iki farklı görüş var. Aşağıda ikisini de görebilirsiniz. Sonuç seçimi arabulucunun takdirindedir."
-          }
-        }
-      }
-    },
-    "rent_special.readings.title" : {
-      "comment" : "Rent Special - title of the card that explains the two results",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Why are there two results?"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Varför finns det två resultat?"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Neden iki sonuç var?"
           }
         }
       }
@@ -7531,6 +7627,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arabuluculuk Asgari Ücret Tarifesi madde %@ uygulandı."
+          }
+        }
+      }
+    },
+    "result.two_views.title" : {
+      "comment" : "Result - title of the card that explains two results",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why are there two results?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varför finns det två resultat?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden iki sonuç var?"
+          }
+        }
+      }
+    },
+    "result.two_views.short_note" : {
+      "comment" : "Result - under the fee on the form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are two views on this calculation."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns två synsätt på den här beräkningen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesaplamada iki farklı görüş var."
           }
         }
       }

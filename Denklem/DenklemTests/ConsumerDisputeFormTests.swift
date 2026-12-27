@@ -119,6 +119,44 @@ final class ConsumerDisputeFormTests: XCTestCase {
         }
     }
 
+    /// The shared text explains each result with its amounts and its source; two results and the reason
+    /// for them only when the consumer pays. Amounts by hand: fee 9.000 (minimum), Ministry 2.000, half 4.500.
+    func testSharedTextExplainsTheResults() throws {
+        typealias Keys = LocalizationKeys.ConsumerDispute
+        let languageBefore = LocaleManager.shared.currentLanguage
+        defer { LocaleManager.shared.setLanguage(languageBefore) }
+
+        let all = [LocalizationKeys.Result.twoViewsTitle, Keys.viewsNote, Keys.fullText, Keys.fullSource,
+                   Keys.partialText, Keys.partialSource, Keys.equalText, Keys.sellerText]
+        let cases: [(PaymentResponsibility, keys: [String], amounts: [Double])] = [
+            (.consumer, [LocalizationKeys.Result.twoViewsTitle, Keys.viewsNote, Keys.fullText, Keys.fullSource,
+                         Keys.partialText, Keys.partialSource], [2_000, 7_000, 9_000, 2_000, 4_500, 6_500]),
+            (.equal, [Keys.equalText, Keys.partialSource], [2_000, 0, 4_500, 6_500]),
+            (.seller, [Keys.sellerText], [0, 0, 9_000, 9_000])
+        ]
+        for language in SupportedLanguage.allCases {
+            LocaleManager.shared.setLanguage(language)
+            for (payer, keys, amounts) in cases {
+                let form = makeForm("14000")
+                form.paymentResponsibility = payer
+                form.calculate()
+                let result = try XCTUnwrap(form.calculationResult)
+                XCTAssertEqual(result.hasTwoViews, payer == .consumer)
+                let text = ConsumerDisputeResultSheet(result: result).shareText
+                XCTAssertEqual(all.filter { text.contains($0.localized) }, all.filter(keys.contains), "\(language) \(payer): \(text)")
+                XCTAssertFalse(text.contains("consumer_dispute"), text)
+
+                // The amounts stand in this order between the fee and the calculation information
+                let results = try XCTUnwrap(text.components(separatedBy: "\(LocalizationKeys.Result.calculationInfo.localized):").first)
+                let shown = results.split(separator: "\n").dropFirst(2).filter { $0.contains("₺") }
+                XCTAssertEqual(shown.count, amounts.count, results)
+                for (line, amount) in zip(shown, amounts) {
+                    XCTAssertTrue(line.hasSuffix(": " + LocalizationHelper.formatCurrency(amount)), "\(line), not \(amount)")
+                }
+            }
+        }
+    }
+
     /// The same answer chosen again is no change
     func testSameAnswerKeepsTheFee() {
         let form = makeForm("400")

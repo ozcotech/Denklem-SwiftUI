@@ -112,7 +112,7 @@ final class TenancyFormTests: XCTestCase {
         XCTAssertEqual(titles(.mediationFee, different), [LocalizationKeys.RentSpecial.mediationFeeOnTotal.localized,
                                                           LocalizationKeys.RentSpecial.mediationFeeSeparately.localized])
         XCTAssertEqual(different.inlineFees.map(\.amount), [18_000, 24_000])
-        XCTAssertEqual(different.inlineFeesNote, LocalizationKeys.RentSpecial.readingsShortNote.localized)
+        XCTAssertEqual(different.inlineFeesNote, LocalizationKeys.Result.twoViewsShortNote.localized)
         XCTAssertEqual(titles(.attorneyFee, different).count, 2)
         XCTAssertNil(different.inlineFeesNote, "the note belongs to the mediation fee")
         XCTAssertEqual(titles(.attorneyFee, both), ["\(LocalizationKeys.RentSpecial.eviction.localized) \(attorney)",

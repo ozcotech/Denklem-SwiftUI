@@ -90,6 +90,11 @@ struct ConsumerDisputeResult {
     /// Endorsed by the Ministry's advisory opinion of 22.09.2023: a consumer who freely consents may pay the fee.
     let interpretationB: InterpretationResult
 
+    /// The two interpretations matter only when the consumer pays; for the other answers one result is shown
+    var hasTwoViews: Bool {
+        paymentResponsibility == .consumer
+    }
+
     // MARK: - Bracket Breakdown (for the calculation method card)
 
     /// Per-tier breakdown of the bracket fee calculation

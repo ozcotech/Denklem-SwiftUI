@@ -12,7 +12,7 @@ import SwiftUI
 /// like the questions above it.
 /// The whole card is the button that opens the details, the row below the amount says so.
 /// Usually one fee; two when the answers ask for two fees that have no total, or when there are
-/// two views on the calculation. Then `note` says so.
+/// two views on the fee. `note` says that the details explain two views.
 @available(iOS 26.0, *)
 struct FormResultCard: View {
     @Environment(\.theme) private var theme
@@ -33,8 +33,9 @@ struct FormResultCard: View {
         self.action = action
     }
 
-    init(title: String, amount: Double, announcesFees: Bool = true, action: @escaping () -> Void) {
-        self.init(fees: [(title, amount)], announcesFees: announcesFees, action: action)
+    init(title: String, amount: Double, note: String? = nil, announcesFees: Bool = true,
+         action: @escaping () -> Void) {
+        self.init(fees: [(title, amount)], note: note, announcesFees: announcesFees, action: action)
     }
 
     var body: some View {

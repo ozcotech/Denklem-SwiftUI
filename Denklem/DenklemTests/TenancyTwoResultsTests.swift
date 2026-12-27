@@ -48,7 +48,7 @@ final class TenancyTwoResultsTests: XCTestCase {
             // One claim, or both readings with the same fee: nothing about two results
             for one in [result(500_000, nil), result(nil, 50_000), result(600_000, 200_000)] {
                 XCTAssertNil(one.differingSeparateFees)
-                XCTAssertFalse(one.shareText.contains(LocalizationKeys.RentSpecial.readingsTitle.localized), one.shareText)
+                XCTAssertFalse(one.shareText.contains(LocalizationKeys.Result.twoViewsTitle.localized), one.shareText)
             }
             XCTAssertFalse(two.contains("rent_special"), two)
             XCTAssertFalse(two.contains("%"), two)

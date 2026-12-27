@@ -93,9 +93,10 @@ consumers: the article protects the consumer side, not each person.
 
 **Two readings** of the article are in use, therefore the app shows both when the consumer pays:
 
-- **Result 1, narrow reading** (interpretation B): the two-hour limit only caps what the Ministry pays. The consumer owes the
-  rest, the mediator gets the full fee. The opinion of the Ministry of 22.09.2023, included in the app, supports it.
-- **Result 2, broad reading** (interpretation A): the consumer's own share is covered completely. The consumer pays at most the
+- **Full fee, narrow reading** (interpretation B): the two-hour limit only caps what the Ministry pays. The consumer owes the
+  rest, the mediator gets the full fee. Source: opinion of the Ministry of 22.09.2023, included in the app: the consumer may
+  freely agree to pay the fee (Law 6325 Art. 7/2).
+- **Partial fee, broad reading** (interpretation A): the consumer's own share is covered completely. The consumer pays at most the
   share of the seller, the mediator may get less than the full fee.
 
 Example: agreement 14.000 TL, fee 9.000 TL (minimum), Ministry 2.000 TL:

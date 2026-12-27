@@ -36,7 +36,7 @@ struct TenancyMediationFeeResultSheet: View {
                 VStack(spacing: theme.spacingL) {
 
                     if let separateFees = result.differingSeparateFees {
-                        whyTwoResultsCard
+                        WhyTwoResultsCard(text: LocalizationKeys.RentSpecial.readingsNote.localized)
                         onTotalCard
                         separatelyCard(separateFees)
                     } else {
@@ -97,16 +97,10 @@ struct TenancyMediationFeeResultSheet: View {
 
     // MARK: - Two Results
 
-    private var whyTwoResultsCard: some View {
-        DetailsCard(title: LocalizationKeys.RentSpecial.readingsTitle.localized) {
-            explanation(LocalizationKeys.RentSpecial.readingsNote.localized)
-        }
-    }
-
     /// First reading: the amounts are added, then one fee
     private var onTotalCard: some View {
         DetailsCard(title: LocalizationKeys.RentSpecial.readingTotal.localized) {
-            explanation(LocalizationKeys.RentSpecial.readingTotalText.localized)
+            ResultExplanation(text: LocalizationKeys.RentSpecial.readingTotalText.localized)
             divider
             row(LocalizationKeys.RentSpecial.evictionBase, result.evictionInputAmount)
             divider
@@ -119,15 +113,17 @@ struct TenancyMediationFeeResultSheet: View {
                 ResultNote(text: note)
             }
             divider
-            source(LocalizationKeys.RentSpecial.readingTotalSource.localized)
-            articleButton
+            ResultSource(text: LocalizationKeys.RentSpecial.readingTotalSource.localized)
+            SourceDocumentButton(title: LocalizationKeys.RentSpecial.readArticle.localized) {
+                showArticle = true
+            }
         }
     }
 
     /// Second reading: a fee for each claim, then the fees are added
     private func separatelyCard(_ fees: TenancyMediationFeeResult.SeparateFees) -> some View {
         DetailsCard(title: LocalizationKeys.RentSpecial.readingSeparate.localized) {
-            explanation(LocalizationKeys.RentSpecial.readingSeparateText.localized)
+            ResultExplanation(text: LocalizationKeys.RentSpecial.readingSeparateText.localized)
             divider
             row(LocalizationKeys.RentSpecial.evictionMediationFee, fees.eviction)
             divider
@@ -138,27 +134,8 @@ struct TenancyMediationFeeResultSheet: View {
                 ResultNote(text: note)
             }
             divider
-            source(LocalizationKeys.RentSpecial.readingSeparateSource.localized)
+            ResultSource(text: LocalizationKeys.RentSpecial.readingSeparateSource.localized)
         }
-    }
-
-    private var articleButton: some View {
-        Button {
-            showArticle = true
-        } label: {
-            HStack(spacing: theme.spacingXS) {
-                Image(systemName: "doc.text")
-                    .accessibilityHidden(true)
-                Text(LocalizationKeys.RentSpecial.readArticle.localized)
-                    .fontWeight(.medium)
-                Spacer(minLength: 0)
-            }
-            .font(theme.subheadline)
-            .accentText()
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: - Calculation Info Card
@@ -208,22 +185,6 @@ struct TenancyMediationFeeResultSheet: View {
         }
     }
 
-    private func explanation(_ text: String) -> some View {
-        Text(text)
-            .font(theme.subheadline)
-            .foregroundStyle(theme.textPrimary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func source(_ text: String) -> some View {
-        Text(text)
-            .font(theme.footnote)
-            .foregroundStyle(theme.textSecondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
     private var divider: some View {
         Divider()
             .background(theme.outline.opacity(0.2))
@@ -268,7 +229,7 @@ extension TenancyMediationFeeResult {
             add(LocalizationKeys.RentSpecial.mediationFeeSeparately, fees.total)
             lines.append("")
 
-            lines.append(LocalizationKeys.RentSpecial.readingsTitle.localized)
+            lines.append(LocalizationKeys.Result.twoViewsTitle.localized)
             lines.append(LocalizationKeys.RentSpecial.readingsNote.localized)
             lines.append("")
 

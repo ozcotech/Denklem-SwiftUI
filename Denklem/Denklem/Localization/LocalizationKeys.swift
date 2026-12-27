@@ -118,8 +118,17 @@ struct LocalizationKeys {
 
         // Result sheet — interpretation card titles, semantically named by the mediator's outcome.
         // Reused across all scenarios: consumer-pays shows both, equal/seller scenarios show one.
-        static let resultFirst = "consumer_dispute.result.first"   // "Tam Ücret Sonucu" — mediator gets the full fee
-        static let resultSecond = "consumer_dispute.result.second" // "Kısmi Ücret Sonucu" — mediator gets a partial fee
+        static let resultFirst = "consumer_dispute.result.first"   // "Arabulucu Tam Ücret Alır"
+        static let resultSecond = "consumer_dispute.result.second" // "Arabulucu Kısmi Ücret Alır"
+
+        // Result sheet — how each result comes about
+        static let viewsNote = "consumer_dispute.result.views_note"
+        static let fullText = "consumer_dispute.result.full_text"
+        static let fullSource = "consumer_dispute.result.full_source"
+        static let partialText = "consumer_dispute.result.partial_text"
+        static let partialSource = "consumer_dispute.result.partial_source"
+        static let equalText = "consumer_dispute.result.equal_text"
+        static let sellerText = "consumer_dispute.result.seller_text"
 
         // Result sheet — row labels
         static let rowMinistry = "consumer_dispute.result.row.ministry"               // "T.C. Adalet Bakanlığı"
@@ -127,11 +136,8 @@ struct LocalizationKeys {
         static let rowMediatorPartial = "consumer_dispute.result.row.mediator_partial" // "Arabuluculuk Ücreti (Kısmi)"
         static let rowGovernmentPayment = "consumer_dispute.result.row.government_payment" // calc info card label
 
-        // Result sheet — disclaimer + link to the official advisory opinion PDF
-        static let resultDisclaimer = "consumer_dispute.result.disclaimer"
-        static let resultDetailsLink = "consumer_dispute.result.details_link"
-
         // Advisory opinion PDF sheet
+        static let readOpinion = "consumer_dispute.opinion.read"
         static let opinionSheetTitle = "consumer_dispute.opinion.title"
         static let opinionPdfMissing = "consumer_dispute.opinion.pdf_missing" // shown when the bundled PDF is absent
     }
@@ -370,6 +376,8 @@ struct LocalizationKeys {
         static let calculationMethod = "result.calculation_method"
         static let bracketTotal = "result.bracket_total"
         static let minimumFee = "result.minimum_fee"
+        static let twoViewsTitle = "result.two_views.title"           // "Neden iki sonuç var?"
+        static let twoViewsShortNote = "result.two_views.short_note"  // under the fee on the form
         static let mediationMinimumAppliedFormat = "result.mediation_minimum_applied_format"
         static let noAgreementFeeNote = "result.no_agreement_fee_note"
         static let firstTier = "result.first_tier"
@@ -552,8 +560,6 @@ struct LocalizationKeys {
         static let totalBase = "rent_special.total_base"
 
         // Two views on the calculation when both claims are chosen
-        static let readingsShortNote = "rent_special.readings.short_note"
-        static let readingsTitle = "rent_special.readings.title"
         static let readingsNote = "rent_special.readings.note"
         static let readingTotal = "rent_special.readings.total"
         static let readingTotalText = "rent_special.readings.total_text"

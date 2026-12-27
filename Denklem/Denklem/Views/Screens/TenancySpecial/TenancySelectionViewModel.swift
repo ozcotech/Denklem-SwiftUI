@@ -129,7 +129,7 @@ final class TenancySelectionViewModel: ObservableObject {
     var inlineFeesNote: String? {
         mediationCalculationResult?.differingSeparateFees == nil
             ? nil
-            : LocalizationKeys.RentSpecial.readingsShortNote.localized
+            : LocalizationKeys.Result.twoViewsShortNote.localized
     }
 
     /// Whether calculate button should be enabled
