@@ -2,12 +2,15 @@
 
 ### v2.7.0 (in preparation)
 - 📅 **2027 Mediation Tariff**: As soon as it is published in the Official Gazette
+
+### v2.6.6 (December 2026) - New Design
 - 🎨 **New Design**: Home screen, calculation screens, results, legislation and settings
 - ⏱️ **Time Calculation**: Its own tab, with a time line and a calendar of the end dates
 - 👆 **Fewer Taps**: Once a fee is on the screen, another answer updates it at once; missing answers are marked in orange
 - 🧾 **Receipts**: The freelance receipt (SMM) looks like a receipt
 - 🏠 **Tenancy Mediation Fee**: Eviction and rent determination together show two results, one for each view on the calculation, with the source article in the app
 - 🛒 **Consumer Result**: Each result explains how it is calculated and what it is based on
+- 👋 **Introduction**: Redrawn, shown once after the update, ends on the home screen
 - 📚 **Legislation**: Full text of the Mediation Law
 - 🛠️ **Fixes**: Typed amounts when the app language changes, legal references of the reinstatement fee
 - 🔒 **Privacy Policy**: Rewritten, and opens in the language of the app
