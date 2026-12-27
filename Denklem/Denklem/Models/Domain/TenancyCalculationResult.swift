@@ -125,19 +125,21 @@ struct CourtMinimumWarning: Equatable, Identifiable {
 }
 
 // MARK: - Tenancy Mediation Fee Result
-/// Result model for tenancy mediation fee calculation (Article 7/5)
-/// Total fee is enforced to be at least the minimum per Article 7/7
+/// Result of the tenancy mediation fee (Art. 7/5).
+/// There are two views on the fee when eviction and determination of the rent are agreed together
+/// (sources: Documentation/CALCULATION_RULES.md):
+/// - on the total: the amounts are added, the rates and the minimum fee (Art. 7/7) apply once → `totalFee`
+/// - each claim separately: a fee of its own for each claim, each at least the minimum fee → `separateFees`
+/// With one claim both are the same, so there is only `totalFee`.
 struct TenancyMediationFeeResult: Equatable {
-    /// Eviction mediation fee (nil if not selected)
-    let evictionFee: Double?
-    /// Determination mediation fee (nil if not selected)
-    let determinationFee: Double?
-    /// Total mediation fee (after minimum enforcement)
+    /// Fee on the total of the amounts (after minimum enforcement)
     let totalFee: Double
-    /// Original calculated total before minimum enforcement (nil if no minimum applied)
+    /// Calculated fee before minimum enforcement (nil if no minimum applied)
     let originalCalculatedFee: Double?
-    /// Whether minimum fee (Art. 7/7) was applied
+    /// Whether minimum fee (Art. 7/7) was applied to `totalFee`
     let isMinimumApplied: Bool
+    /// The other reading, nil with one claim
+    let separateFees: SeparateFees?
     /// Eviction input amount used (half of 1 year rent, nil if not selected)
     let evictionInputAmount: Double?
     /// Original eviction amount before halving (nil if not selected)
@@ -147,26 +149,31 @@ struct TenancyMediationFeeResult: Equatable {
     /// Tariff year used
     let tariffYear: Int
 
-    /// Formatted total fee
-    var formattedTotalFee: String {
-        return LocalizationHelper.formatCurrency(totalFee)
+    /// A fee for each claim, each at least the minimum fee
+    struct SeparateFees: Equatable {
+        let calculatedEviction: Double
+        let calculatedDetermination: Double
+        let minimumFee: Double
+
+        var eviction: Double { max(calculatedEviction, minimumFee) }
+        var determination: Double { max(calculatedDetermination, minimumFee) }
+        var total: Double { eviction + determination }
     }
 
-    /// Formatted eviction fee (nil if not applicable)
-    var formattedEvictionFee: String? {
-        guard let fee = evictionFee else { return nil }
-        return LocalizationHelper.formatCurrency(fee)
-    }
-
-    /// Formatted determination fee (nil if not applicable)
-    var formattedDeterminationFee: String? {
-        guard let fee = determinationFee else { return nil }
-        return LocalizationHelper.formatCurrency(fee)
+    /// Amount the rates are applied to: half of the yearly rent plus the yearly difference
+    var totalInputAmount: Double {
+        (evictionInputAmount ?? 0) + (determinationInputAmount ?? 0)
     }
 
     /// Whether both types were calculated
     var hasBothTypes: Bool {
-        return evictionFee != nil && determinationFee != nil
+        separateFees != nil
+    }
+
+    /// The fees of the second reading, only when they lead to another fee than the first one
+    var differingSeparateFees: SeparateFees? {
+        guard let separateFees, (separateFees.total * 100).rounded() != (totalFee * 100).rounded() else { return nil }
+        return separateFees
     }
 
     /// Legal reference text

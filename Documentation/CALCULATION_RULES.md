@@ -45,11 +45,30 @@ The app is for information. It does not replace legal advice.
 
 | | Eviction | Determination of the rent | Minimum | Article |
 |---|---|---|---|---|
-| Mediation fee | on **half** of one year's rent | on the full yearly difference | 9.000 TL, on the **total** | Mediation Tariff 7/5, 7/7 |
+| Mediation fee | on **half** of one year's rent | on the full yearly difference | 9.000 TL | Mediation Tariff 7/5, 7/7 |
 | Attorney fee | on the full rent of one year | on the full yearly difference | fee of the Civil Court of Peace, for **each** claim | Attorney Tariff 9/1 |
 
-**Decision:** with both claims, each one is calculated separately and the results are added up, for both kinds of fee.
-Example, 2026, rent 600.000 and difference 600.000, mediation: 18.000 + 36.000 = 54.000 TL.
+**Both claims, attorney fee:** each claim is calculated separately. The app shows the two fees.
+
+**Both claims, mediation fee:** there are two views, therefore the app shows both results when they differ. The mediator chooses,
+the app does not say which one is right.
+
+- **Amounts added up:** both claims arise from the same tenancy, so the amounts are added first. The rates and the minimum fee
+  apply once. Source: Abdülhamit Yılmaz, "2024 Yılı Arabuluculuk Asgari Ücret Tarifesinin Beraberinde Getirdiği Yeniliklerin
+  Değerlendirilmesi", İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, p. 112
+  ([doi.org/10.21492/inuhfd.1432170](https://doi.org/10.21492/inuhfd.1432170)), included in the app.
+- **Each claim separately:** two claims are two disputes. The rates and the minimum fee apply to each one, then the fees are
+  added. Basis: Mediation Tariff Art. 6/1, "her bir uyuşmazlık için ayrı ücrete hak kazanılır".
+
+Examples, 2026:
+
+| Yearly rent | Yearly difference | Added up | Each claim separately |
+|---|---|---|---|
+| 500.000 | 50.000 | 6 % of 300.000 = 18.000 | 15.000 + 9.000 (minimum) = 24.000 |
+| 600.000 | 600.000 | 51.000 | 18.000 + 36.000 = 54.000 |
+| 600.000 | 200.000 | 30.000 | 18.000 + 12.000 = 30.000, only one result is shown |
+
+Until version 2.6.5 the app applied the rates to each claim and the minimum fee to the total.
 
 ## Serial disputes
 

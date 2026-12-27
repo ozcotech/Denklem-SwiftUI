@@ -82,24 +82,37 @@ final class MinimumFeeNoteTests: XCTestCase {
         XCTAssertNil(result(0, 0, agreed: false).minimumFeeNote)
     }
 
-    /// Eviction and determination that give exactly the minimum together: some sums of decimals end at
-    /// 8.999,999… and must not be called a minimum fee
+    /// Eviction and determination that give exactly the minimum together are not called a minimum fee
     func testTenancy_exactlyTheMinimum() {
         for (year, base, minimum) in [(TariffYear.year2025, 100_000.0, 6_000.0), (.year2026, 150_000, 9_000)] {
-            var nearMisses = 0
             for determination in stride(from: 0.5, to: base, by: 24.5) {
                 let result = TenancyCalculator.calculateMediationFee(
                     tariffYear: year, evictionAmount: (base - determination) * 2, determinationAmount: determination)
                 XCTAssertEqual(result.totalFee, minimum, accuracy: 0.001)
                 XCTAssertNil(result.minimumFeeNote, "\(year) \(determination)")
-                nearMisses += result.isMinimumApplied ? 1 : 0
             }
-            XCTAssertGreaterThan(nearMisses, 0, "\(year): the case this test is about no longer occurs")
 
             let lower = TenancyCalculator.calculateMediationFee(
                 tariffYear: year, evictionAmount: base, determinationAmount: base / 2 - 1)
             XCTAssertEqual(lower.minimumFeeNote, note("7/7"), "\(year)")
         }
+    }
+
+    /// Each claim separately: the note names the claim, what was calculated and the minimum
+    func testTenancy_eachClaim() {
+        func notes(_ eviction: Double, _ determination: Double) -> [String]? {
+            TenancyCalculator.calculateMediationFee(
+                tariffYear: .year2026, evictionAmount: eviction, determinationAmount: determination).separateFees?.minimumFeeNotes
+        }
+        func text(_ claim: String, _ calculated: Double) -> String {
+            "\(claim): Hesaplanan ücret \(LocalizationHelper.formatCurrency(calculated)), asgari ücret "
+                + "\(LocalizationHelper.formatCurrency(9_000)) uygulandı (madde 7/7)."
+        }
+        XCTAssertEqual(notes(500_000, 50_000), [text("Kira Tespiti", 3_000)])
+        XCTAssertEqual(notes(100_000, 200_000), [text("Tahliye", 3_000)])
+        XCTAssertEqual(notes(100_000, 100_000), [text("Tahliye", 3_000), text("Kira Tespiti", 6_000)])
+        XCTAssertEqual(notes(300_000, 150_000), [], "both exactly the minimum")
+        XCTAssertEqual(notes(500_000, 200_000), [])
     }
 
     func testConsumer() {

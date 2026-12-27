@@ -14,6 +14,20 @@ import XCTest
 @MainActor
 final class TenancyFormTests: XCTestCase {
 
+    // The amounts are typed in the Turkish format
+    private var languageBefore: SupportedLanguage?
+
+    override func setUp() async throws {
+        languageBefore = LocaleManager.shared.currentLanguage
+        LocaleManager.shared.setLanguage(.turkish)
+    }
+
+    override func tearDown() async throws {
+        if let languageBefore {
+            LocaleManager.shared.setLanguage(languageBefore)
+        }
+    }
+
     /// nil: claim not chosen
     private func makeForm(eviction: String? = nil, determination: String? = nil) -> TenancySelectionViewModel {
         let form = TenancySelectionViewModel(selectedYear: .year2026)
@@ -82,7 +96,8 @@ final class TenancyFormTests: XCTestCase {
         }
     }
 
-    /// One total for the mediation fee, two fees without a total for the attorney fee of both claims
+    /// Both claims: two fees without a total for the attorney; for the mediation one fee, or two with a
+    /// note when the two views on the calculation lead to different fees
     func testFeesOnTheResultCard() {
         func titles(_ mode: TenancyCalculationConstants.TenancyFeeMode, _ form: TenancySelectionViewModel) -> [String] {
             form.selectedFeeMode = mode
@@ -91,7 +106,15 @@ final class TenancyFormTests: XCTestCase {
         }
         let attorney = LocalizationKeys.RentSpecial.attorneyFeeOption.localized
         let both = makeForm(eviction: "600.000", determination: "300.000")
-        XCTAssertEqual(titles(.mediationFee, both), [LocalizationKeys.RentSpecial.totalMediationFee.localized])
+        XCTAssertEqual(titles(.mediationFee, both), [LocalizationKeys.Result.mediationFee.localized])
+        XCTAssertNil(both.inlineFeesNote)
+        let different = makeForm(eviction: "500.000", determination: "50.000")
+        XCTAssertEqual(titles(.mediationFee, different), [LocalizationKeys.RentSpecial.mediationFeeOnTotal.localized,
+                                                          LocalizationKeys.RentSpecial.mediationFeeSeparately.localized])
+        XCTAssertEqual(different.inlineFees.map(\.amount), [18_000, 24_000])
+        XCTAssertEqual(different.inlineFeesNote, LocalizationKeys.RentSpecial.readingsShortNote.localized)
+        XCTAssertEqual(titles(.attorneyFee, different).count, 2)
+        XCTAssertNil(different.inlineFeesNote, "the note belongs to the mediation fee")
         XCTAssertEqual(titles(.attorneyFee, both), ["\(LocalizationKeys.RentSpecial.eviction.localized) \(attorney)",
                                                     "\(LocalizationKeys.RentSpecial.determination.localized) \(attorney)"])
         XCTAssertEqual(titles(.mediationFee, makeForm(eviction: "600.000")), [LocalizationKeys.Result.mediationFee.localized])
@@ -130,7 +153,7 @@ final class TenancyFormTests: XCTestCase {
             XCTAssertFalse(expected.hasResult)
             expected.calculate()
             XCTAssertEqual(fees(mediation), fees(expected), "\(year)")
-            XCTAssertEqual(fees(mediation).count, 1)
+            XCTAssertEqual(fees(mediation), year == .year2025 ? [33_000, 36_000] : [36_000])
         }
         let attorney = newForm(.attorneyFee)
         attorney.calculate()

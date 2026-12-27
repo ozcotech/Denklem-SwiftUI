@@ -141,7 +141,8 @@ struct ConsumerDisputeResultSheet: View {
             ShareSheet(items: [shareFileURL])
         }
         .sheet(isPresented: $showOpinionSheet) {
-            ConsumerDisputeOpinionSheet()
+            LegalPDFSheet(pdf: .consumerDisputeOpinion,
+                          title: LocalizationKeys.ConsumerDispute.opinionSheetTitle.localized)
         }
         .presentationBackground(.clear)
         .presentationBackgroundInteraction(.enabled)

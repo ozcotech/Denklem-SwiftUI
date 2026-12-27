@@ -348,7 +348,8 @@ final class CalculationLockTests: XCTestCase {
     // MARK: - Tenancy (Art. 7/5 mediation, Art. 9/1 attorney)
 
     func testTenancyMediationFee() {
-        // Eviction: half of the yearly rent; determination: full yearly difference; each separately, then summed
+        // Eviction: half of the yearly rent; determination: full yearly difference.
+        // Both: on the total of the amounts, and each claim separately (two views)
         let eviction2026 = TenancyCalculator.calculateMediationFee(tariffYear: .year2026, evictionAmount: 600_000)
         XCTAssertEqual(eviction2026.totalFee, 18_000, accuracy: accuracy)
         XCTAssertFalse(eviction2026.isMinimumApplied)
@@ -358,11 +359,14 @@ final class CalculationLockTests: XCTestCase {
 
         let both2026 = TenancyCalculator.calculateMediationFee(
             tariffYear: .year2026, evictionAmount: 600_000, determinationAmount: 600_000)
-        XCTAssertEqual(both2026.evictionFee ?? -1, 18_000, accuracy: accuracy)
-        XCTAssertEqual(both2026.determinationFee ?? -1, 36_000, accuracy: accuracy)
-        XCTAssertEqual(both2026.totalFee, 54_000, accuracy: accuracy)
+        XCTAssertEqual(both2026.totalFee, 51_000, accuracy: accuracy)
+        XCTAssertEqual(both2026.separateFees?.eviction ?? -1, 18_000, accuracy: accuracy)
+        XCTAssertEqual(both2026.separateFees?.determination ?? -1, 36_000, accuracy: accuracy)
+        XCTAssertEqual(both2026.separateFees?.total ?? -1, 54_000, accuracy: accuracy)
+        XCTAssertNil(eviction2026.separateFees)
+        XCTAssertNil(determination2026.separateFees)
 
-        // Art. 7/7 minimum applies to the total
+        // Art. 7/7 minimum: once on the total, or for each claim
         let small2026 = TenancyCalculator.calculateMediationFee(tariffYear: .year2026, evictionAmount: 100_000)
         XCTAssertEqual(small2026.totalFee, 9_000, accuracy: accuracy)
         XCTAssertTrue(small2026.isMinimumApplied)
@@ -371,10 +375,12 @@ final class CalculationLockTests: XCTestCase {
             tariffYear: .year2026, evictionAmount: 100_000, determinationAmount: 100_000)
         XCTAssertEqual(exactMinimum2026.totalFee, 9_000, accuracy: accuracy)
         XCTAssertFalse(exactMinimum2026.isMinimumApplied)
+        XCTAssertEqual(exactMinimum2026.separateFees?.total ?? -1, 18_000, accuracy: accuracy)
 
         let both2025 = TenancyCalculator.calculateMediationFee(
             tariffYear: .year2025, evictionAmount: 400_000, determinationAmount: 400_000)
-        XCTAssertEqual(both2025.totalFee, 35_000, accuracy: accuracy)
+        XCTAssertEqual(both2025.totalFee, 33_000, accuracy: accuracy)
+        XCTAssertEqual(both2025.separateFees?.total ?? -1, 35_000, accuracy: accuracy)
 
         let small2025 = TenancyCalculator.calculateMediationFee(tariffYear: .year2025, evictionAmount: 100_000)
         XCTAssertEqual(small2025.totalFee, 6_000, accuracy: accuracy)

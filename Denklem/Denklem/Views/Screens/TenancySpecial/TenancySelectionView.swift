@@ -67,7 +67,7 @@ struct TenancySelectionView: View {
             .id("calculate")
 
             if viewModel.hasResult {
-                FormResultCard(fees: viewModel.inlineFees) {
+                FormResultCard(fees: viewModel.inlineFees, note: viewModel.inlineFeesNote) {
                     viewModel.showResult = true
                 }
                 .id("feeResult")
@@ -79,6 +79,7 @@ struct TenancySelectionView: View {
         .animation(.glassAppear, value: viewModel.hasResult)
         // One fee or two on the result card
         .animation(.glassAppear, value: viewModel.selectedFeeMode)
+        .animation(.glassAppear, value: viewModel.inlineFees.count)
         .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)

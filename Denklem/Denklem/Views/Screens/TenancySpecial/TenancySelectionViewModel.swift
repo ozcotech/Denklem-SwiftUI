@@ -99,12 +99,16 @@ final class TenancySelectionViewModel: ObservableObject {
 
     /// Fees shown under the Calculate button.
     /// Attorney mode with both choices gives two fees, like the details sheet, which shows no total.
+    /// Mediation mode with both choices gives two fees when the two views lead to different results.
     var inlineFees: [(title: String, amount: Double)] {
         if let result = mediationCalculationResult {
-            let title = result.hasBothTypes
-                ? LocalizationKeys.RentSpecial.totalMediationFee.localized
-                : LocalizationKeys.Result.mediationFee.localized
-            return [(title, result.totalFee)]
+            guard let separateFees = result.differingSeparateFees else {
+                return [(LocalizationKeys.Result.mediationFee.localized, result.totalFee)]
+            }
+            return [
+                (LocalizationKeys.RentSpecial.mediationFeeOnTotal.localized, result.totalFee),
+                (LocalizationKeys.RentSpecial.mediationFeeSeparately.localized, separateFees.total)
+            ]
         }
 
         if let result = attorneyCalculationResult {
@@ -119,6 +123,13 @@ final class TenancySelectionViewModel: ObservableObject {
         }
 
         return []
+    }
+
+    /// Why two mediation fees are shown, nil for all other results
+    var inlineFeesNote: String? {
+        mediationCalculationResult?.differingSeparateFees == nil
+            ? nil
+            : LocalizationKeys.RentSpecial.readingsShortNote.localized
     }
 
     /// Whether calculate button should be enabled

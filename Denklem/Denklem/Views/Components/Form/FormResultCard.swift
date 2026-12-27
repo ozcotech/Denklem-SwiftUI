@@ -11,19 +11,24 @@ import SwiftUI
 /// Calculated fee under the Calculate button; the amount rolls in. Everything starts on the left,
 /// like the questions above it.
 /// The whole card is the button that opens the details, the row below the amount says so.
-/// Usually one fee; two when the answers ask for two fees that have no total.
+/// Usually one fee; two when the answers ask for two fees that have no total, or when there are
+/// two views on the calculation. Then `note` says so.
 @available(iOS 26.0, *)
 struct FormResultCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     let fees: [(title: String, amount: Double)]
+    /// Short explanation under the fees
+    let note: String?
     /// VoiceOver says a new fee; off for the picture of this card in the introduction
     let announcesFees: Bool
     let action: () -> Void
 
-    init(fees: [(title: String, amount: Double)], announcesFees: Bool = true, action: @escaping () -> Void) {
+    init(fees: [(title: String, amount: Double)], note: String? = nil, announcesFees: Bool = true,
+         action: @escaping () -> Void) {
         self.fees = fees
+        self.note = note
         self.announcesFees = announcesFees
         self.action = action
     }
@@ -49,6 +54,17 @@ struct FormResultCard: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
+
+                    Divider()
+                }
+
+                if let note {
+                    Text(note)
+                        .font(theme.footnote)
+                        .foregroundStyle(theme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
 
                     Divider()
                 }

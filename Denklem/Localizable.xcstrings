@@ -6815,26 +6815,410 @@
         }
       }
     },
-    "rent_special.total_mediation_fee" : {
-      "comment" : "Rent Special - total mediation fee result label",
+    "rent_special.mediation_fee_on_total" : {
+      "comment" : "Rent Special - fee when both claims are added up",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total Mediation Fee"
+            "value" : "Mediation Fee (Amounts Added Up)"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Totalt medlingsarvode"
+            "value" : "Medlingsarvode (sammanlagda belopp)"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Toplam Arabuluculuk Ücreti"
+            "value" : "Arabuluculuk Ücreti (Tutarlar Toplanarak)"
+          }
+        }
+      }
+    },
+    "rent_special.mediation_fee_separately" : {
+      "comment" : "Rent Special - sum of a fee for each claim",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mediation Fee (Each Claim Separately)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medlingsarvode (varje yrkande för sig)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabuluculuk Ücreti (Her Talep İçin Ayrı)"
+          }
+        }
+      }
+    },
+    "rent_special.total_base" : {
+      "comment" : "Rent Special - sum of the amounts the fee is calculated from",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Total"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toplam"
+          }
+        }
+      }
+    },
+    "rent_special.eviction_base" : {
+      "comment" : "Rent Special - amount of the eviction that goes into the calculation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eviction (half of the annual rent)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avhysning (halva årshyran)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahliye (yıllık kiranın yarısı)"
+          }
+        }
+      }
+    },
+    "rent_special.determination_base" : {
+      "comment" : "Rent Special - amount of the determination that goes into the calculation",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rent Determination (annual difference)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hyresfastställelse (årlig skillnad)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kira Tespiti (yıllık fark)"
+          }
+        }
+      }
+    },
+    "rent_special.readings.short_note" : {
+      "comment" : "Rent Special - under two fees on the form",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There are two views on this calculation."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns två synsätt på den här beräkningen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu hesaplamada iki farklı görüş var."
+          }
+        }
+      }
+    },
+    "rent_special.readings.separate_source" : {
+      "comment" : "Rent Special - basis of the second reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basis: Mediation Fee Tariff Art. 6/1"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grund: Medlingsarvodets tariff art. 6/1"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dayanak: Arabuluculuk Asgari Ücret Tarifesi m.6/1"
+          }
+        }
+      }
+    },
+    "rent_special.readings.minimum_per_claim_format" : {
+      "comment" : "Rent Special - claim, calculated fee, minimum fee",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: The calculated fee is %2$@, the minimum fee of %3$@ applied (Art. 7/7)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Det beräknade arvodet är %2$@, minimiarvodet %3$@ tillämpades (art. 7/7)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Hesaplanan ücret %2$@, asgari ücret %3$@ uygulandı (madde 7/7)."
+          }
+        }
+      }
+    },
+    "rent_special.readings.note" : {
+      "comment" : "Rent Special - why there are two results",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When an agreement covers both eviction and rent determination, there are two views on how the fee is calculated. Both are shown below. The choice of outcome is at the mediator's discretion."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När en överenskommelse omfattar både avhysning och hyresfastställelse finns det två synsätt på hur arvodet beräknas. Båda visas nedan. Valet av utfall ligger inom medlarens skön."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tahliye ve kira tespitinde birlikte anlaşıldığında ücretin hesaplanması konusunda iki farklı görüş var. Aşağıda ikisini de görebilirsiniz. Sonuç seçimi arabulucunun takdirindedir."
+          }
+        }
+      }
+    },
+    "rent_special.readings.title" : {
+      "comment" : "Rent Special - title of the card that explains the two results",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why are there two results?"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varför finns det två resultat?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neden iki sonuç var?"
+          }
+        }
+      }
+    },
+    "rent_special.readings.total" : {
+      "comment" : "Rent Special - first reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amounts Added Up"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sammanlagda belopp"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tutarlar Toplanarak"
+          }
+        }
+      }
+    },
+    "rent_special.readings.total_text" : {
+      "comment" : "Rent Special - first reading explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both claims arise from the same tenancy. The amounts are added first, then one fee is calculated."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Båda yrkandena kommer ur samma hyresförhållande. Först läggs beloppen ihop, sedan beräknas ett enda arvode."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki talep aynı kira ilişkisinden doğar. Önce tutarlar toplanır, sonra tek ücret hesaplanır."
+          }
+        }
+      }
+    },
+    "rent_special.readings.total_source" : {
+      "comment" : "Rent Special - source of the first reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source: Abdülhamit Yılmaz, İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, p. 112"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källa: Abdülhamit Yılmaz, İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, s. 112"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kaynak: Abdülhamit Yılmaz, İnönü Üniversitesi Hukuk Fakültesi Dergisi 15(1), 2024, s. 112"
+          }
+        }
+      }
+    },
+    "rent_special.readings.separate" : {
+      "comment" : "Rent Special - second reading",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each Claim Separately"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje yrkande för sig"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her Talep İçin Ayrı"
+          }
+        }
+      }
+    },
+    "rent_special.readings.separate_text" : {
+      "comment" : "Rent Special - second reading explained",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The two claims count as two disputes. The percentage brackets and the minimum fee apply to each one, then the fees are added."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De två yrkandena räknas som två tvister. Procentsatserna och minimiarvodet tillämpas på varje yrkande för sig, sedan läggs arvodena ihop."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İki talep iki ayrı uyuşmazlık sayılır. Yüzde dilimleri ve asgari ücret her birine ayrı uygulanır, sonra ücretler toplanır."
+          }
+        }
+      }
+    },
+    "rent_special.readings.read_article" : {
+      "comment" : "Rent Special - opens the article",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read the Article (in Turkish)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs artikeln (på turkiska)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makaleyi Oku"
+          }
+        }
+      }
+    },
+    "rent_special.readings.article_title" : {
+      "comment" : "Rent Special - title of the article screen",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Article"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artikel"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makale"
           }
         }
       }

@@ -543,9 +543,27 @@ struct LocalizationKeys {
         // Result Labels - Mediation Fee
         static let evictionMediationFee = "rent_special.eviction_mediation_fee"
         static let determinationMediationFee = "rent_special.determination_mediation_fee"
-        static let totalMediationFee = "rent_special.total_mediation_fee"
+        static let mediationFeeOnTotal = "rent_special.mediation_fee_on_total"       // "Arabuluculuk Ücreti (Tutarlar Toplanarak)"
+        static let mediationFeeSeparately = "rent_special.mediation_fee_separately" // "Arabuluculuk Ücreti (Her Talep İçin Ayrı)"
         static let evictionCalculationBase = "rent_special.eviction_calculation_base"
         static let evictionOriginalAmount = "rent_special.eviction_original_amount"
+        static let evictionBase = "rent_special.eviction_base"           // "Tahliye (yıllık kiranın yarısı)"
+        static let determinationBase = "rent_special.determination_base" // "Kira Tespiti (yıllık fark)"
+        static let totalBase = "rent_special.total_base"
+
+        // Two views on the calculation when both claims are chosen
+        static let readingsShortNote = "rent_special.readings.short_note"
+        static let readingsTitle = "rent_special.readings.title"
+        static let readingsNote = "rent_special.readings.note"
+        static let readingTotal = "rent_special.readings.total"
+        static let readingTotalText = "rent_special.readings.total_text"
+        static let readingTotalSource = "rent_special.readings.total_source"
+        static let readingSeparate = "rent_special.readings.separate"
+        static let readingSeparateText = "rent_special.readings.separate_text"
+        static let readingSeparateSource = "rent_special.readings.separate_source"
+        static let minimumPerClaimFormat = "rent_special.readings.minimum_per_claim_format" // claim, calculated fee, minimum fee
+        static let readArticle = "rent_special.readings.read_article"
+        static let articleTitle = "rent_special.readings.article_title"
 
         // Court Minimum Warnings
         static let courtMinimumWarningFormat = "rent_special.court_minimum_warning_format"

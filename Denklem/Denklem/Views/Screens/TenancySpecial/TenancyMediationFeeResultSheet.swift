@@ -8,10 +8,10 @@
 import SwiftUI
 
 // MARK: - Tenancy Mediation Fee Result Sheet
-/// Bottom sheet displaying tenancy mediation fee calculation result
-/// If both types: shows eviction fee, determination fee, and total
-/// If single type: shows just the fee
-/// Eviction note: user entered full rent, app used half for calculation
+/// Result sheet for tenancy mediation fee (Article 7/5).
+/// Usually one fee and the calculation information. When eviction and determination are agreed together
+/// and the two views on the calculation lead to different fees, the sheet first says why there are two
+/// results; then each result has a card of its own: how it is calculated and what it is based on.
 @available(iOS 26.0, *)
 struct TenancyMediationFeeResultSheet: View {
 
@@ -23,6 +23,7 @@ struct TenancyMediationFeeResultSheet: View {
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
+    @State private var showArticle = false
 
     // MARK: - Body
 
@@ -34,19 +35,22 @@ struct TenancyMediationFeeResultSheet: View {
             ScrollView {
                 VStack(spacing: theme.spacingL) {
 
-                    // Main Fee Card
-                    mainFeeCard
-
-                    // Fee Breakdown Card (if both types)
-                    if result.hasBothTypes {
-                        feeBreakdownCard
+                    if let separateFees = result.differingSeparateFees {
+                        whyTwoResultsCard
+                        onTotalCard
+                        separatelyCard(separateFees)
+                    } else {
+                        FeeResultCard(
+                            title: LocalizationKeys.Result.mediationFee.localized,
+                            formattedAmount: LocalizationHelper.formatCurrency(result.totalFee)
+                        )
                     }
 
                     // Calculation Info Card
                     calculationInfoCard
 
                     // Legal Reference Card
-                    legalReferenceCard
+                    LegalReferenceCard(text: result.legalReference)
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.bottom, theme.spacingXXL)
@@ -79,7 +83,10 @@ struct TenancyMediationFeeResultSheet: View {
             }
         }
         .sheet(isPresented: $showShareSheet) {
-            ShareSheet(items: [ShareTextFile.url(for: shareText, name: "Denklem_TenancyMediationFee")])
+            ShareSheet(items: [ShareTextFile.url(for: result.shareText, name: "Denklem_TenancyMediationFee")])
+        }
+        .sheet(isPresented: $showArticle) {
+            LegalPDFSheet(pdf: .tenancyFeeArticle, title: LocalizationKeys.RentSpecial.articleTitle.localized)
         }
         .animatedBackground()
         .presentationBackground(.clear)
@@ -88,148 +95,231 @@ struct TenancyMediationFeeResultSheet: View {
         .presentationDragIndicator(.visible)
     }
 
-    // MARK: - Share Text
+    // MARK: - Two Results
 
-    /// Plain-text summary for sharing; mirrors the cards on this screen
-    private var shareText: String {
-        var lines: [String] = []
-
-        let title = result.hasBothTypes
-            ? LocalizationKeys.RentSpecial.totalMediationFee.localized
-            : LocalizationKeys.Result.mediationFee.localized
-        lines.append("\(title):")
-        lines.append(result.formattedTotalFee)
-
-        if result.hasBothTypes {
-            if let formattedEvictionFee = result.formattedEvictionFee {
-                lines.append("\(LocalizationKeys.RentSpecial.evictionMediationFee.localized): \(formattedEvictionFee)")
-            }
-            if let formattedDeterminationFee = result.formattedDeterminationFee {
-                lines.append("\(LocalizationKeys.RentSpecial.determinationMediationFee.localized): \(formattedDeterminationFee)")
-            }
+    private var whyTwoResultsCard: some View {
+        DetailsCard(title: LocalizationKeys.RentSpecial.readingsTitle.localized) {
+            explanation(LocalizationKeys.RentSpecial.readingsNote.localized)
         }
-        lines.append("")
-
-        lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")
-        if let evictionOriginalAmount = result.evictionOriginalAmount,
-           let evictionInputAmount = result.evictionInputAmount {
-            lines.append("\(LocalizationKeys.RentSpecial.evictionOriginalAmount.localized): \(LocalizationHelper.formatCurrency(evictionOriginalAmount))")
-            lines.append("\(LocalizationKeys.RentSpecial.evictionCalculationBase.localized): \(LocalizationHelper.formatCurrency(evictionInputAmount))")
-        }
-        if let determinationInputAmount = result.determinationInputAmount {
-            lines.append("\(LocalizationKeys.RentSpecial.determination.localized): \(LocalizationHelper.formatCurrency(determinationInputAmount))")
-        }
-        lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear)")
-        if let note = result.minimumFeeNote {
-            lines.append(note)
-        }
-
-        lines.append("")
-        lines.append(result.legalReference)
-        lines.append("")
-        lines.append(LocalizationKeys.General.calculatedWithDenklem.localized)
-        return lines.joined(separator: "\n")
     }
 
-    // MARK: - Main Fee Card
-
-    private var mainFeeCard: some View {
-        FeeResultCard(
-            title: result.hasBothTypes
-                ? LocalizationKeys.RentSpecial.totalMediationFee.localized
-                : LocalizationKeys.Result.mediationFee.localized,
-            formattedAmount: result.formattedTotalFee
-        )
+    /// First reading: the amounts are added, then one fee
+    private var onTotalCard: some View {
+        DetailsCard(title: LocalizationKeys.RentSpecial.readingTotal.localized) {
+            explanation(LocalizationKeys.RentSpecial.readingTotalText.localized)
+            divider
+            row(LocalizationKeys.RentSpecial.evictionBase, result.evictionInputAmount)
+            divider
+            row(LocalizationKeys.RentSpecial.determinationBase, result.determinationInputAmount)
+            divider
+            row(LocalizationKeys.RentSpecial.totalBase, result.totalInputAmount)
+            strongDivider
+            row(LocalizationKeys.Result.mediationFee, result.totalFee, isHighlighted: true)
+            if let note = result.minimumFeeNote {
+                ResultNote(text: note)
+            }
+            divider
+            source(LocalizationKeys.RentSpecial.readingTotalSource.localized)
+            articleButton
+        }
     }
 
-    // MARK: - Fee Breakdown Card
-
-    private var feeBreakdownCard: some View {
-        DetailsCard {
-            // Eviction Fee
-            if let formattedEvictionFee = result.formattedEvictionFee {
-                detailRow(
-                    label: LocalizationKeys.RentSpecial.evictionMediationFee.localized,
-                    value: formattedEvictionFee
-                )
-
-                Divider()
-                    .background(theme.outline.opacity(0.2))
+    /// Second reading: a fee for each claim, then the fees are added
+    private func separatelyCard(_ fees: TenancyMediationFeeResult.SeparateFees) -> some View {
+        DetailsCard(title: LocalizationKeys.RentSpecial.readingSeparate.localized) {
+            explanation(LocalizationKeys.RentSpecial.readingSeparateText.localized)
+            divider
+            row(LocalizationKeys.RentSpecial.evictionMediationFee, fees.eviction)
+            divider
+            row(LocalizationKeys.RentSpecial.determinationMediationFee, fees.determination)
+            strongDivider
+            row(LocalizationKeys.Result.mediationFee, fees.total, isHighlighted: true)
+            ForEach(fees.minimumFeeNotes, id: \.self) { note in
+                ResultNote(text: note)
             }
-
-            // Determination Fee
-            if let formattedDeterminationFee = result.formattedDeterminationFee {
-                detailRow(
-                    label: LocalizationKeys.RentSpecial.determinationMediationFee.localized,
-                    value: formattedDeterminationFee
-                )
-            }
+            divider
+            source(LocalizationKeys.RentSpecial.readingSeparateSource.localized)
         }
+    }
+
+    private var articleButton: some View {
+        Button {
+            showArticle = true
+        } label: {
+            HStack(spacing: theme.spacingXS) {
+                Image(systemName: "doc.text")
+                    .accessibilityHidden(true)
+                Text(LocalizationKeys.RentSpecial.readArticle.localized)
+                    .fontWeight(.medium)
+                Spacer(minLength: 0)
+            }
+            .font(theme.subheadline)
+            .accentText()
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
         DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
-            // Eviction info (if selected)
-            if let evictionOriginalAmount = result.evictionOriginalAmount,
-               let evictionInputAmount = result.evictionInputAmount {
-                // Original amount entered by user
-                detailRow(
-                    label: LocalizationKeys.RentSpecial.evictionOriginalAmount.localized,
-                    value: LocalizationHelper.formatCurrency(evictionOriginalAmount)
-                )
-
-                Divider()
-                    .background(theme.outline.opacity(0.2))
-
-                // Calculation base (half)
-                detailRow(
-                    label: LocalizationKeys.RentSpecial.evictionCalculationBase.localized,
-                    value: LocalizationHelper.formatCurrency(evictionInputAmount)
-                )
-
-                Divider()
-                    .background(theme.outline.opacity(0.2))
-            }
-
-            // Determination info (if selected)
-            if let determinationInputAmount = result.determinationInputAmount {
-                detailRow(
-                    label: LocalizationKeys.RentSpecial.determination.localized,
-                    value: LocalizationHelper.formatCurrency(determinationInputAmount)
-                )
-
-                Divider()
-                    .background(theme.outline.opacity(0.2))
+            if result.differingSeparateFees != nil {
+                // The cards above show the calculation: here is what was typed
+                row(LocalizationKeys.RentSpecial.evictionAmountLabel, result.evictionOriginalAmount)
+                divider
+                row(LocalizationKeys.RentSpecial.determinationAmountLabel, result.determinationInputAmount)
+                divider
+            } else {
+                if result.evictionOriginalAmount != nil {
+                    row(LocalizationKeys.RentSpecial.evictionOriginalAmount, result.evictionOriginalAmount)
+                    divider
+                    row(LocalizationKeys.RentSpecial.evictionCalculationBase, result.evictionInputAmount)
+                    divider
+                }
+                if result.determinationInputAmount != nil {
+                    row(LocalizationKeys.RentSpecial.determination, result.determinationInputAmount)
+                    divider
+                }
+                if result.hasBothTypes {
+                    row(LocalizationKeys.RentSpecial.totalBase, result.totalInputAmount)
+                    divider
+                }
             }
 
             // Tariff Year
-            detailRow(
-                label: LocalizationKeys.Result.tariffYear.localized,
-                value: "\(result.tariffYear)"
-            )
+            DetailRow(label: LocalizationKeys.Result.tariffYear.localized, value: "\(result.tariffYear)")
 
             // Minimum Fee Applied indicator
-            if let note = result.minimumFeeNote {
-                Divider()
-                    .background(theme.outline.opacity(0.2))
-
+            if result.differingSeparateFees == nil, let note = result.minimumFeeNote {
+                divider
                 ResultNote(text: note)
             }
         }
     }
 
-    // MARK: - Legal Reference Card
+    // MARK: - Rows
 
-    private var legalReferenceCard: some View {
-        LegalReferenceCard(text: result.legalReference)
+    @ViewBuilder
+    private func row(_ labelKey: String, _ amount: Double?, isHighlighted: Bool = false) -> some View {
+        if let amount {
+            DetailRow(label: labelKey.localized, value: LocalizationHelper.formatCurrency(amount), isHighlighted: isHighlighted)
+        }
     }
 
-    // MARK: - Detail Row
+    private func explanation(_ text: String) -> some View {
+        Text(text)
+            .font(theme.subheadline)
+            .foregroundStyle(theme.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
-    private func detailRow(label: String, value: String) -> some View {
-        DetailRow(label: label, value: value)
+    private func source(_ text: String) -> some View {
+        Text(text)
+            .font(theme.footnote)
+            .foregroundStyle(theme.textSecondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var divider: some View {
+        Divider()
+            .background(theme.outline.opacity(0.2))
+    }
+
+    private var strongDivider: some View {
+        Divider()
+            .background(theme.border)
+    }
+}
+
+// MARK: - Notes
+
+extension TenancyMediationFeeResult.SeparateFees {
+
+    /// Says for each claim whose fee is the minimum what was calculated: "3.000 TL" would look like a mistake
+    var minimumFeeNotes: [String] {
+        [(LocalizationKeys.RentSpecial.eviction, calculatedEviction),
+         (LocalizationKeys.RentSpecial.determination, calculatedDetermination)].compactMap { claim, calculated in
+            // Equal on screen: no note
+            guard (calculated * 100).rounded() < (minimumFee * 100).rounded() else { return nil }
+            return String(format: LocalizationKeys.RentSpecial.minimumPerClaimFormat.localized, claim.localized,
+                          LocalizationHelper.formatCurrency(calculated), LocalizationHelper.formatCurrency(minimumFee))
+        }
+    }
+}
+
+// MARK: - Share Text
+
+extension TenancyMediationFeeResult {
+
+    /// Plain-text summary for sharing; mirrors the cards of the result sheet
+    var shareText: String {
+        var lines: [String] = []
+        func add(_ key: String, _ amount: Double?) {
+            guard let amount else { return }
+            lines.append("\(key.localized): \(LocalizationHelper.formatCurrency(amount))")
+        }
+
+        if let fees = differingSeparateFees {
+            add(LocalizationKeys.RentSpecial.mediationFeeOnTotal, totalFee)
+            add(LocalizationKeys.RentSpecial.mediationFeeSeparately, fees.total)
+            lines.append("")
+
+            lines.append(LocalizationKeys.RentSpecial.readingsTitle.localized)
+            lines.append(LocalizationKeys.RentSpecial.readingsNote.localized)
+            lines.append("")
+
+            lines.append("\(LocalizationKeys.RentSpecial.readingTotal.localized):")
+            lines.append(LocalizationKeys.RentSpecial.readingTotalText.localized)
+            add(LocalizationKeys.RentSpecial.evictionBase, evictionInputAmount)
+            add(LocalizationKeys.RentSpecial.determinationBase, determinationInputAmount)
+            add(LocalizationKeys.RentSpecial.totalBase, totalInputAmount)
+            add(LocalizationKeys.Result.mediationFee, totalFee)
+            if let note = minimumFeeNote {
+                lines.append(note)
+            }
+            lines.append(LocalizationKeys.RentSpecial.readingTotalSource.localized)
+            lines.append("")
+
+            lines.append("\(LocalizationKeys.RentSpecial.readingSeparate.localized):")
+            lines.append(LocalizationKeys.RentSpecial.readingSeparateText.localized)
+            add(LocalizationKeys.RentSpecial.evictionMediationFee, fees.eviction)
+            add(LocalizationKeys.RentSpecial.determinationMediationFee, fees.determination)
+            add(LocalizationKeys.Result.mediationFee, fees.total)
+            lines.append(contentsOf: fees.minimumFeeNotes)
+            lines.append(LocalizationKeys.RentSpecial.readingSeparateSource.localized)
+            lines.append("")
+
+            lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")
+            add(LocalizationKeys.RentSpecial.evictionAmountLabel, evictionOriginalAmount)
+            add(LocalizationKeys.RentSpecial.determinationAmountLabel, determinationInputAmount)
+            lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(tariffYear)")
+        } else {
+            lines.append("\(LocalizationKeys.Result.mediationFee.localized):")
+            lines.append(LocalizationHelper.formatCurrency(totalFee))
+            lines.append("")
+
+            lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")
+            add(LocalizationKeys.RentSpecial.evictionOriginalAmount, evictionOriginalAmount)
+            add(LocalizationKeys.RentSpecial.evictionCalculationBase, evictionInputAmount)
+            add(LocalizationKeys.RentSpecial.determination, determinationInputAmount)
+            if hasBothTypes {
+                add(LocalizationKeys.RentSpecial.totalBase, totalInputAmount)
+            }
+            lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(tariffYear)")
+            if let note = minimumFeeNote {
+                lines.append(note)
+            }
+        }
+
+        lines.append("")
+        lines.append(legalReference)
+        lines.append("")
+        lines.append(LocalizationKeys.General.calculatedWithDenklem.localized)
+        return lines.joined(separator: "\n")
     }
 }
 
@@ -239,51 +329,24 @@ struct TenancyMediationFeeResultSheet: View {
 struct TenancyMediationFeeResultSheet_Previews: PreviewProvider {
     static var previews: some View {
         Group {
-            // Both types selected - no minimum applied
-            TenancyMediationFeeResultSheet(result: TenancyMediationFeeResult(
-                evictionFee: 18_000,
-                determinationFee: 36_000,
-                totalFee: 54_000,
-                originalCalculatedFee: nil,
-                isMinimumApplied: false,
-                evictionInputAmount: 300_000,
-                evictionOriginalAmount: 600_000,
-                determinationInputAmount: 600_000,
-                tariffYear: 2026
-            ))
+            // Both claims, two results
+            TenancyMediationFeeResultSheet(result: TenancyCalculator.calculateMediationFee(
+                tariffYear: .year2026, evictionAmount: 500_000, determinationAmount: 50_000))
             .injectTheme(LightTheme())
-            .previewDisplayName("Both Types - Light")
+            .previewDisplayName("Two Results - Light")
 
-            // Eviction only - minimum applied (small amount → 9,000 TL)
-            TenancyMediationFeeResultSheet(result: TenancyMediationFeeResult(
-                evictionFee: 600,
-                determinationFee: nil,
-                totalFee: 9_000,
-                originalCalculatedFee: 600,
-                isMinimumApplied: true,
-                evictionInputAmount: 10_000,
-                evictionOriginalAmount: 20_000,
-                determinationInputAmount: nil,
-                tariffYear: 2026
-            ))
+            // Both claims, the readings lead to the same fee
+            TenancyMediationFeeResultSheet(result: TenancyCalculator.calculateMediationFee(
+                tariffYear: .year2026, evictionAmount: 600_000, determinationAmount: 200_000))
             .injectTheme(DarkTheme())
             .preferredColorScheme(.dark)
-            .previewDisplayName("Minimum Applied - Dark")
+            .previewDisplayName("Both, One Result - Dark")
 
-            // Determination only
-            TenancyMediationFeeResultSheet(result: TenancyMediationFeeResult(
-                evictionFee: nil,
-                determinationFee: 36_000,
-                totalFee: 36_000,
-                originalCalculatedFee: nil,
-                isMinimumApplied: false,
-                evictionInputAmount: nil,
-                evictionOriginalAmount: nil,
-                determinationInputAmount: 600_000,
-                tariffYear: 2026
-            ))
+            // Minimum fee applied
+            TenancyMediationFeeResultSheet(result: TenancyCalculator.calculateMediationFee(
+                tariffYear: .year2026, evictionAmount: 100_000))
             .injectTheme(LightTheme())
-            .previewDisplayName("Determination Only - Light")
+            .previewDisplayName("Minimum Fee Applied - Light")
         }
     }
 }

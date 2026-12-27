@@ -95,52 +95,42 @@ struct TenancyCalculator {
     /// Uses TariffProtocol.calculateBracketFee() (Second Part) brackets
     /// - Eviction: HALF of 1-year rent amount
     /// - Determination: FULL 1-year rent difference
-    /// - When both selected: Calculate SEPARATELY, then SUM results
+    /// - Both: the fee on the total, and the fees of the second reading (each claim separately)
     /// - Parameter input: TenancyCalculationInput with feeMode = .mediationFee
     /// - Returns: TenancyMediationFeeResult
     static func calculateMediationFee(input: TenancyCalculationInput) -> TenancyMediationFeeResult {
         let tariff = input.tariffYear.getTariffProtocol()
-        let year = input.tariffYear.rawValue
+        let evictionAmount = input.selectedTypes.contains(.eviction) ? input.evictionAmount : nil
+        let determinationAmount = input.selectedTypes.contains(.determination) ? input.determinationAmount : nil
+        let evictionBase = evictionAmount.map { $0 / 2.0 }
 
-        var evictionFee: Double?
-        var determinationFee: Double?
-        var evictionInputAmount: Double?
-        var evictionOriginalAmount: Double?
-        var determinationInputAmount: Double?
-
-        // Eviction: HALF of 1-year rent
-        if input.selectedTypes.contains(.eviction), let evictionAmount = input.evictionAmount {
-            let evictionBase = evictionAmount / 2.0
-            evictionOriginalAmount = evictionAmount
-            evictionInputAmount = evictionBase
-            evictionFee = tariff.calculateBracketFee(for: evictionBase)
-        }
-
-        // Determination: FULL 1-year rent difference
-        if input.selectedTypes.contains(.determination), let determinationAmount = input.determinationAmount {
-            determinationInputAmount = determinationAmount
-            determinationFee = tariff.calculateBracketFee(for: determinationAmount)
-        }
-
-        // Total: sum of individual fees
-        let calculatedTotal = (evictionFee ?? 0) + (determinationFee ?? 0)
-
-        // Apply minimum fee per Article 7/7 — the general minimum of the selected tariff
+        // Minimum fee per Article 7/7 — the general minimum of the selected tariff
         // (rent is not a commercial / partnership dissolution dispute, see getMinimumFee)
         let minimumFee = tariff.getMinimumFee(for: DisputeConstants.DisputeTypeKeys.rent)
-        let isMinimumApplied = calculatedTotal < minimumFee
-        let finalTotal = max(calculatedTotal, minimumFee)
+
+        // On the total: one amount, one fee, one minimum
+        let calculatedFee = tariff.calculateBracketFee(for: (evictionBase ?? 0) + (determinationAmount ?? 0))
+        let isMinimumApplied = calculatedFee < minimumFee
+
+        // Each claim separately: the rates start again and the minimum applies to each fee
+        var separateFees: TenancyMediationFeeResult.SeparateFees?
+        if let evictionBase, let determinationAmount {
+            separateFees = .init(
+                calculatedEviction: tariff.calculateBracketFee(for: evictionBase),
+                calculatedDetermination: tariff.calculateBracketFee(for: determinationAmount),
+                minimumFee: minimumFee
+            )
+        }
 
         return TenancyMediationFeeResult(
-            evictionFee: evictionFee,
-            determinationFee: determinationFee,
-            totalFee: finalTotal,
-            originalCalculatedFee: isMinimumApplied ? calculatedTotal : nil,
+            totalFee: max(calculatedFee, minimumFee),
+            originalCalculatedFee: isMinimumApplied ? calculatedFee : nil,
             isMinimumApplied: isMinimumApplied,
-            evictionInputAmount: evictionInputAmount,
-            evictionOriginalAmount: evictionOriginalAmount,
-            determinationInputAmount: determinationInputAmount,
-            tariffYear: year
+            separateFees: separateFees,
+            evictionInputAmount: evictionBase,
+            evictionOriginalAmount: evictionAmount,
+            determinationInputAmount: determinationAmount,
+            tariffYear: input.tariffYear.rawValue
         )
     }
 
@@ -269,9 +259,9 @@ extension TenancyCalculator {
             calculateMediationFee(tariffYear: .year2026, evictionAmount: 600_000),
             // Test 7: Determination only, 2026, diff=600K → 36,000 TL
             calculateMediationFee(tariffYear: .year2026, determinationAmount: 600_000),
-            // Test 8: Both, 2026, rent=600K, diff=600K → 18K+36K=54,000 TL
+            // Test 8: Both, 2026, rent=600K, diff=600K → base=900K → 51,000 TL (separately 18K+36K)
             calculateMediationFee(tariffYear: .year2026, evictionAmount: 600_000, determinationAmount: 600_000),
-            // Test 9: Both, 2025, rent=400K, diff=400K → 12K+23K=35,000 TL
+            // Test 9: Both, 2025, rent=400K, diff=400K → base=600K → 33,000 TL (separately 12K+23K)
             calculateMediationFee(tariffYear: .year2025, evictionAmount: 400_000, determinationAmount: 400_000)
         ]
     }
@@ -318,13 +308,13 @@ extension TenancyCalculator {
         let med7 = calculateMediationFee(tariffYear: .year2026, determinationAmount: 600_000)
         results.append(("Mediation: Determination 600K 2026 = 36,000", abs(med7.totalFee - 36_000) < 1))
 
-        // Test 8: Both, 2026, rent=600K, diff=600K → 18K+36K=54,000 TL
+        // Test 8: Both, 2026, rent=600K, diff=600K → base=900K → 51,000 TL (separately 18K+36K)
         let med8 = calculateMediationFee(tariffYear: .year2026, evictionAmount: 600_000, determinationAmount: 600_000)
-        results.append(("Mediation: Both 600K+600K 2026 = 54,000", abs(med8.totalFee - 54_000) < 1))
+        results.append(("Mediation: Both 600K+600K 2026 = 51,000", abs(med8.totalFee - 51_000) < 1))
 
-        // Test 9: Both, 2025, rent=400K, diff=400K → 12K+23K=35,000 TL
+        // Test 9: Both, 2025, rent=400K, diff=400K → base=600K → 33,000 TL (separately 12K+23K)
         let med9 = calculateMediationFee(tariffYear: .year2025, evictionAmount: 400_000, determinationAmount: 400_000)
-        results.append(("Mediation: Both 400K+400K 2025 = 35,000", abs(med9.totalFee - 35_000) < 1))
+        results.append(("Mediation: Both 400K+400K 2025 = 33,000", abs(med9.totalFee - 33_000) < 1))
 
         return results
     }

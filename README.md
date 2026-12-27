@@ -86,6 +86,8 @@ The source code is licensed under the [MIT License](LICENSE).
 The license covers the source code only. The name "Denklem", the app icon and all other icons, images and illustrations in this
 repository are not covered by it: all rights reserved. Please replace them if you publish your own version of the app.
 
+Documents by others keep their own licenses, see [Resources/Legal](Denklem/Denklem/Resources/Legal/README.md).
+
 ## Author
 
 **Özkan Cömert** · [denklem.org](https://denklem.org)

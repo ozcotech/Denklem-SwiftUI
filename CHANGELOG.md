@@ -6,6 +6,7 @@
 - ⏱️ **Time Calculation**: Its own tab, with a time line and a calendar of the end dates
 - 👆 **Fewer Taps**: Once a fee is on the screen, another answer updates it at once; missing answers are marked in orange
 - 🧾 **Receipts**: The freelance receipt (SMM) looks like a receipt
+- 🏠 **Tenancy Mediation Fee**: Eviction and rent determination together show two results, one for each view on the calculation, with the source article in the app
 - 📚 **Legislation**: Full text of the Mediation Law
 - 🛠️ **Fixes**: Typed amounts when the app language changes, legal references of the reinstatement fee
 - 🔒 **Privacy Policy**: Rewritten, and opens in the language of the app
