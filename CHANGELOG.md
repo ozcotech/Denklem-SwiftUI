@@ -8,6 +8,7 @@
 - 🧾 **Receipts**: The freelance receipt (SMM) looks like a receipt
 - 📚 **Legislation**: Full text of the Mediation Law
 - 🛠️ **Fixes**: Typed amounts when the app language changes, legal references of the reinstatement fee
+- 🔒 **Privacy Policy**: Rewritten, and opens in the language of the app
 
 ### v2.6.5 (December 2026) - Introduction
 - 👋 **Introduction**: A short, animated three-step introduction to the mediation fee calculation; shown once, and again from Settings on request
