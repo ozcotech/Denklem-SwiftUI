@@ -74,8 +74,8 @@ struct TabBarView: View {
     /// Shows the introduction: once per AppConstants.Onboarding.version, or on request from Settings
     @State private var showOnboarding = false
 
-    /// Asks the home screen to open the mediation fee screen
-    @State private var openMediationFee = false
+    /// A new value starts the Home tab again at the home screen
+    @State private var homeStart = 0
 
     /// Currently selected tab
     @State private var selectedTab: TabItem = .home
@@ -93,8 +93,9 @@ struct TabBarView: View {
             // MARK: - Home Tab
             Tab(value: .home) {
                 NavigationStack {
-                    DisputeCategoryView(openMediationFee: $openMediationFee)
+                    DisputeCategoryView()
                 }
+                .id(homeStart)
                 .tint(theme.primary)
             } label: {
                 tabLabel(.home)
@@ -166,12 +167,12 @@ struct TabBarView: View {
         today = Calendar.current.component(.day, from: Date())
     }
 
-    /// Skip or Start: marks the introduction as seen and closes it, opening the mediation fee
-    /// screen behind it while it slides away
+    /// Skip or Start: marks the introduction as seen and closes it. The home screen is behind it, with the
+    /// button the introduction has just shown, also when a calculation was open in the Home tab before.
     private func finishOnboarding() {
         onboardingVersionSeen = AppConstants.Onboarding.version
         selectedTab = .home
-        openMediationFee = true
+        homeStart += 1
         showOnboarding = false
     }
 }

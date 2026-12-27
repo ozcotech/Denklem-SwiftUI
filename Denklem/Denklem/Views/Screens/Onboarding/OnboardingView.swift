@@ -14,7 +14,7 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct OnboardingView: View {
 
-    /// Skip, or Start on the last step: closes the introduction and opens the mediation fee calculation
+    /// Skip, or Start on the last step: closes the introduction, the home screen is behind it
     let onFinish: () -> Void
 
     @ObservedObject private var localeManager = LocaleManager.shared
