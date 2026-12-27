@@ -1,5 +1,5 @@
 //
-//  NavyActionButton.swift
+//  MainActionButton.swift
 //  Denklem
 //
 //  Created by ozkan on 26.12.2026.
@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-// MARK: - Navy Action Button
-/// The main action of a screen: navy glass with the text on the left and a round arrow on the right, like the
-/// Mediation Fee card of the Calculations screen, and the same interactive glass.
+// MARK: - Main Action Button
+/// The main action of a screen: blue glass with the text on the left and a round arrow on the right, in the same
+/// color as the Mediation Fee button of the home screen.
 /// Used by the forms (`FormCalculateButton`) and by the introduction.
 @available(iOS 26.0, *)
-struct NavyActionButton: View {
+struct MainActionButton: View {
     @Environment(\.theme) private var theme
 
     let title: String
@@ -26,9 +26,9 @@ struct NavyActionButton: View {
     /// Larger than the fields above it (50): the main action of the screen
     private var height: CGFloat { theme.buttonHeightLarge }
 
-    /// Navy glass: below about 0.9 the color turns gray on a white background and the button looks
-    /// switched off (compared on 2026-12-25)
-    private static let tintOpacity = 0.9
+    /// Colored, but see-through (user's wish), also for the Mediation Fee button. White text needs at least 0.7
+    /// on a white background (compared on 2026-12-27).
+    static let tintOpacity = 0.75
 
     /// Text and arrow of the gray button: clearly inactive, but still easy to read
     static let inactiveColor = Color(.secondaryLabel)
@@ -94,7 +94,7 @@ struct ActionArrow: View {
     }
 
     private var arrowColor: Color {
-        guard isEnabled else { return NavyActionButton.inactiveColor }
+        guard isEnabled else { return MainActionButton.inactiveColor }
         return colorScheme == .dark ? .white : theme.action
     }
 

@@ -5,14 +5,14 @@
 //  Created by ozkan on 15.12.2026.
 //
 
-import CoreGraphics
+import UIKit
 
 // MARK: - Dispute Category Layout
-/// Sizes of the Calculations screen, derived from the available height:
+/// Sizes of the Calculations screen, derived from the available size:
 /// - Text and icons grow from iPhone SE to iPhone Air (they cannot grow more: the width is used up).
 /// - Button rows are only as tall as their content needs plus some air, so there are no empty bands
 ///   inside the buttons (as in the reference: icon and title with even margins).
-/// - The header (the visible photo with the Mediation Fee card at its lower end) takes the rest of
+/// - The Mediation Fee button below the rows always has the same height; the header photo takes the rest of
 ///   the height (up to a share of the screen), so nothing scrolls on iPhone SE and nothing is left
 ///   empty on large phones.
 @available(iOS 26.0, *)
@@ -23,9 +23,8 @@ struct DisputeCategoryLayout {
     /// Button rows below the header photo (2 columns)
     static let rowCount = 3
 
-    /// The Mediation Fee button below the rows matches the tab bar under it: as high, and as wide
+    /// The Mediation Fee button below the rows is as wide as the grid and as high as the tab bar
     static let mainButtonHeight: CGFloat = 62
-    static let mainButtonMargin: CGFloat = 21
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
     /// text and icons grow between them
@@ -34,11 +33,15 @@ struct DisputeCategoryLayout {
     /// Button title size (SE … Air)
     static let titleFontRange: ClosedRange<CGFloat> = 13...17
 
-    /// Icon edge (clay icon left of the title): 2.8 × the title size, up to the 44 pt it is drawn for.
-    /// Smaller on small screens so the title keeps its width: the widest word ("Konsument-") must
-    /// fit next to the icon at the largest font on every iPhone.
-    static let iconFontRatio: CGFloat = 2.8
-    static let iconSizeRange: ClosedRange<CGFloat> = 36...44
+    /// Icon edge (clay icon left of the title): 3.25 × the title size, up to the 52 pt it is drawn for,
+    /// but only as large as the widest word leaves room for: the title is more important, it must
+    /// neither shrink nor break inside a word.
+    static let iconFontRatio: CGFloat = 3.25
+    static let iconSizeRange: ClosedRange<CGFloat> = 36...52
+
+    /// The widest word of the titles in all languages; "Uyuşmazlığı" is almost as wide
+    static let widestWord = "Konsument-"
+    static let titleFontWeight = UIFont.Weight.medium
 
     /// SF line height is about 1.2 × the font size. Titles are one or two lines; the one Swedish
     /// three-line title ("Åter- / insättning / av anställd") shrinks slightly to fit.
@@ -47,6 +50,10 @@ struct DisputeCategoryLayout {
 
     /// The glass button style adds about 7 pt above and below the label
     static let glassVerticalPadding: CGFloat = 14
+
+    /// … and 12 pt on each side of it; a long title may use 4 pt of the right side
+    static let glassHorizontalPadding: CGFloat = 24
+    static let titleOverhang: CGFloat = 4
 
     /// Air above and below a two-line title, inside the glass padding
     static let rowInset: CGFloat = 14
@@ -81,6 +88,9 @@ struct DisputeCategoryLayout {
         max(iconSize, Self.twoLineHeight(titleFontSize: titleFontSize))
     }
 
+    /// Room for the title right of the icon
+    let titleWidth: CGFloat
+
     /// Mediation Fee button: title and subtitle grow with the small buttons
     var cardTitleFontSize: CGFloat { titleFontSize + 4 }
     var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
@@ -104,7 +114,7 @@ struct DisputeCategoryLayout {
 
     // MARK: - Initialization
 
-    init(availableHeight: CGFloat, theme: ThemeProtocol) {
+    init(availableHeight: CGFloat, availableWidth: CGFloat, theme: ThemeProtocol) {
         sectionSpacing = theme.spacingM
         rowSpacing = theme.spacingS + theme.spacingXS
         // The header starts right under the navigation bar; the Mediation Fee button keeps the same 16 pt from the tab bar as the other section gaps
@@ -126,7 +136,11 @@ struct DisputeCategoryLayout {
         let title = ((fonts.lowerBound + (fonts.upperBound - fonts.lowerBound) * growth) * 2).rounded(.down) / 2
         titleFontSize = title
         subtitleFontSize = max(11, (title * 0.8).rounded(.down))
-        iconSize = Self.clamp((title * Self.iconFontRatio).rounded(.down), to: Self.iconSizeRange)
+        let buttonWidth = (availableWidth - 2 * theme.spacingM - rowSpacing) / 2
+        let contentWidth = buttonWidth - Self.glassHorizontalPadding + Self.titleOverhang - iconSpacing
+        let iconRoom = contentWidth - Self.wordWidth(Self.widestWord, titleFontSize: title)
+        iconSize = Self.clamp(min(title * Self.iconFontRatio, iconRoom).rounded(.down), to: Self.iconSizeRange)
+        titleWidth = contentWidth - iconSize
 
         // 2. Rows as tall as a two-line title needs, plus air
         let rowNeed = max(
@@ -143,6 +157,11 @@ struct DisputeCategoryLayout {
         let row = max(Self.minRowHeight, ((free - header) / rows).rounded(.down))
         rowHeight = row
         headerHeight = Self.clamp((free - row * rows).rounded(.down), to: Self.headerHeightRange)
+    }
+
+    static func wordWidth(_ word: String, titleFontSize: CGFloat) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: titleFontSize, weight: titleFontWeight)
+        return (word as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
     }
 
     private static func twoLineHeight(titleFontSize: CGFloat) -> CGFloat {

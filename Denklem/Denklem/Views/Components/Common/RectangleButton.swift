@@ -52,6 +52,8 @@ struct RectangleButton: View {
                             .minimumScaleFactor(0.85)
                     }
                 }
+                // Room for the longest words
+                .padding(.trailing, -DisputeCategoryLayout.titleOverhang)
             }
             // Fills the height the caller gives with .frame(height:) (see DisputeCategoryLayout);
             // icon and text sit side by side, vertically centered
@@ -74,7 +76,7 @@ struct RectangleButton: View {
             text: "Kira",
             subtitle: "Tahliye / Tespit",
             textColor: .primary,
-            iconSize: 44,
+            iconSize: 52,
             iconSpacing: 8,
             titleFontSize: 16,
             subtitleFontSize: 12,
@@ -85,7 +87,7 @@ struct RectangleButton: View {
             category: .smmCalculation,
             text: "SMM Hesaplama",
             textColor: .primary,
-            iconSize: 44,
+            iconSize: 52,
             iconSpacing: 8,
             titleFontSize: 16,
             subtitleFontSize: 12,

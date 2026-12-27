@@ -60,12 +60,9 @@ protocol ThemeProtocol {
     /// Title of the selected tab: the app's navy in light mode, its light tone in dark mode
     var tabSelected: Color { get }
 
-    /// Glass tint of the main button of a form: the app's navy in both modes, for white text
+    /// Glass tint of the main button of every screen (Mediation Fee, Calculate, Next), for white text. Livelier than
+    /// the navy of the amounts: see-through navy turns gray on a white background.
     var action: Color { get }
-
-    /// Glass tint of the main button of the home screen: livelier than `action`, because the clear glass lets the
-    /// background through and the navy turns gray there
-    var homeAction: Color { get }
 
     /// Raised part of a form control (plus and minus), like the selected part of a segmented control
     var segment: Color { get }
@@ -224,7 +221,6 @@ extension ThemeProtocol {
 
     var primaryText: Color { primary }
     var action: Color { Color("AppAction") }
-    var homeAction: Color { Color("AppHomeAction") }
 
     var timeNormal: Color { Color("AppTimeNormal") }
     var timeNormalSoft: Color { Color("AppTimeNormalSoft") }

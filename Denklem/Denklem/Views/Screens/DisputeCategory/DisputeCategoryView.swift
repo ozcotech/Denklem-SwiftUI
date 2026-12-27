@@ -39,7 +39,9 @@ struct DisputeCategoryView: View {
 
         GeometryReader { geometry in
             // Photo and row heights follow the available height: the buttons fill the screen
-            let layout = DisputeCategoryLayout(availableHeight: geometry.size.height, theme: theme)
+            let layout = DisputeCategoryLayout(
+                availableHeight: geometry.size.height, availableWidth: geometry.size.width, theme: theme
+            )
 
             ScrollView {
                 VStack(spacing: layout.sectionSpacing) {
@@ -62,7 +64,6 @@ struct DisputeCategoryView: View {
                     ) {
                         viewModel.selectCategory(.mediationFee)
                     }
-                    .padding(.horizontal, DisputeCategoryLayout.mainButtonMargin - theme.spacingM)
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.top, layout.topPadding)

@@ -69,8 +69,8 @@ private struct AnimatedBackgroundModifier: ViewModifier {
 // MARK: - Accent Color Modifier
 
 /// Color of menu choices and amounts.
-/// Light mode: the navy of the Calculate button. Dark mode: the normal text color. Navy text cannot
-/// be read on the dark cards, and a lighter blue beside the navy button looks like a second color.
+/// Light mode: the navy of the app (what is read is navy, what is tapped is blue). Dark mode: the normal text color. Navy text cannot
+/// be read on the dark cards, and a lighter blue beside the blue button looks like a second color.
 @available(iOS 26.0, *)
 private struct AccentColorModifier: ViewModifier {
     @Environment(\.theme) private var theme

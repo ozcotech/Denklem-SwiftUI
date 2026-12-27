@@ -8,7 +8,7 @@
 import SwiftUI
 
 // MARK: - Card Icon
-/// Clay icon of a Calculations screen button (images in DenklemCardIcons.xcassets, drawn for 44 pt).
+/// Clay icon of a Calculations screen button (images in DenklemCardIcons.xcassets, drawn for 52 pt).
 /// Hidden from VoiceOver: the button speaks.
 /// Also drawn in miniature by the onboarding.
 @available(iOS 26.0, *)
@@ -34,7 +34,7 @@ struct CardIcon: View {
 #Preview {
     LazyVGrid(columns: Array(repeating: GridItem(), count: 4)) {
         ForEach(DisputeCategoryViewModel.calculationCategories) { category in
-            CardIcon(category: category, size: 44)
+            CardIcon(category: category, size: 52)
         }
     }
     .padding()

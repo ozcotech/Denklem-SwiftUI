@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Mediation Fee Card
 /// The Mediation Fee button, the main button of the home screen: a blue, see-through Liquid Glass capsule right above the
-/// tab bar and of the same size, with the title, the subtitle and a round clay arrow.
+/// tab bar, as wide as the small buttons above it, with the title, the subtitle and a round clay arrow.
 /// Also drawn by the introduction.
 @available(iOS 26.0, *)
 struct MediationFeeCard: View {
@@ -24,10 +24,6 @@ struct MediationFeeCard: View {
     /// Clay arrow with its own disc (DenklemCardIcons.xcassets), drawn for this size
     private static let arrowImageName = "card-go"
     private static let arrowSize: CGFloat = 44
-
-    /// Colored, but see-through (user's wish). White text needs at least 0.7 on a white background
-    /// (compared on 2026-12-27).
-    private static let tintOpacity = 0.75
 
     var body: some View {
         Button(action: action) {
@@ -60,7 +56,7 @@ struct MediationFeeCard: View {
         }
         // The glass gives the press response; the style adds nothing of its own
         .buttonStyle(GlassLabelButtonStyle())
-        .glassEffect(.clear.tint(theme.homeAction.opacity(Self.tintOpacity)).interactive(), in: Capsule())
+        .glassEffect(.clear.tint(theme.action.opacity(MainActionButton.tintOpacity)).interactive(), in: Capsule())
         .accessibilityLabel(title)
         .accessibilityHint(accessibilityHint)
     }

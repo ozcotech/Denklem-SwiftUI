@@ -124,7 +124,7 @@ struct OnboardingView: View {
 
             pageDots
 
-            NavyActionButton(
+            MainActionButton(
                 title: viewModel.isLastPage ? LocalizationKeys.Onboarding.start.localized : LocalizationKeys.General.next.localized
             ) {
                 viewModel.next(onFinish: onFinish)

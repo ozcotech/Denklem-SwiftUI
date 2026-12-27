@@ -60,7 +60,7 @@ struct OnboardingScenes: View {
 
     private var calculationsScreen: some View {
         // Low enough for the Mediation Fee button at the lower end to stay above the panel
-        let layout = DisputeCategoryLayout(availableHeight: 620, theme: theme)
+        let layout = DisputeCategoryLayout(availableHeight: 620, availableWidth: size.width, theme: theme)
         return VStack(spacing: layout.sectionSpacing) {
             Color.clear
                 .frame(height: layout.headerHeight)
@@ -79,7 +79,6 @@ struct OnboardingScenes: View {
                 action: {}
             )
             .onboardingTouch(.mediationFee, at: UnitPoint(x: 0.72, y: 0.6), during: moment)
-            .padding(.horizontal, DisputeCategoryLayout.mainButtonMargin - theme.spacingM)
         }
         .padding(.horizontal, theme.spacingM)
         .padding(.top, barHeight)
