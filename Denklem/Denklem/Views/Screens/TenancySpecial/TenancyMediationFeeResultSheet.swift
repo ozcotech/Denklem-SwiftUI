@@ -196,22 +196,6 @@ struct TenancyMediationFeeResultSheet: View {
     }
 }
 
-// MARK: - Notes
-
-extension TenancyMediationFeeResult.SeparateFees {
-
-    /// Says for each claim whose fee is the minimum what was calculated: "3.000 TL" would look like a mistake
-    var minimumFeeNotes: [String] {
-        [(LocalizationKeys.RentSpecial.eviction, calculatedEviction),
-         (LocalizationKeys.RentSpecial.determination, calculatedDetermination)].compactMap { claim, calculated in
-            // Equal on screen: no note
-            guard (calculated * 100).rounded() < (minimumFee * 100).rounded() else { return nil }
-            return String(format: LocalizationKeys.RentSpecial.minimumPerClaimFormat.localized, claim.localized,
-                          LocalizationHelper.formatCurrency(calculated), LocalizationHelper.formatCurrency(minimumFee))
-        }
-    }
-}
-
 // MARK: - Share Text
 
 extension TenancyMediationFeeResult {
