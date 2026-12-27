@@ -14,14 +14,12 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
     case monetary          // The subject is monetary (legacy, used in result sheets)
     case nonMonetary       // The subject is non-monetary (legacy, used in result sheets)
     case mediationFee      // Unified mediation fee button
-    case timeCalculation   // Time calculation
     case smmCalculation    // SMM calculation
     case attorneyFee       // Attorney fee calculation (special)
     case rentSpecial       // Tenancy (eviction/determination)
     case reinstatement     // Reinstate Employee (İşe İade)
     case serialDisputes    // Serial disputes (Seri Uyuşmazlıklar)
     case consumerDispute   // Consumer dispute mediation fee (6502/73A-3)
-    case customCalculation // Reserved placeholder for an upcoming custom calculation
 
     var id: String { rawValue }
 
@@ -34,8 +32,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.nonMonetary.localized
         case .mediationFee:
             return LocalizationKeys.DisputeCategory.mediationFee.localized
-        case .timeCalculation:
-            return LocalizationKeys.DisputeCategory.timeCalculation.localized
         case .smmCalculation:
             return LocalizationKeys.DisputeCategory.smmCalculation.localized
         case .attorneyFee:
@@ -48,8 +44,16 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.serialDisputes.localized
         case .consumerDispute:
             return LocalizationKeys.DisputeCategory.consumerDispute.localized
-        case .customCalculation:
-            return LocalizationKeys.DisputeCategory.customCalculation.localized
+        }
+    }
+
+    /// Small second line on the Calculations screen button (nil = none)
+    var subtitle: String? {
+        switch self {
+        case .rentSpecial:
+            return LocalizationKeys.DisputeCategory.rentSpecialSubtitle.localized
+        default:
+            return nil
         }
     }
 
@@ -62,8 +66,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.nonMonetaryDescription.localized
         case .mediationFee:
             return LocalizationKeys.DisputeCategory.mediationFeeDescription.localized
-        case .timeCalculation:
-            return LocalizationKeys.DisputeCategory.timeCalculationDescription.localized
         case .smmCalculation:
             return LocalizationKeys.DisputeCategory.smmCalculationDescription.localized
         case .attorneyFee:
@@ -76,46 +78,27 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return LocalizationKeys.DisputeCategory.serialDisputesDescription.localized
         case .consumerDispute:
             return LocalizationKeys.DisputeCategory.consumerDisputeDescription.localized
-        case .customCalculation:
-            return LocalizationKeys.DisputeCategory.customCalculationDescription.localized
         }
     }
 
-    /// System image name
-    var systemImage: String {
+    /// Clay icon of the Calculations screen button (DenklemCardIcons.xcassets), drawn by CardIcon.
+    /// nil: the category has no button in the grid.
+    var cardImageName: String? {
         switch self {
-        case .monetary:
-            return "turkishlirasign.circle.fill"
-        case .nonMonetary:
-            return "document.circle.fill"
-        case .mediationFee:
-            return "plusminus.circle.fill"
-        case .timeCalculation:
-            return "calendar.circle.fill"
+        case .monetary, .nonMonetary, .mediationFee:
+            return nil
         case .smmCalculation:
-            return "newspaper.circle.fill"
+            return "card-receipt"
         case .attorneyFee:
-            return "person.circle.fill"
+            return "card-attorney-fee"
         case .rentSpecial:
-            return "building.2.crop.circle.fill"
+            return "card-tenancy"
         case .reinstatement:
-            return "arrow.trianglehead.2.clockwise.rotate.90.circle"
+            return "card-reinstatement"
         case .serialDisputes:
-            return "rectangle.stack.fill"
+            return "card-serial"
         case .consumerDispute:
-            return "cart.circle.fill"
-        case .customCalculation:
-            return "star.circle"
-        }
-    }
-
-    /// Capsule button icon (same as grid icon, except Time uses dynamic date)
-    var capsuleSystemImage: String {
-        switch self {
-        case .timeCalculation:
-            return "\(Calendar.current.component(.day, from: Date())).calendar"
-        default:
-            return systemImage
+            return "card-consumer"
         }
     }
 
@@ -129,8 +112,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return .blue
         case .mediationFee:
             return .blue
-        case .timeCalculation:
-            return .orange
         case .smmCalculation:
             return .purple
         case .attorneyFee:
@@ -143,8 +124,6 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
             return .pink
         case .consumerDispute:
             return .mint
-        case .customCalculation:
-            return .yellow
         }
     }
 }
@@ -159,36 +138,27 @@ final class DisputeCategoryViewModel: ObservableObject {
         @Published var navigateToAttorneyFee: Bool = false
         @Published var navigateToTenancySpecial: Bool = false
         @Published var navigateToConsumerDispute: Bool = false
-        @Published var showSerialDisputesSheet: Bool = false
-        @Published var showReinstatementSheet: Bool = false
-        /// Flips true to surface the "Coming Soon" alert for the .customCalculation placeholder.
-        @Published var showComingSoonAlert: Bool = false
+        @Published var navigateToSerialDisputes: Bool = false
+        @Published var navigateToReinstatement: Bool = false
 
-        /// Main 2-column grid. The two right-hand slots are repurposed placeholders:
-        /// `.consumerDispute` replaces the old top SMM button; `.customCalculation` is a
-        /// reserved slot for an upcoming feature and currently only shows a "Coming Soon" alert.
-        var specialCalculations: [DisputeCategoryType] {
-            return [.rentSpecial, .attorneyFee, .reinstatement, .serialDisputes, .consumerDispute, .customCalculation]
-        }
+        /// Small buttons above the Mediation Fee button: 2 columns, 3 rows, row by row. First the four
+        /// dispute types, then the two other calculations (user's order). Also drawn by the onboarding.
+        static let calculationCategories: [DisputeCategoryType] = [
+            .rentSpecial, .consumerDispute,
+            .reinstatement, .serialDisputes,
+            .smmCalculation, .attorneyFee
+        ]
 
-        /// Extra shortcut row rendered below the grid. Kept independent from the grid so we can
-        /// repurpose grid slots (e.g. SMM → Consumer Dispute) without losing direct access to SMM/Time.
-        var shortcutCalculations: [DisputeCategoryType] {
-            return [.smmCalculation, .timeCalculation]
-        }
-
-        var specialCalculationsTitle: String {
-            LocalizationKeys.DisputeCategory.specialCalculations.localized
-        }
+        var calculationCategories: [DisputeCategoryType] { Self.calculationCategories }
     
     // MARK: - Published Properties
     
-    /// Selected tariff year from StartScreen
+    /// Tariff year the opened screens start with: always the active one. A year saved by an old version
+    /// (key "lastUsedTariffYear", app ≤ 2.6.1) would stay stuck after a new tariff year starts.
     @Published var selectedYear: TariffYear
     
     /// Navigation flags
     @Published var navigateToDisputeType: Bool = false
-    @Published var navigateToTimeCalculation: Bool = false
     @Published var navigateToSMMCalculation: Bool = false
     
     /// Selected category for navigation
@@ -207,7 +177,7 @@ final class DisputeCategoryViewModel: ObservableObject {
     
     // MARK: - Initialization
     
-    init(selectedYear: TariffYear) {
+    init(selectedYear: TariffYear = .current) {
         self.selectedYear = selectedYear
     }
     
@@ -233,23 +203,18 @@ final class DisputeCategoryViewModel: ObservableObject {
             isMonetary = false
             navigateToDisputeType = true
 
-        case .timeCalculation:
-            navigateToTimeCalculation = true
-            
         case .smmCalculation:
             navigateToSMMCalculation = true
         case .attorneyFee:
             navigateToAttorneyFee = true
         case .serialDisputes:
-            showSerialDisputesSheet = true
+            navigateToSerialDisputes = true
         case .reinstatement:
-            showReinstatementSheet = true
+            navigateToReinstatement = true
         case .rentSpecial:
             navigateToTenancySpecial = true
         case .consumerDispute:
             navigateToConsumerDispute = true
-        case .customCalculation:
-            showComingSoonAlert = true
         }
     }
     

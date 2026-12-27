@@ -64,10 +64,8 @@ struct AppConstants {
         static let selectedLanguage = "selectedLanguage"
         static let selectedTheme = "selectedTheme"
         static let isFirstLaunch = "isFirstLaunch"
-        static let hasSeenOnboarding = "hasSeenOnboarding"
         static let calculationHistory = "calculationHistory"
         static let userPreferences = "userPreferences"
-        static let surveyCompleted = "surveyCompleted"
         static let animatedBackground = "animatedBackground"
         static let onboardingVersionSeen = "onboardingVersionSeen"
     }
@@ -104,12 +102,6 @@ struct AppConstants {
 
 // MARK: - App Constants Extension
 extension AppConstants {
-    
-    /// Returns the copyright string using LocalizationKeys
-    static var copyrightText: String {
-        let currentYear = Calendar.current.component(.year, from: Date())
-        return "© \(currentYear) \(AppConstants.developerName). " + NSLocalizedString(LocalizationKeys.About.copyright, comment: "Copyright text")
-    }
     
     /// Returns the legal disclaimer using LocalizationKeys
     static func legalDisclaimer(for year: Int) -> String {

@@ -26,6 +26,16 @@ enum AgreementSelectionType: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Display name that fits half of a segmented control in every language
+    var shortName: String {
+        switch self {
+        case .agreed:
+            return LocalizationKeys.AgreementStatus.Short.agreed.localized
+        case .notAgreed:
+            return LocalizationKeys.AgreementStatus.Short.notAgreed.localized
+        }
+    }
+
     /// System image name
     var systemImage: String {
         switch self {
@@ -63,11 +73,12 @@ final class MediationFeeViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    // Any change to a calculation parameter invalidates the displayed result.
+    // Tapped answers (tariff year, agreement, dispute type, party count) update a fee on the
+    // screen as long as the form is complete, every other change hides it.
 
     /// Selected tariff year
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { invalidateResult() } }
+        didSet { if oldValue != selectedYear { updateResult() } }
     }
 
     /// Whether the dispute is monetary
@@ -75,19 +86,25 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Selected agreement status
     @Published var selectedAgreement: AgreementSelectionType = .agreed {
-        didSet { if oldValue != selectedAgreement { invalidateResult() } }
+        didSet { if oldValue != selectedAgreement { updateResult() } }
     }
 
     /// Selected dispute type from dropdown
     @Published var selectedDisputeType: DisputeType? {
-        didSet { if oldValue != selectedDisputeType { invalidateResult() } }
+        didSet { if oldValue != selectedDisputeType { updateResult() } }
     }
 
     /// Dispute amount input (for agreement cases)
-    @Published var amountText: String = ""
+    @Published var amountText: String = "" {
+        didSet { if oldValue != amountText { invalidateResult() } }
+    }
 
-    /// Party count input (for non-agreement cases)
-    @Published var partyCountText: String = ""
+    /// Party count input (for non-agreement cases), starts at the legal minimum
+    @Published var partyCountText: String = MediationFeeViewModel.initialPartyCount {
+        didSet { if oldValue != partyCountText { updateResult() } }
+    }
+
+    private static let initialPartyCount = String(ValidationConstants.PartyCount.minimum)
 
     /// Show result sheet
     @Published var showResult: Bool = false
@@ -115,12 +132,12 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Whether amount input should be visible
     var showAmountInput: Bool {
-        requiresAmount && selectedDisputeType != nil
+        requiresAmount
     }
 
     /// Whether party count input should be visible
     var showPartyCountInput: Bool {
-        !hasAgreement && selectedDisputeType != nil
+        !hasAgreement
     }
 
     /// Whether calculate button is enabled
@@ -130,7 +147,36 @@ final class MediationFeeViewModel: ObservableObject {
             return !amountText.isEmpty
         }
         // Non-monetary agreement: the dispute type alone determines the fee (Art. 7/6 and 7/7)
-        return hasAgreement || !partyCountText.isEmpty
+        return hasAgreement || isPartyCountValid
+    }
+
+    /// Whether the typed party count is within the legal limits
+    private var isPartyCountValid: Bool {
+        guard let count = Int(partyCountText) else { return false }
+        return (ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum).contains(count)
+    }
+
+    /// How often Calculate was tapped while an answer was missing; from the first time on every
+    /// missing answer is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    /// The dispute type is easily overlooked: marked as soon as the question below it is answered,
+    /// or after a tap on the gray Calculate button. An untouched form shows no marks.
+    var isDisputeTypeMissing: Bool {
+        guard selectedDisputeType == nil else { return false }
+        let hasAnsweredNextQuestion = requiresAmount
+            ? !amountText.isEmpty
+            : !hasAgreement && partyCountText != Self.initialPartyCount
+        return incompleteAttempts > 0 || hasAnsweredNextQuestion
+    }
+
+    /// The amount is the last question: marked only after a tap on the gray Calculate button
+    var isAmountMissing: Bool {
+        requiresAmount && amountText.isEmpty && incompleteAttempts > 0
     }
 
     /// Available dispute types for selection
@@ -156,7 +202,7 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Screen title
     var screenTitle: String {
-        LocalizationKeys.ScreenTitle.disputeType.localized
+        LocalizationKeys.ScreenTitle.mediationFee.localized
     }
 
     /// Amount input label
@@ -176,31 +222,40 @@ final class MediationFeeViewModel: ObservableObject {
 
     // MARK: - Initialization
 
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
     init(selectedYear: TariffYear, isMonetary: Bool = true) {
         self.selectedYear = selectedYear
         self.isMonetary = isMonetary
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            amountText = convert(amountText)
+        }
     }
 
     /// Resets form fields when monetary/non-monetary mode changes
     func resetFormForModeChange() {
+        // First: without a fee on the screen the resets below calculate nothing
+        invalidateResult()
         selectedAgreement = .agreed
         selectedDisputeType = nil
         amountText = ""
-        partyCountText = ""
-        invalidateResult()
+        partyCountText = Self.initialPartyCount
+        incompleteAttempts = 0
     }
 
     // MARK: - Public Methods
 
     /// Formats currency input as user types with locale-aware thousand separators and decimals
-    func formatAmountInput() {
-        AmountFormatter.format(&amountText)
+    func formatAmountInput(previous: String = "") {
+        AmountFormatter.format(&amountText, previous: previous)
     }
 
-    /// Formats party count input as user types
+    /// Formats party count input as user types: digits only, no 0 at the start, at most four digits
     func formatPartyCountInput() {
-        let filtered = partyCountText.filter { $0.isNumber }
-        partyCountText = filtered
+        let digits = partyCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        partyCountText = String(digits.prefix(4))
     }
 
     /// Performs calculation and shows result
@@ -288,6 +343,17 @@ final class MediationFeeViewModel: ObservableObject {
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        guard hadResult, isCalculateButtonEnabled else { return }
+        calculate()
+        // An amount like "0", typed earlier and shown again: the button says what is wrong, not the tap
+        if calculationResult == nil { invalidateResult() }
+    }
 
     /// Hides a result or an error that no longer matches the selected parameters
     private func invalidateResult() {

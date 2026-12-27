@@ -16,21 +16,40 @@ final class TimeCalculationViewModel: ObservableObject {
     
     // MARK: - Published Properties
     
-    /// Selected start date for calculation
-    @Published var startDate: Date = Date()
-    
+    /// Day of the assignment. Every other day is calculated at once: there is no Calculate button.
+    @Published var startDate: Date = Date() {
+        didSet { if oldValue != startDate { calculate() } }
+    }
+
     /// Calculation results for all dispute types
-    @Published var results: [DisputeTypeResult] = []
-    
-    /// Loading state
-    @Published var isLoading: Bool = false
-    
-    /// Show results sheet
-    @Published var showResults: Bool = false
-    
+    @Published private(set) var results: [DisputeTypeResult] = []
+
     /// Error message if calculation fails
-    @Published var errorMessage: String?
-    
+    @Published private(set) var errorMessage: String?
+
+    /// For the days that are left; the screen sets it again when a new day begins
+    @Published var today: Date = Date()
+
+    // MARK: - Computed Properties
+
+    /// One entry per different time limit
+    var limits: [TimeLimit] {
+        TimeLimit.groups(of: results, start: startDate)
+    }
+
+    /// Days the calculation accepts: up to ten years back and one year ahead (TimeCalculator)
+    var dateRange: ClosedRange<Date> {
+        let calendar = Calendar.current, now = Date()
+        // One day inside the limits, so that the time of day never matters
+        let first = calendar.date(byAdding: .year, value: -10, to: now).flatMap { calendar.date(byAdding: .day, value: 1, to: $0) }
+        let last = calendar.date(byAdding: .year, value: 1, to: now).flatMap { calendar.date(byAdding: .day, value: -1, to: $0) }
+        return (first ?? now)...(last ?? now)
+    }
+
+    var isStartToday: Bool {
+        Calendar.current.isDate(startDate, inSameDayAs: today)
+    }
+
     // MARK: - Private Properties
     
     private let calculator = TimeCalculator()
@@ -38,17 +57,15 @@ final class TimeCalculationViewModel: ObservableObject {
     // MARK: - Initialization
     
     init() {
-        // Default to current date
-        startDate = Date()
+        // Assigned today: the end dates are there without a tap
+        calculate()
     }
     
     // MARK: - Public Methods
     
     /// Performs time calculation for all dispute types
     func calculate() {
-        isLoading = true
         errorMessage = nil
-        results = []
         
         // Calculate for all available dispute types
         let disputeTypes: [DisputeType] = [
@@ -84,30 +101,26 @@ final class TimeCalculationViewModel: ObservableObject {
         }
         
         results = calculatedResults
-        isLoading = false
-        
-        if !results.isEmpty {
-            withAnimation(.bouncy(duration: 0.4)) {
-                showResults = true
-            }
-        } else {
+        if results.isEmpty {
             errorMessage = LocalizationKeys.Error.calculationFailed.localized
         }
     }
-    
-    /// Updates start date
-    func updateStartDate(_ date: Date) {
-        startDate = date
+
+    /// The screen is a tab and stays alive for days. When a new day begins, the days that are left change, and a
+    /// start date that was "today" moves along; a day the user has chosen stays.
+    func updateToday(to now: Date = Date()) {
+        let calendar = Calendar.current
+        let wasToday = isStartToday
+        today = now
+        if wasToday, !calendar.isDate(startDate, inSameDayAs: now) { startDate = now }
     }
-    
-    /// Resets calculation
-    func reset() {
-        startDate = Date()
-        results = []
-        showResults = false
-        errorMessage = nil
+
+    /// Back to the current date
+    func selectToday() {
+        today = Date()
+        startDate = today
     }
-    
+
     // MARK: - Private Methods
     
     /// Gets extended week count for dispute type
@@ -153,62 +166,4 @@ struct DisputeTypeResult: Identifiable {
     let normalDeadline: Date
     let extendedWeeks: Int
     let extendedDeadline: Date
-    
-    /// Localized dispute type name - uses TimeCalculation specific keys
-    var localizedName: String {
-        switch disputeType {
-        case .workerEmployer:
-            return LocalizationKeys.TimeCalculation.laborLaw.localized
-        case .commercial:
-            return LocalizationKeys.TimeCalculation.commercialLaw.localized
-        case .consumer:
-            return LocalizationKeys.TimeCalculation.consumerLaw.localized
-        case .rent:
-            return LocalizationKeys.TimeCalculation.rentalDisputes.localized
-        case .partnershipDissolution:
-            return LocalizationKeys.TimeCalculation.partnershipDissolution.localized
-        case .condominium:
-            return LocalizationKeys.TimeCalculation.condominiumLaw.localized
-        case .neighbor:
-            return LocalizationKeys.TimeCalculation.neighborLaw.localized
-        case .agriculturalProduction:
-            return LocalizationKeys.TimeCalculation.agriculturalProduction.localized
-        default:
-            return disputeType.displayName
-        }
-    }
-    
-    /// Formatted normal deadline string
-    var formattedNormalDeadline: String {
-        return LocalizationHelper.formatDate(normalDeadline)
-    }
-    
-    /// Formatted extended deadline string
-    var formattedExtendedDeadline: String {
-        return LocalizationHelper.formatDate(extendedDeadline)
-    }
-    
-    /// Normal week label (e.g., "3. Hafta" or "3rd Week")
-    var normalWeekLabel: String {
-        return "\(normalWeeks). " + (normalWeeks == 1 ? LocalizationKeys.TimeCalculation.Result.week.localized : LocalizationKeys.TimeCalculation.Result.weeks.localized)
-    }
-    
-    /// Extended week label (e.g., "4. Hafta" or "4th Week")
-    var extendedWeekLabel: String {
-        return "\(extendedWeeks). " + (extendedWeeks == 1 ? LocalizationKeys.TimeCalculation.Result.week.localized : LocalizationKeys.TimeCalculation.Result.weeks.localized)
-    }
 }
-
-// MARK: - Preview Support
-
-#if DEBUG
-@available(iOS 26.0, *)
-extension TimeCalculationViewModel {
-    /// Creates a preview instance with sample data
-    static var preview: TimeCalculationViewModel {
-        let viewModel = TimeCalculationViewModel()
-        viewModel.calculate()
-        return viewModel
-    }
-}
-#endif

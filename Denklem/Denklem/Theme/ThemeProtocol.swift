@@ -16,6 +16,10 @@ protocol ThemeProtocol {
     /// Primary brand color - used for main actions and highlights
     var primary: Color { get }
     
+    /// The primary color for text and small line icons: dark blue in light mode, where the light blue
+    /// is too pale on white and on the animated sky; the same as `primary` in dark mode
+    var primaryText: Color { get }
+    
     /// Secondary brand color - used for supporting elements
     var secondary: Color { get }
     
@@ -43,12 +47,39 @@ protocol ThemeProtocol {
     /// Success state color - positive feedback
     var success: Color { get }
     
+    /// Vivid sky blue: the background of the introduction
+    var iconBlue: Color { get }
+
+    /// Time Calculation: the normal time (blue) and the extension (orange). Dark enough in light mode, bright in
+    /// dark mode. The soft tones are for the days that are still to come, the labels and the calendar.
+    var timeNormal: Color { get }
+    var timeNormalSoft: Color { get }
+    var timeExtension: Color { get }
+    var timeExtensionSoft: Color { get }
+
+    /// Title of the selected tab: the app's navy in light mode, its light tone in dark mode
+    var tabSelected: Color { get }
+
+    /// Glass tint of the main button of every screen (Mediation Fee, Calculate, Next), for white text. Livelier than
+    /// the navy of the amounts: see-through navy turns gray on a white background.
+    var action: Color { get }
+
+    /// Raised part of a form control (plus and minus), like the selected part of a segmented control
+    var segment: Color { get }
+
+    /// Text of the parts of a segmented control that are not selected
+    var segmentText: Color { get }
+    
     /// Warning state color - caution feedback
     var warning: Color { get }
     
     /// Error state color - negative feedback
     var error: Color { get }
     
+    /// The error color for text: the same red in light mode, a lighter one in dark mode,
+    /// where `error` is too dark to read on the cards
+    var errorText: Color { get }
+
     /// Outline color for borders and dividers
     var outline: Color { get }
     
@@ -98,6 +129,9 @@ protocol ThemeProtocol {
     
     /// Caption 2 font - smallest text (11pt)
     var caption2: Font { get }
+
+    /// Calculated fee on the result cards of all screens (40pt)
+    var feeAmount: Font { get }
     
     // MARK: - Dimensions
     
@@ -185,6 +219,18 @@ extension ThemeProtocol {
 
     // MARK: - Card Colors
 
+    var primaryText: Color { primary }
+    var action: Color { Color("AppAction") }
+
+    var timeNormal: Color { Color("AppTimeNormal") }
+    var timeNormalSoft: Color { Color("AppTimeNormalSoft") }
+    var timeExtension: Color { Color("AppTimeExtension") }
+    var timeExtensionSoft: Color { Color("AppTimeExtensionSoft") }
+
+    /// Orange for the text of a reminder, dark enough to be read on a light card
+    var reminder: Color { Color("AppReminder") }
+    var segment: Color { Color("AppSegment") }
+    var segmentText: Color { Color("AppSegmentText") }
     var cardMain: Color { primary.opacity(0.12) }
     var cardSpecial: Color { secondary.opacity(0.12) }
     var cardOther: Color { fill.opacity(0.5) }
@@ -202,6 +248,7 @@ extension ThemeProtocol {
     var footnote: Font { .system(size: 13, weight: .regular, design: .default) }
     var caption: Font { .system(size: 12, weight: .regular, design: .default) }
     var caption2: Font { .system(size: 11, weight: .regular, design: .default) }
+    var feeAmount: Font { .system(size: 40, weight: .bold, design: .rounded) }
 
     // MARK: - Dimensions
 

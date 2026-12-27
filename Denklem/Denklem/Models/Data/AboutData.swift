@@ -83,11 +83,10 @@ struct AboutData {
     
     // MARK: - Legal Information
     
-    /// Copyright text with current year
+    /// Copyright text with current year. No "All rights reserved": the code is under the MIT License
     static var copyrightText: String {
         let currentYear = Calendar.current.component(.year, from: Date())
-        let copyrightKey = LocalizationKeys.About.copyright.localized
-        return "© \(currentYear) \(developerName). \(copyrightKey)"
+        return "© \(currentYear) \(developerName)"
     }
     
     /// Legal disclaimer for tariff calculations

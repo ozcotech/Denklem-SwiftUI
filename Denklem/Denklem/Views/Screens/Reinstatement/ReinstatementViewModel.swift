@@ -9,33 +9,53 @@ import SwiftUI
 import Combine
 
 // MARK: - Reinstatement ViewModel
-/// ViewModel for ReinstatementSheet - manages input state and calculation
-/// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
+/// ViewModel for ReinstatementView - manages input state and calculation
+/// Legal basis: Labor Courts Law Art. 3/13, Labor Law Art. 20-2, Art. 21/7
 @available(iOS 26.0, *)
 @MainActor
 final class ReinstatementViewModel: ObservableObject {
 
     // MARK: - Published Properties
 
-    /// Selected agreement status (nil = not selected yet)
-    @Published var selectedAgreementStatus: AgreementStatus?
+    // Tapped answers (tariff year, agreement, party count) update a fee on the
+    // screen as long as the form is complete, every other change hides it.
+
+    /// Selected agreement status
+    @Published var selectedAgreementStatus: AgreementStatus? = .agreed {
+        didSet {
+            guard oldValue != selectedAgreementStatus else { return }
+            // Other questions, not missing yet
+            incompleteAttempts = 0
+            updateResult()
+        }
+    }
 
     /// Non-reinstatement compensation input (İşe başlatılmama tazminatı)
-    @Published var compensationText: String = ""
+    @Published var compensationText: String = "" {
+        didSet { if oldValue != compensationText { invalidateResult() } }
+    }
 
     /// Idle period wage input (Boşta geçen süre ücreti)
-    @Published var idleWageText: String = ""
+    @Published var idleWageText: String = "" {
+        didSet { if oldValue != idleWageText { invalidateResult() } }
+    }
 
     /// Other rights input (Diğer haklar - optional)
-    @Published var otherRightsText: String = ""
+    @Published var otherRightsText: String = "" {
+        didSet { if oldValue != otherRightsText { invalidateResult() } }
+    }
 
-    /// Party count input
-    @Published var partyCountText: String = ""
+    /// Party count input, starts at the legal minimum
+    @Published var partyCountText: String = String(ReinstatementConstants.Validation.defaultPartyCount) {
+        didSet { if oldValue != partyCountText { updateResult() } }
+    }
 
     /// Selected tariff year
-    @Published var selectedYear: TariffYear
+    @Published var selectedYear: TariffYear {
+        didSet { if oldValue != selectedYear { updateResult() } }
+    }
 
-    /// Show result view
+    /// Show result sheet (opened from the result under the Calculate button)
     @Published var showResult: Bool = false
 
     /// Calculation result
@@ -54,11 +74,6 @@ final class ReinstatementViewModel: ObservableObject {
         LocalizationKeys.Reinstatement.screenTitle.localized
     }
 
-    /// Calculate button text
-    var calculateButtonText: String {
-        LocalizationKeys.General.calculate.localized
-    }
-
     /// Compensation field label
     var compensationLabel: String {
         LocalizationKeys.Reinstatement.nonReinstatementCompensation.localized
@@ -74,36 +89,16 @@ final class ReinstatementViewModel: ObservableObject {
         LocalizationKeys.Reinstatement.otherRightsTotal.localized
     }
 
-    /// Other rights hint
-    var otherRightsHint: String {
-        LocalizationKeys.Reinstatement.otherRightsHint.localized
-    }
-
     /// Party count field label
     var partyCountLabel: String {
         LocalizationKeys.Reinstatement.partyCount.localized
     }
 
-    /// Party count hint
-    var partyCountHint: String {
-        LocalizationKeys.Reinstatement.partyCountHint.localized
-    }
-
     // MARK: - Computed Properties - Validation
-
-    /// Whether agreement status is selected
-    var isAgreementStatusSelected: Bool {
-        selectedAgreementStatus != nil
-    }
 
     /// Whether it's an agreement case
     var isAgreedCase: Bool {
         selectedAgreementStatus == .agreed
-    }
-
-    /// Whether it's a no agreement case
-    var isNotAgreedCase: Bool {
-        selectedAgreementStatus == .notAgreed
     }
 
     /// Whether calculate button is enabled
@@ -112,21 +107,39 @@ final class ReinstatementViewModel: ObservableObject {
 
         if agreementStatus == .agreed {
             // Agreement case needs compensation and idle wage (party count not needed)
-            guard let compensation = parseAmount(compensationText),
-                  compensation >= ReinstatementConstants.Validation.minimumAmount,
-                  let idleWage = parseAmount(idleWageText),
-                  idleWage >= ReinstatementConstants.Validation.minimumAmount else {
-                return false
-            }
+            guard isValidAmount(compensationText), isValidAmount(idleWageText) else { return false }
         } else {
-            // Non-agreement case needs party count
+            // Non-agreement case needs a party count within the legal limits
             guard let partyCount = Int(partyCountText),
-                  partyCount >= ReinstatementConstants.Validation.minimumPartyCount else {
+                  ReinstatementConstants.validatePartyCount(partyCount).isValid else {
                 return false
             }
         }
 
         return true
+    }
+
+    /// How often Calculate was tapped while an answer was missing; from the first time on every
+    /// missing answer is marked
+    @Published private(set) var incompleteAttempts = 0
+
+    func markMissingAnswers() {
+        incompleteAttempts += 1
+    }
+
+    var isCompensationMissing: Bool {
+        marksMissingAmounts && !isValidAmount(compensationText)
+    }
+
+    var isIdleWageMissing: Bool {
+        marksMissingAmounts && !isValidAmount(idleWageText)
+    }
+
+    /// The two required amounts are marked as soon as another amount is typed, or after a tap on the
+    /// gray Calculate button. An untouched form shows no marks.
+    private var marksMissingAmounts: Bool {
+        let hasStartedAmounts = !(compensationText.isEmpty && idleWageText.isEmpty && otherRightsText.isEmpty)
+        return isAgreedCase && (hasStartedAmounts || incompleteAttempts > 0)
     }
 
     /// Available tariff years
@@ -136,23 +149,22 @@ final class ReinstatementViewModel: ObservableObject {
 
     // MARK: - Initialization
 
+    /// Keeps typed amounts right when the app language changes
+    private var languageObserver: AnyCancellable?
+
     init(selectedYear: TariffYear) {
         self.selectedYear = selectedYear
+        languageObserver = AmountFormatter.onLanguageChange { [weak self] convert in
+            guard let self else { return }
+            compensationText = convert(compensationText)
+            idleWageText = convert(idleWageText)
+            otherRightsText = convert(otherRightsText)
+        }
     }
 
     // MARK: - Public Methods
 
-    /// Selects agreement status and resets inputs
-    func selectAgreementStatus(_ status: AgreementStatus) {
-        selectedAgreementStatus = status
-        errorMessage = nil
-
-        // Reset calculation result when changing status
-        calculationResult = nil
-        showResult = false
-    }
-
-    /// Performs calculation and shows result
+    /// Performs calculation; the view shows the result under the Calculate button
     func calculate() {
         // Clear previous error
         errorMessage = nil
@@ -211,7 +223,6 @@ final class ReinstatementViewModel: ObservableObject {
         case .success(let result):
             calculationResult = result
             isCalculating = false
-            showResult = true
 
         case .failure(let validation):
             errorMessage = validation.errorMessage ?? LocalizationKeys.ErrorMessage.calculationFailed.localized
@@ -219,43 +230,41 @@ final class ReinstatementViewModel: ObservableObject {
         }
     }
 
-    /// Resets all inputs and state
-    func reset() {
-        selectedAgreementStatus = nil
-        compensationText = ""
-        idleWageText = ""
-        otherRightsText = ""
-        partyCountText = ""
-        calculationResult = nil
-        errorMessage = nil
-        showResult = false
-    }
-
-    /// Resets for recalculation (keeps agreement status)
-    func recalculate() {
-        showResult = false
-        calculationResult = nil
-        errorMessage = nil
-    }
-
     // MARK: - Input Formatting
 
     /// Formats currency input as user types with locale-aware thousand separators and decimals
-    func formatAmountInput(_ text: inout String) {
-        AmountFormatter.format(&text)
+    func formatAmountInput(_ text: inout String, previous: String = "") {
+        AmountFormatter.format(&text, previous: previous)
     }
 
-    /// Formats party count input - only allows numeric characters
+    /// Formats party count input as user types: digits only, no 0 at the start, at most four digits
     func formatPartyCountInput() {
-        let cleaned = partyCountText.filter { $0.isNumber }
-        let limited = String(cleaned.prefix(4))
-
-        if partyCountText != limited {
-            partyCountText = limited
-        }
+        let digits = partyCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        partyCountText = String(digits.prefix(4))
     }
 
     // MARK: - Private Methods
+
+    /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
+    /// Without a fee nothing is calculated: the first one always comes from the button.
+    private func updateResult() {
+        let hadResult = calculationResult != nil
+        invalidateResult()
+        if hadResult, isCalculateButtonEnabled { calculate() }
+    }
+
+    /// Hides a result or an error that no longer matches the inputs
+    private func invalidateResult() {
+        calculationResult = nil
+        errorMessage = nil
+        showResult = false
+    }
+
+    /// Whether the text is an amount the calculation accepts
+    private func isValidAmount(_ text: String) -> Bool {
+        guard let amount = parseAmount(text) else { return false }
+        return amount >= ReinstatementConstants.Validation.minimumAmount
+    }
 
     /// Parses amount string to Double with locale awareness
     private func parseAmount(_ text: String) -> Double? {

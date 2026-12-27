@@ -27,10 +27,6 @@ struct ConsumerDisputeResultSheet: View {
     @State private var revealContent = false
     @State private var showShareSheet = false
     @State private var showOpinionSheet = false
-    /// Drives the orange pulsing shadow on the disclaimer card to draw attention to the
-    /// "Sonuç seçimi arabulucunun takdirindedir." note. Mirrors the inline-result-card glow
-    /// pattern from MediationFeeView, but warning-coloured instead of theme.primary.
-    @State private var disclaimerGlowPhase = false
 
     // MARK: - Body
 
@@ -195,8 +191,7 @@ struct ConsumerDisputeResultSheet: View {
     private var mainFeeCard: some View {
         FeeResultCard(
             title: LocalizationKeys.Result.mediationFee.localized,
-            formattedAmount: LocalizationHelper.formatCurrency(result.totalFee),
-            showShadow: true
+            formattedAmount: LocalizationHelper.formatCurrency(result.totalFee)
         )
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
@@ -208,20 +203,15 @@ struct ConsumerDisputeResultSheet: View {
 
     // MARK: - Calculation Info Card
 
+    /// The Ministry covers a share of the consumer: there is none when the seller pays the whole fee
+    private var hasGovernmentPayment: Bool {
+        result.paymentResponsibility != .seller
+    }
+
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: 0) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationInfo.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
             }
 
             revealRow(order: 1) {
@@ -251,19 +241,18 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 4) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.outline.opacity(0.2))
-                    DetailRow(
-                        label: LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized,
-                        value: LocalizationHelper.formatCurrency(result.governmentPayment)
-                    )
+            if hasGovernmentPayment {
+                revealRow(order: 4) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.outline.opacity(0.2))
+                        DetailRow(
+                            label: LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized,
+                            value: LocalizationHelper.formatCurrency(result.governmentPayment)
+                        )
+                    }
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Interpretation Card
@@ -274,19 +263,9 @@ struct ConsumerDisputeResultSheet: View {
         mediatorLabel: String,
         baseOrder: Int
     ) -> some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: baseOrder) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(title)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: title)
             }
 
             revealRow(order: baseOrder + 1) {
@@ -327,9 +306,6 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Disclaimer + PDF Link
@@ -373,33 +349,17 @@ struct ConsumerDisputeResultSheet: View {
             .padding(theme.spacingL)
             .glassEffect(isAnimatedBackground ? .clear : .regular,
                          in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
-            // Orange pulsing glow — mirrors MediationFeeView's blue inline-result-card pulse.
-            .shadow(color: Color.orange.opacity(disclaimerGlowPhase ? 0.5 : 0.15),
-                    radius: disclaimerGlowPhase ? 12 : 4)
-            .onAppear {
-                withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
-                    disclaimerGlowPhase = true
-                }
-            }
+            // Not animated: an endless animation here also caught the glass of the other cards while the sheet opened
+            .shadow(color: Color.orange.opacity(0.35), radius: 8)
         }
     }
 
     // MARK: - Calculation Method Card (Bracket Breakdown)
 
     private var calculationMethodCard: some View {
-        VStack(spacing: theme.spacingS) {
+        DetailsCard {
             revealRow(order: 17) {
-                VStack(spacing: theme.spacingS) {
-                    HStack {
-                        Text(LocalizationKeys.Result.calculationMethod.localized)
-                            .font(theme.headline)
-                            .fontWeight(.bold)
-                            .foregroundStyle(theme.textPrimary)
-                            .accessibilityAddTraits(.isHeader)
-                        Spacer()
-                    }
-                    Divider().background(theme.border)
-                }
+                DetailsCardHeader(title: LocalizationKeys.Result.calculationMethod.localized)
             }
 
             ForEach(Array(result.bracketSteps.enumerated()), id: \.offset) { index, step in
@@ -428,27 +388,15 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            revealRow(order: 19 + result.bracketSteps.count) {
-                VStack(spacing: theme.spacingS) {
-                    Divider().background(theme.border)
-                    HStack(spacing: theme.spacingXS) {
-                        Image(systemName: "info.circle.fill")
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.primary)
-                            .accessibilityHidden(true)
-                        Text(result.usedMinimumFee
-                             ? LocalizationKeys.Result.minimumFeeApplied.localized
-                             : LocalizationKeys.Result.bracketTotalApplied.localized)
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.textSecondary)
-                        Spacer()
+            if let note = result.minimumFeeNote {
+                revealRow(order: 19 + result.bracketSteps.count) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.border)
+                        ResultNote(text: note)
                     }
                 }
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular,
-                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     private func bracketStepRow(step: BracketBreakdownStep, index: Int, isLast: Bool) -> some View {
@@ -486,7 +434,7 @@ struct ConsumerDisputeResultSheet: View {
 
     // MARK: - Share Text
 
-    private var shareText: String {
+    var shareText: String {
         var lines: [String] = []
         let payer = result.paymentResponsibility.displayName
 
@@ -498,7 +446,9 @@ struct ConsumerDisputeResultSheet: View {
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear.displayName)")
         lines.append("\(LocalizationKeys.Input.agreementAmount.localized): \(LocalizationHelper.formatCurrency(result.agreementAmount))")
         lines.append("\(LocalizationKeys.ConsumerDispute.payerLabel.localized) \(payer)")
-        lines.append("\(LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized): \(LocalizationHelper.formatCurrency(result.governmentPayment))")
+        if hasGovernmentPayment {
+            lines.append("\(LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized): \(LocalizationHelper.formatCurrency(result.governmentPayment))")
+        }
         lines.append("")
 
         // Mirror the on-screen layout: two cards + disclaimer for the consumer-pays

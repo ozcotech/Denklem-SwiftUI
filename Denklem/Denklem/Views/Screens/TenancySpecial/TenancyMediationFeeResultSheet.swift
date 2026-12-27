@@ -20,7 +20,6 @@ struct TenancyMediationFeeResultSheet: View {
     let result: TenancyMediationFeeResult
 
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @Environment(\.dismiss) private var dismiss
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
@@ -121,8 +120,8 @@ struct TenancyMediationFeeResultSheet: View {
             lines.append("\(LocalizationKeys.RentSpecial.determination.localized): \(LocalizationHelper.formatCurrency(determinationInputAmount))")
         }
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear)")
-        if result.isMinimumApplied {
-            lines.append(LocalizationKeys.RentSpecial.mediationMinimumApplied.localized)
+        if let note = result.minimumFeeNote {
+            lines.append(note)
         }
 
         lines.append("")
@@ -146,7 +145,7 @@ struct TenancyMediationFeeResultSheet: View {
     // MARK: - Fee Breakdown Card
 
     private var feeBreakdownCard: some View {
-        VStack(spacing: theme.spacingM) {
+        DetailsCard {
             // Eviction Fee
             if let formattedEvictionFee = result.formattedEvictionFee {
                 detailRow(
@@ -166,28 +165,12 @@ struct TenancyMediationFeeResultSheet: View {
                 )
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Eviction info (if selected)
             if let evictionOriginalAmount = result.evictionOriginalAmount,
                let evictionInputAmount = result.evictionInputAmount {
@@ -228,26 +211,13 @@ struct TenancyMediationFeeResultSheet: View {
             )
 
             // Minimum Fee Applied indicator
-            if result.isMinimumApplied {
+            if let note = result.minimumFeeNote {
                 Divider()
                     .background(theme.outline.opacity(0.2))
 
-                HStack {
-                    Image(systemName: "info.circle.fill")
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.primary)
-                        .accessibilityHidden(true)
-
-                    Text(LocalizationKeys.RentSpecial.mediationMinimumApplied.localized)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-
-                    Spacer()
-                }
+                ResultNote(text: note)
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Legal Reference Card

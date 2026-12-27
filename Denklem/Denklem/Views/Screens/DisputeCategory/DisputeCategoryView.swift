@@ -8,8 +8,8 @@
 import SwiftUI
 
 // MARK: - Dispute Category View
-/// Displays dispute category selection (Monetary, Non-Monetary, Time, SMM)
-/// First screen after year selection in the calculation flow
+/// The home screen of the app: the calculations as small buttons and, within reach of the thumb right above the
+/// tab bar, the mediation fee as the main button. Time Calculation has its own tab.
 /// Uses Apple native Liquid Glass button styles
 @available(iOS 26.0, *)
 struct DisputeCategoryView: View {
@@ -20,14 +20,13 @@ struct DisputeCategoryView: View {
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     // MARK: - Initialization
     
     /// Set by the introduction's Start button: opens the mediation fee screen
     @Binding private var openMediationFee: Bool
 
-    init(selectedYear: TariffYear, openMediationFee: Binding<Bool> = .constant(false)) {
+    init(selectedYear: TariffYear = .current, openMediationFee: Binding<Bool> = .constant(false)) {
         _viewModel = StateObject(wrappedValue: DisputeCategoryViewModel(selectedYear: selectedYear))
         _openMediationFee = openMediationFee
     }
@@ -39,62 +38,53 @@ struct DisputeCategoryView: View {
         let _ = localeManager.refreshID
 
         GeometryReader { geometry in
+            // Photo and row heights follow the available height: the buttons fill the screen
+            let layout = DisputeCategoryLayout(
+                availableHeight: geometry.size.height, availableWidth: geometry.size.width, theme: theme
+            )
+
             ScrollView {
-                VStack(spacing: theme.spacingM) {
-                    Button {
-                        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                        viewModel.selectCategory(.mediationFee)
-                    } label: {
-                        VStack(spacing: 4) {
-                            Image(systemName: DisputeCategoryType.mediationFee.systemImage)
-                                .font(.system(size: 40, weight: .semibold))
-                                .foregroundStyle(theme.primary)
-                                .accessibilityHidden(true)
-                            Text(DisputeCategoryType.mediationFee.displayName)
-                                .font(theme.footnote)
-                                .fontWeight(.semibold)
-                                .foregroundStyle(theme.textPrimary)
-                            Text(LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized)
-                                .font(theme.caption2)
-                                .foregroundStyle(theme.textSecondary)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 76)
-                        .padding(.vertical, 14)
-                        .contentShape(Rectangle())
-                    }
-                    // Liquid Glass button style (clear when animated background is on)
-                    .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
-                    .buttonBorderShape(.roundedRectangle(radius: theme.cornerRadiusXXL))
-                    .shadow(color: theme.primary.opacity(0.25), radius: 6)
-                    .padding(.bottom, theme.spacingS)
-                    .accessibilityElement(children: .combine)
-                    .accessibilityLabel(DisputeCategoryType.mediationFee.displayName)
-                    .accessibilityHint(LocalizationKeys.Accessibility.mediationFeeButtonHint.localized)
+                VStack(spacing: layout.sectionSpacing) {
+                    // The header photo lies behind this space
+                    Color.clear
+                        .frame(height: layout.headerHeight)
 
                     DisputeSectionCard(
-                        title: viewModel.specialCalculationsTitle,
-                        categories: viewModel.specialCalculations,
-                        shortcutCategories: viewModel.shortcutCalculations,
-                        cardColor: theme.cardSpecial,
+                        categories: viewModel.calculationCategories,
+                        layout: layout,
                         onCategoryTap: viewModel.selectCategory
                     )
 
+                    // The texts come from here, so they follow language changes
+                    MediationFeeCard(
+                        title: DisputeCategoryType.mediationFee.displayName,
+                        subtitle: LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized,
+                        accessibilityHint: LocalizationKeys.Accessibility.mediationFeeButtonHint.localized,
+                        layout: layout
+                    ) {
+                        viewModel.selectCategory(.mediationFee)
+                    }
                 }
                 .padding(.horizontal, theme.spacingM)
-                .padding(.top, -theme.spacingS)
-                .padding(.bottom, theme.spacingXXL)
-                .frame(minHeight: geometry.size.height)
+                .padding(.top, layout.topPadding)
+                .padding(.bottom, layout.bottomPadding)
+                .frame(minHeight: geometry.size.height, alignment: .top)
+            }
+            // Handshake photo behind the status bar and the title; stays in place
+            .background(alignment: .top) {
+                CalculationsHeaderPhoto(
+                    height: geometry.safeAreaInsets.top + layout.topPadding + layout.headerHeight
+                )
+                .ignoresSafeArea()
             }
         }
+        .tabBarGrass()
         .animatedBackground()
-        // Navigation bar title for Tools screen ("Hesaplama Araçları" / "Calculation Tools")
-        .navigationTitle(LocalizationKeys.Tools.title.localized)
+        // The tab says "Home", the screen carries the name of the app
+        .navigationTitle(LocalizationKeys.AppInfo.name.localized)
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(isPresented: $viewModel.navigateToDisputeType) {
             MediationFeeView(selectedYear: viewModel.selectedYear)
-        }
-        .sheet(isPresented: $viewModel.navigateToTimeCalculation) {
-            TimeCalculationSheet()
         }
         .navigationDestination(isPresented: $viewModel.navigateToSMMCalculation) {
             SMMCalculationView()
@@ -106,22 +96,14 @@ struct DisputeCategoryView: View {
         .navigationDestination(isPresented: $viewModel.navigateToTenancySpecial) {
             TenancySelectionView(selectedYear: viewModel.selectedYear)
         }
-        .sheet(isPresented: $viewModel.showSerialDisputesSheet) {
-            SerialDisputesSheet(selectedYear: viewModel.selectedYear)
+        .navigationDestination(isPresented: $viewModel.navigateToSerialDisputes) {
+            SerialDisputesView(selectedYear: viewModel.selectedYear)
         }
-        .sheet(isPresented: $viewModel.showReinstatementSheet) {
-            ReinstatementSheet(selectedYear: viewModel.selectedYear)
+        .navigationDestination(isPresented: $viewModel.navigateToReinstatement) {
+            ReinstatementView(selectedYear: viewModel.selectedYear)
         }
         .navigationDestination(isPresented: $viewModel.navigateToConsumerDispute) {
             ConsumerDisputeView(selectedYear: viewModel.selectedYear)
-        }
-        .alert(
-            LocalizationKeys.General.comingSoonTitle.localized,
-            isPresented: $viewModel.showComingSoonAlert
-        ) {
-            Button(LocalizationKeys.General.close.localized, role: .cancel) { }
-        } message: {
-            Text(LocalizationKeys.General.comingSoonMessage.localized)
         }
         .onChange(of: openMediationFee, initial: true) { _, open in
             guard open else { return }

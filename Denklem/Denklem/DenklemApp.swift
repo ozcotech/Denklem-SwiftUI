@@ -43,6 +43,9 @@ struct DenklemApp: App {
                 .environment(\.locale, localeManager.currentLocale)
                 .environment(\.isAnimatedBackground, isAnimatedBackground)
                 .preferredColorScheme(themeManager.colorScheme)
+                // Soft fade under the navigation bar on every screen when content scrolls up
+                // (the automatic style drew a hard edge with a line); set once for the whole app
+                .scrollEdgeEffectStyle(.soft, for: .top)
                 .onChange(of: systemColorScheme) { _, newColorScheme in
                     themeManager.applySystemTheme(newColorScheme)
                 }

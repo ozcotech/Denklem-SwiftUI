@@ -59,4 +59,89 @@ final class DenklemTests: XCTestCase {
         XCTAssertFalse(OnboardingViewModel.shouldShow(seenVersion: AppConstants.Onboarding.version))
     }
 
+    /// The home screen fits every iPhone without scrolling, and its buttons grow with the screen
+    func testDisputeCategoryLayout_fitsEveryIPhone() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("DisputeCategoryLayout requires iOS 26") }
+        // Available sizes measured on simulators: iPhone SE, Duo (folded), 14, 17 / 18 Pro, Air
+        let sizes: [CGSize] = [(375, 510), (382, 562), (390, 660), (402, 675), (420, 707)].map { CGSize(width: $0.0, height: $0.1) }
+        var previous: DisputeCategoryLayout?
+        for (availableWidth, availableHeight) in sizes.map({ ($0.width, $0.height) }) {
+            let layout = DisputeCategoryLayout(availableHeight: availableHeight, availableWidth: availableWidth, theme: LightTheme())
+            XCTAssertLessThanOrEqual(layout.totalHeight, availableHeight + 0.001, "fits in \(availableHeight) pt")
+            XCTAssertGreaterThanOrEqual(layout.rowHeight, DisputeCategoryLayout.minRowHeight)
+            XCTAssertTrue(DisputeCategoryLayout.headerHeightRange.contains(layout.headerHeight))
+            // Title and subtitle of the Mediation Fee button fit into its height
+            let mainText = (layout.cardTitleFontSize + layout.cardSubtitleFontSize) * DisputeCategoryLayout.lineHeightFactor + 2
+            XCTAssertLessThan(mainText, DisputeCategoryLayout.mainButtonHeight - 8, "main button fits in \(availableHeight) pt")
+            // Icon and two title lines fit inside the button (glass padding excluded)…
+            let inner = layout.rowHeight - DisputeCategoryLayout.glassVerticalPadding
+            XCTAssertLessThanOrEqual(layout.buttonContentHeight, inner + 0.001, "button content fits in \(availableHeight) pt")
+            // …without empty bands: at most 20 pt of air above and below a two-line title
+            XCTAssertLessThanOrEqual((inner - layout.buttonContentHeight) / 2, 20, "no empty bands in \(availableHeight) pt")
+            XCTAssertTrue(DisputeCategoryLayout.titleFontRange.contains(layout.titleFontSize))
+            XCTAssertTrue(DisputeCategoryLayout.iconSizeRange.contains(layout.iconSize))
+            if let previous {
+                XCTAssertGreaterThanOrEqual(layout.rowHeight, previous.rowHeight, "rows grow with the screen")
+                XCTAssertGreaterThanOrEqual(layout.titleFontSize, previous.titleFontSize, "text grows with the rows")
+                XCTAssertGreaterThanOrEqual(layout.iconSize, previous.iconSize, "icons grow with the rows")
+            }
+            previous = layout
+        }
+        // iPhone SE keeps today's text size; the largest phones get the largest
+        XCTAssertEqual(DisputeCategoryLayout(availableHeight: 510, availableWidth: 375, theme: LightTheme()).titleFontSize, 13)
+        XCTAssertEqual(DisputeCategoryLayout(availableHeight: 707, availableWidth: 420, theme: LightTheme()).titleFontSize, 17)
+        // The icons have their full size from iPhone 14 on
+        XCTAssertEqual(DisputeCategoryLayout(availableHeight: 660, availableWidth: 390, theme: LightTheme()).iconSize, 52)
+    }
+
+    /// No word of a title breaks or shrinks next to the icon, in any language on any iPhone
+    @MainActor
+    func testHomeScreenTitlesFit() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("DisputeCategoryLayout requires iOS 26") }
+        let languageBefore = LocaleManager.shared.currentLanguage
+        defer { LocaleManager.shared.setLanguage(languageBefore) }
+        // iPhone SE, 13 mini, Duo (folded), 14, 17 / 18 Pro, Air, Pro Max
+        for (width, height): (CGFloat, CGFloat) in [(375, 510), (375, 628), (382, 562), (390, 660), (402, 675), (420, 707), (440, 750)] {
+            let layout = DisputeCategoryLayout(availableHeight: height, availableWidth: width, theme: LightTheme())
+            for language in SupportedLanguage.allCases {
+                LocaleManager.shared.setLanguage(language)
+                for category in DisputeCategoryViewModel.calculationCategories {
+                    for word in category.displayName.split(whereSeparator: \.isWhitespace) {
+                        XCTAssertLessThanOrEqual(
+                            DisputeCategoryLayout.wordWidth(String(word), titleFontSize: layout.titleFontSize), layout.titleWidth,
+                            "\(word) in \(width) × \(height)"
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    /// Every small button of the home screen has an icon, the grid is full, and the mediation fee is not among them
+    @MainActor
+    func testHomeScreenButtons() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("DisputeCategoryViewModel requires iOS 26") }
+        let categories = DisputeCategoryViewModel.calculationCategories
+        XCTAssertEqual(categories.count, 2 * DisputeCategoryLayout.rowCount)
+        XCTAssertEqual(Set(categories).count, categories.count)
+        XCTAssertFalse(categories.contains(.mediationFee))
+        for category in categories {
+            XCTAssertNotNil(category.cardImageName.flatMap { UIImage(named: $0) }, "\(category)")
+        }
+    }
+
+    /// Every tab has its two icons and a title in all languages
+    func testTabs() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("TabItem requires iOS 26") }
+        XCTAssertEqual(TabItem.allCases, [.home, .time, .legislation, .settings])
+        for tab in TabItem.allCases {
+            for isSelected in [true, false] {
+                XCTAssertNotNil(UIImage(named: tab.imageName(isSelected: isSelected)), "\(tab)")
+            }
+            for language in SupportedLanguage.allCases {
+                XCTAssertFalse(tab.title(currentLanguage: language).isEmpty, "\(tab)")
+            }
+        }
+    }
+
 }

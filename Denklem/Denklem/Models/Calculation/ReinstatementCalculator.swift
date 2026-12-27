@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: - Reinstatement Calculator
 /// Calculator for reinstatement (işe iade) mediation fee calculation
-/// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
+/// Legal basis: Labor Courts Law Art. 3/13, Labor Law Art. 20-2, Art. 21/7
 struct ReinstatementCalculator {
 
     // MARK: - Main Calculation Method
@@ -31,7 +31,7 @@ struct ReinstatementCalculator {
 
     // MARK: - Agreement Case Calculation
 
-    /// Calculate fee for agreement case (İş Mahkemeleri Kanunu m.3/13-2)
+    /// Calculate fee for agreement case (İş Mahkemeleri Kanunu m.3/13)
     /// Uses bracket calculation (Tariff Part 2)
     private static func calculateAgreedCase(
         input: ReinstatementInput,
@@ -228,8 +228,8 @@ extension ReinstatementCalculator {
             tariffYear: .year2025,
             partyCount: 2
         )
-        // Fixed fee 1,600 TL × 2 = 3,200 TL
-        let expected3 = 3_200.0
+        // Fixed fee 1,570 TL × 2 = 3,140 TL
+        let expected3 = 3_140.0
         results.append(("2025 No Agreement 2 parties", abs(test3.totalFee - expected3) < 1))
 
         return results

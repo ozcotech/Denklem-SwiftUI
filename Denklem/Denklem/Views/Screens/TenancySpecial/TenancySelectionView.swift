@@ -14,9 +14,9 @@ enum TenancySelectionFocusedField: Hashable {
 }
 
 // MARK: - Tenancy Selection View
-/// Unified screen for tenancy fee calculation with segmented picker
-/// Combines attorney fee and mediation fee calculation in a single view
-/// Segmented picker switches between Attorney Fee / Mediation Fee modes
+/// Screen for the attorney or mediation fee of tenancy disputes: one card with the questions, the
+/// Calculate button and the fee below it. A tap on the fee opens the details.
+/// Eviction and determination of the rent can be chosen together, each has its own amount.
 @available(iOS 26.0, *)
 struct TenancySelectionView: View {
 
@@ -25,10 +25,7 @@ struct TenancySelectionView: View {
     @StateObject private var viewModel: TenancySelectionViewModel
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
-    @Environment(\.dismiss) private var dismiss
 
-    // MARK: - Focus State
     @FocusState private var focusedField: TenancySelectionFocusedField?
 
     // MARK: - Initialization
@@ -43,69 +40,61 @@ struct TenancySelectionView: View {
         // Observe language changes to trigger view refresh
         let _ = localeManager.refreshID
 
-        ZStack {
-            // Content
-            ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(spacing: theme.spacingL) {
-                        // Year Picker
-                        yearPickerSection
+        FormScreen(focus: $focusedField, onEditingBegan: {
+            viewModel.attorneyCalculationResult = nil
+            viewModel.mediationCalculationResult = nil
+        }) { proxy in
+            formCard
 
-                        // Segmented Picker
-                        feeModePicker
+            if let errorMessage = viewModel.errorMessage {
+                ErrorBannerView(message: errorMessage)
+            }
 
-                        // Eviction Checkbox + Input
-                        evictionSection
-
-                        // Determination Checkbox + Input
-                        determinationSection
-
-                        // Error Message
-                        if let errorMessage = viewModel.errorMessage {
-                            errorMessageView(errorMessage)
-                        }
-
-                        // Calculate Button
-                        calculateButton
-                            .id("calculateButton")
-                    }
-                    .padding(.horizontal, theme.spacingM)
-                    .padding(.top, theme.spacingS)
-                    .padding(.bottom, theme.spacingXXL)
+            FormCalculateButton(
+                isCalculating: viewModel.isCalculating,
+                isEnabled: viewModel.isCalculateButtonEnabled
+            ) {
+                focusedField = nil
+                viewModel.calculate()
+                if viewModel.hasResult {
+                    proxy.revealFeeResult()
                 }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: focusedField) { _, newValue in
-                    guard let field = newValue else { return }
-                    withAnimation(.easeInOut(duration: 0.25)) {
-                        proxy.scrollTo(field, anchor: .center)
-                    }
+            } onIncomplete: {
+                focusedField = nil
+                viewModel.markMissingAnswers()
+                FormMissingMark.announce(missingLabels)
+            }
+            .id("calculate")
+
+            if viewModel.hasResult {
+                FormResultCard(fees: viewModel.inlineFees) {
+                    viewModel.showResult = true
                 }
-                .onChange(of: viewModel.isEvictionSelected) { _, isSelected in
-                    if isSelected {
-                        withAnimation(.easeInOut(duration: 0.3)) {
-                            proxy.scrollTo(TenancySelectionFocusedField.evictionAmount, anchor: .center)
-                        }
-                    }
-                }
+                .id("feeResult")
+                .glassAppear()
             }
         }
-        .onTapGesture {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-        }
-        .animatedBackground()
+        .animation(.glassAppear, value: viewModel.isEvictionSelected)
+        .animation(.glassAppear, value: viewModel.isDeterminationSelected)
+        .animation(.glassAppear, value: viewModel.hasResult)
+        // One fee or two on the result card
+        .animation(.glassAppear, value: viewModel.selectedFeeMode)
+        .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $viewModel.showAttorneyResultSheet, onDismiss: {
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                yearMenu
+            }
+        }
+        .tabBarGrass()
+        .animatedBackground()
+        .sheet(isPresented: $viewModel.showResult, onDismiss: {
             focusedField = nil
         }) {
             if let result = viewModel.attorneyCalculationResult {
                 TenancyAttorneyFeeResultSheet(result: result)
-            }
-        }
-        .sheet(isPresented: $viewModel.showMediationResultSheet, onDismiss: {
-            focusedField = nil
-        }) {
-            if let result = viewModel.mediationCalculationResult {
+            } else if let result = viewModel.mediationCalculationResult {
                 TenancyMediationFeeResultSheet(result: result)
             }
         }
@@ -114,25 +103,21 @@ struct TenancySelectionView: View {
                 AccessibilityNotification.Announcement(msg).post()
             }
         }
-        .onDisappear {
-            focusedField = nil
-        }
     }
 
-    // MARK: - Year Picker Section
+    // MARK: - Year
 
-    /// Attorney fee mode uses the attorney fee tariff years (2025–2027),
-    /// mediation fee mode uses the mediation tariff years
+    /// The attorney fee and the mediation fee have tariffs of their own, with different years
     @ViewBuilder
-    private var yearPickerSection: some View {
+    private var yearMenu: some View {
         if viewModel.isAttorneyFeeMode {
-            YearPickerSection(
+            YearToolbarMenu(
                 availableYears: viewModel.availableAttorneyYears,
                 selectedYear: viewModel.selectedAttorneyYear,
                 onYearSelected: { viewModel.selectedAttorneyYear = $0 }
             )
         } else {
-            YearPickerSection(
+            YearToolbarMenu(
                 availableYears: viewModel.availableYears,
                 selectedYear: viewModel.selectedYear,
                 onYearSelected: { viewModel.selectedYear = $0 }
@@ -140,151 +125,78 @@ struct TenancySelectionView: View {
         }
     }
 
-    // MARK: - Fee Mode Segmented Picker
+    // MARK: - Missing Answers
 
-    private var feeModePicker: some View {
-        // Uses CommonSegmentedPicker with required enum selection.
-        CommonSegmentedPicker(
-            selection: .required($viewModel.selectedFeeMode),
-            options: [
-                TenancyCalculationConstants.TenancyFeeMode.attorneyFee,
-                TenancyCalculationConstants.TenancyFeeMode.mediationFee
-            ],
-            accessibilityLabel: LocalizationKeys.RentSpecial.selectionScreenTitle.localized
-        ) { mode in
-            Text(mode == .attorneyFee
-                 ? LocalizationKeys.RentSpecial.pickerAttorneyFee.localized
-                 : LocalizationKeys.RentSpecial.pickerMediationFee.localized)
-        }
-        .onChange(of: viewModel.selectedFeeMode) { _, newValue in
-            viewModel.switchFeeMode(newValue)
-        }
+    private func missingMark(_ isMissing: Bool) -> FormMissingMark? {
+        isMissing ? FormMissingMark(attempts: viewModel.incompleteAttempts) : nil
     }
 
-    // MARK: - Eviction Section
+    private var missingLabels: [String] {
+        [
+            viewModel.isSelectionMissing ? LocalizationKeys.RentSpecial.selectAtLeastOne.localized : nil,
+            viewModel.isEvictionAmountMissing ? LocalizationKeys.RentSpecial.evictionAmountLabel.localized : nil,
+            viewModel.isDeterminationAmountMissing ? LocalizationKeys.RentSpecial.determinationAmountLabel.localized : nil
+        ].compactMap { $0 }
+    }
 
-    private var evictionSection: some View {
-        VStack(spacing: theme.spacingS) {
-            // Checkbox
-            tenancyTypeCheckbox(
-                type: .eviction,
-                isSelected: viewModel.isEvictionSelected,
-                action: { viewModel.toggleEviction() }
-            )
+    // MARK: - Form
 
-            // Conditional Input
-            if viewModel.isEvictionSelected {
-                InputField(
-                    LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
-                    text: $viewModel.evictionAmountText,
-                    focus: $focusedField,
-                    equals: .evictionAmount,
-                    accessibilityLabel: LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
-                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
-                )
-                .id(TenancySelectionFocusedField.evictionAmount)
-                .onChange(of: viewModel.evictionAmountText) { _, newValue in
-                    var value = newValue
-                    viewModel.formatAmountInput(&value)
-                    viewModel.evictionAmountText = value
+    private var formCard: some View {
+        FormCard {
+            FormRow(label: LocalizationKeys.RentSpecial.selectionScreenTitle.localized, isFirst: true) {
+                FormSegmentedControl(selection: $viewModel.selectedFeeMode,
+                                     options: [.attorneyFee, .mediationFee]) { mode in
+                    mode == .attorneyFee
+                        ? LocalizationKeys.RentSpecial.pickerAttorneyFee.localized
+                        : LocalizationKeys.RentSpecial.pickerMediationFee.localized
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+
+            FormRow(label: LocalizationKeys.RentSpecial.selectAtLeastOne.localized,
+                    missingMark: missingMark(viewModel.isSelectionMissing)) {
+                VStack(spacing: theme.spacingM) {
+                    claimRow(.eviction,
+                             amountLabel: LocalizationKeys.RentSpecial.evictionAmountLabel.localized,
+                             isChecked: viewModel.isEvictionSelected,
+                             text: $viewModel.evictionAmountText,
+                             field: .evictionAmount,
+                             isMissing: viewModel.isEvictionAmountMissing,
+                             onToggle: viewModel.toggleEviction)
+
+                    claimRow(.determination,
+                             amountLabel: LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
+                             isChecked: viewModel.isDeterminationSelected,
+                             text: $viewModel.determinationAmountText,
+                             field: .determinationAmount,
+                             isMissing: viewModel.isDeterminationAmountMissing,
+                             onToggle: viewModel.toggleDetermination)
+                }
             }
         }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isEvictionSelected)
     }
 
-    // MARK: - Determination Section
-
-    private var determinationSection: some View {
-        VStack(spacing: theme.spacingS) {
-            // Checkbox
-            tenancyTypeCheckbox(
-                type: .determination,
-                isSelected: viewModel.isDeterminationSelected,
-                action: { viewModel.toggleDetermination() }
-            )
-
-            // Conditional Input
-            if viewModel.isDeterminationSelected {
-                InputField(
-                    LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
-                    text: $viewModel.determinationAmountText,
-                    focus: $focusedField,
-                    equals: .determinationAmount,
-                    accessibilityLabel: LocalizationKeys.RentSpecial.determinationAmountLabel.localized,
-                    accessibilityHint: LocalizationKeys.Accessibility.amountFieldHint.localized
-                )
-                .id(TenancySelectionFocusedField.determinationAmount)
-                .onChange(of: viewModel.determinationAmountText) { _, newValue in
-                    var value = newValue
-                    viewModel.formatAmountInput(&value)
-                    viewModel.determinationAmountText = value
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
-        .animation(.easeInOut(duration: 0.2), value: viewModel.isDeterminationSelected)
-    }
-
-    // MARK: - Checkbox Component
-
-    private func tenancyTypeCheckbox(
-        type: TenancyCalculationConstants.TenancyType,
-        isSelected: Bool,
-        action: @escaping () -> Void
+    /// A claim with its checkbox; the amount it is calculated from opens below it
+    private func claimRow(
+        _ type: TenancyCalculationConstants.TenancyType,
+        amountLabel: String,
+        isChecked: Bool,
+        text: Binding<String>,
+        field: TenancySelectionFocusedField,
+        isMissing: Bool,
+        onToggle: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
-            HStack(spacing: theme.spacingM) {
-                Image(systemName: isSelected ? "checkmark.square.fill" : "square")
-                    .font(theme.title3)
-                    .foregroundStyle(isSelected ? theme.success : theme.textSecondary)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: theme.spacingXS) {
-                    Text(type.displayName)
-                        .font(theme.body)
-                        .fontWeight(.medium)
-                        .foregroundStyle(theme.textPrimary)
-
-                    Text(type.inputDescription)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-                        .lineLimit(2, reservesSpace: true)
-                }
-
-                Spacer()
-            }
-            .padding(theme.spacingM)
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusM))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(type.displayName)
-        .accessibilityAddTraits(isSelected ? [.isSelected] : [])
-        .accessibilityRemoveTraits(isSelected ? [] : [.isSelected])
-        .accessibilityHint(LocalizationKeys.Accessibility.checkboxHint.localized)
-        .animation(.easeInOut(duration: 0.2), value: isSelected)
-    }
-
-    // MARK: - Error Message
-
-    private func errorMessageView(_ message: String) -> some View {
-        ErrorBannerView(message: message)
-    }
-
-    // MARK: - Calculate Button
-
-    private var calculateButton: some View {
-        CalculateButton(
-            buttonText: viewModel.calculateButtonText,
-            isCalculating: viewModel.isCalculating,
-            isEnabled: viewModel.isCalculateButtonEnabled
-        ) {
-            focusedField = nil
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                viewModel.calculate()
+        FormCheckRow(title: type.displayName, subtitle: amountLabel, isChecked: isChecked, onToggle: onToggle) {
+            FormAmountField(
+                text: text,
+                focus: $focusedField,
+                focusValue: field,
+                accessibilityLabel: amountLabel,
+                missingMark: missingMark(isMissing)
+            )
+            .onChange(of: text.wrappedValue) { oldValue, newValue in
+                var value = newValue
+                viewModel.formatAmountInput(&value, previous: oldValue)
+                text.wrappedValue = value
             }
         }
     }

@@ -9,7 +9,7 @@ import Foundation
 
 // MARK: - Reinstatement Constants
 /// Constants for reinstatement (işe iade) mediation fee calculation
-/// Legal basis: Labor Courts Law Art. 3/13-2, Labor Law Art. 20-2, Art. 21/7
+/// Legal basis: Labor Courts Law Art. 3/13, Labor Law Art. 20-2, Art. 21/7
 struct ReinstatementConstants {
     
     // MARK: - Tariff Year
@@ -56,16 +56,17 @@ struct ReinstatementConstants {
     // MARK: - Legal Reference Keys
     /// Localization keys for legal references (use with .localized)
     struct LegalReferenceKeys {
-        // Agreement case - Labor Courts Law Art. 3/13-2
+        // Agreement case - Labor Courts Law Art. 3/13
         static let agreementArticle = LocalizationKeys.Reinstatement.legalAgreementArticle
         
-        // No agreement case - Labor Law Art. 20-2
+        // No agreement case - Labor Courts Law Art. 3/14
         static let noAgreementArticle = LocalizationKeys.Reinstatement.legalNoAgreementArticle
         
         // Additional reference - Labor Law Art. 21/7
         
-        // Tariff section - Tariff Second Part
+        // Tariff section - Second Part with an agreement, First Part without
         static let tariffSection = LocalizationKeys.Reinstatement.tariffSection
+        static let tariffSectionNoAgreement = LocalizationKeys.Reinstatement.tariffSectionNoAgreement
     }
     
     // MARK: - Currency Settings
@@ -93,10 +94,11 @@ extension ReinstatementConstants {
         }
     }
     
-    /// Returns localized tariff section reference
+    /// Returns localized tariff section reference based on agreement status
+    /// - Parameter isAgreed: Whether parties reached agreement
     /// - Returns: Localized tariff section string
-    static func getTariffSectionReference() -> String {
-        return LegalReferenceKeys.tariffSection.localized
+    static func getTariffSectionReference(isAgreed: Bool) -> String {
+        return (isAgreed ? LegalReferenceKeys.tariffSection : LegalReferenceKeys.tariffSectionNoAgreement).localized
     }
     
     /// Validates if year is supported for reinstatement calculation

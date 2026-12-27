@@ -66,6 +66,24 @@ private struct AnimatedBackgroundModifier: ViewModifier {
     }
 }
 
+// MARK: - Accent Color Modifier
+
+/// Color of menu choices and amounts.
+/// Light mode: the navy of the app (what is read is navy, what is tapped is blue). Dark mode: the normal text color. Navy text cannot
+/// be read on the dark cards, and a lighter blue beside the blue button looks like a second color.
+@available(iOS 26.0, *)
+private struct AccentColorModifier: ViewModifier {
+    @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
+
+    var isActive = true
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(!isActive ? theme.textSecondary
+                                : colorScheme == .light ? theme.primaryText : theme.textPrimary)
+    }
+}
+
 // MARK: - View Extension for Theme Injection
 
 @available(iOS 26.0, *)
@@ -75,6 +93,18 @@ extension View {
     func animatedBackground() -> some View {
         modifier(AnimatedBackgroundModifier())
     }
+
+    /// A calculated amount: navy in light mode, the normal text color in dark mode.
+    func accentText() -> some View {
+        modifier(AccentColorModifier())
+    }
+
+    /// Text or chevron of a dropdown menu, in the same color as the amounts.
+    /// `isChosen` false (nothing chosen yet): the secondary text color.
+    func menuText(isChosen: Bool = true) -> some View {
+        modifier(AccentColorModifier(isActive: isChosen))
+    }
+
     /// Injects theme into the view hierarchy
     /// - Parameter theme: The theme to inject
     /// - Returns: View with theme injected

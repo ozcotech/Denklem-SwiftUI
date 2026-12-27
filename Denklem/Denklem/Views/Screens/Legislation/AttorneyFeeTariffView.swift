@@ -100,7 +100,7 @@ struct AttorneyFeeTariffView: View {
 
             Text("legislation.tariff.effectiveDate".localized(content.effectiveDate))
                 .font(theme.caption)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(theme.spacingM)
@@ -188,7 +188,7 @@ struct AttorneyFeeTariffView: View {
                         HighlightedText(text: bracket.rate, blockID: AttorneyFeeBlockID.bracketRate(index))
                             .font(theme.caption)
                             .fontWeight(.semibold)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                             .frame(width: 50, alignment: .trailing)
                     }
                     .textSelection(.enabled)
@@ -292,7 +292,7 @@ private struct AttorneyFeeItemRow: View {
                 Text(item.number)
                     .font(theme.caption2)
                     .fontWeight(.bold)
-                    .foregroundStyle(theme.primary)
+                    .foregroundStyle(theme.primaryText)
                     .frame(width: 38, alignment: .leading)
             }
 
@@ -307,7 +307,7 @@ private struct AttorneyFeeItemRow: View {
             HighlightedText(text: item.amount, blockID: AttorneyFeeBlockID.itemAmount(sectionIndex, itemIndex))
                 .font(theme.caption)
                 .fontWeight(.semibold)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minWidth: 70, alignment: .trailing)

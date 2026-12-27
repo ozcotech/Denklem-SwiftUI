@@ -363,7 +363,7 @@ struct DocumentCollapsibleRow<Header: View, Content: View>: View {
         }
         .font(theme.caption2)
         .fontWeight(.semibold)
-        .foregroundStyle(theme.primary)
+        .foregroundStyle(theme.primaryText)
         .padding(.horizontal, 6)
         .padding(.vertical, 2)
         .background(Capsule().fill(theme.primary.opacity(0.1)))
@@ -399,7 +399,7 @@ struct DocumentArticleRow: View {
             Text("Madde \(number)")
                 .font(theme.caption)
                 .fontWeight(.bold)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
                 .frame(minWidth: 65, alignment: .leading)
 
             HighlightedText(text: title, blockID: DocumentBlockID.articleTitle(index))
@@ -415,7 +415,7 @@ struct DocumentArticleRow: View {
                         Text("(\(pIndex + 1))")
                             .font(theme.caption)
                             .fontWeight(.semibold)
-                            .foregroundStyle(theme.primary)
+                            .foregroundStyle(theme.primaryText)
                             .frame(width: 24, alignment: .leading)
 
                         SelectableText(
@@ -456,7 +456,7 @@ struct DocumentArticleRow: View {
                 )
                 .font(theme.caption)
                 .fontWeight(.medium)
-                .foregroundStyle(theme.primary)
+                .foregroundStyle(theme.primaryText)
                 .contentTransition(.symbolEffect(.replace))
                 .contentShape(Rectangle())
             }
@@ -520,7 +520,7 @@ struct DocumentSearchNavigator: View {
             Image(systemName: systemImage)
                 .font(theme.body)
                 .fontWeight(.semibold)
-                .foregroundStyle(total > 1 ? theme.primary : theme.textTertiary)
+                .foregroundStyle(total > 1 ? theme.primaryText : theme.textTertiary)
                 .frame(width: 40, height: 40)
                 .contentShape(Rectangle())
         }

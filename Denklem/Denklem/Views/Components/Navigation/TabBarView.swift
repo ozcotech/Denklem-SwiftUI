@@ -10,8 +10,10 @@ import SwiftUI
 // MARK: - Tab Items
 /// Enum representing available tabs in the app
 enum TabItem: String, CaseIterable, Identifiable, Hashable {
+    /// The calculations: the app has no separate start screen
     case home
-    case tools
+    /// End dates of a mediation: a calculation of its own, not a fee, needed for every file
+    case time
     case legislation
     case settings
 
@@ -22,8 +24,8 @@ enum TabItem: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .home:
             return NSLocalizedString(LocalizationKeys.TabBar.home, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Home tab")
-        case .tools:
-            return NSLocalizedString(LocalizationKeys.TabBar.tools, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Tools tab")
+        case .time:
+            return NSLocalizedString(LocalizationKeys.TabBar.time, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Time tab")
         case .legislation:
             return NSLocalizedString(LocalizationKeys.TabBar.legislation, tableName: nil, bundle: Bundle.localizedBundle, value: "", comment: "Legislation tab")
         case .settings:
@@ -31,18 +33,21 @@ enum TabItem: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// SF Symbol name for the tab icon (filled variant for iOS 26 Liquid Glass consistency)
-    var systemImage: String {
+    /// Clay icon of the tab (DenklemTabIcons.xcassets): gray, the selected tab in color.
+    /// The catalog also keeps a calculator, "tab-calculate", that no tab uses at the moment.
+    func imageName(isSelected: Bool) -> String {
+        let name: String
         switch self {
         case .home:
-            return "house.fill"
-        case .tools:
-            return "plus.forwardslash.minus"
+            name = "tab-home"
+        case .time:
+            name = "tab-time"
         case .legislation:
-            return "books.vertical.fill"
+            name = "tab-legislation"
         case .settings:
-            return "gear.circle.fill"
+            name = "tab-settings"
         }
+        return isSelected ? "\(name)-on" : name
     }
 
     /// Accessibility label for the tab
@@ -60,24 +65,23 @@ struct TabBarView: View {
 
     @StateObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.scenePhase) private var scenePhase
 
-    /// Tracks whether the user has opened the app before
-    @AppStorage(AppConstants.UserDefaultsKeys.hasSeenOnboarding) private var hasSeenOnboarding: Bool = false
-
-    /// Introduction version already seen (0 = never); independent of hasSeenOnboarding
+    /// Introduction version already seen (0 = never)
     @AppStorage(AppConstants.UserDefaultsKeys.onboardingVersionSeen) private var onboardingVersionSeen: Int = 0
 
     /// Shows the introduction: once per AppConstants.Onboarding.version, or on request from Settings
     @State private var showOnboarding = false
 
-    /// Asks the Calculations tab to open the mediation fee screen
+    /// Asks the home screen to open the mediation fee screen
     @State private var openMediationFee = false
 
-    /// Currently selected tab — first launch: home, subsequent: tools
+    /// Currently selected tab
     @State private var selectedTab: TabItem = .home
 
-    /// Selected tariff year (passed from StartScreen or managed here)
-    @State private var selectedYear: TariffYear = .current
+    /// Day on the calendar of the Time tab
+    @State private var today = Calendar.current.component(.day, from: Date())
     
     // MARK: - Body
     
@@ -89,19 +93,21 @@ struct TabBarView: View {
             // MARK: - Home Tab
             Tab(value: .home) {
                 NavigationStack {
-                    StartScreenView()
+                    DisputeCategoryView(openMediationFee: $openMediationFee)
                 }
+                .tint(theme.primary)
             } label: {
-                Label(TabItem.home.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.home.systemImage)
+                tabLabel(.home)
             }
 
-            // MARK: - Tools Tab
-            Tab(value: .tools) {
+            // MARK: - Time Tab
+            Tab(value: .time) {
                 NavigationStack {
-                    DisputeCategoryView(selectedYear: selectedYear, openMediationFee: $openMediationFee)
+                    TimeCalculationView()
                 }
+                .tint(theme.primary)
             } label: {
-                Label(TabItem.tools.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.tools.systemImage)
+                tabLabel(.time)
             }
 
             // MARK: - Legislation Tab
@@ -109,8 +115,9 @@ struct TabBarView: View {
                 NavigationStack {
                     LegislationView()
                 }
+                .tint(theme.primary)
             } label: {
-                Label(TabItem.legislation.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.legislation.systemImage)
+                tabLabel(.legislation)
             }
 
             // MARK: - Settings Tab
@@ -118,16 +125,21 @@ struct TabBarView: View {
                 NavigationStack {
                     AboutView(onReplayOnboarding: { showOnboarding = true })
                 }
+                .tint(theme.primary)
             } label: {
-                Label(TabItem.settings.title(currentLanguage: localeManager.currentLanguage), systemImage: TabItem.settings.systemImage)
+                tabLabel(.settings)
             }
         }
-        .tint(theme.primary)
+        // Colors only the title of the selected tab: the contents set their own tint above
+        .tint(theme.tabSelected)
+        // A new day: at midnight, or while the app was in the background
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { updateToday() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            updateToday()
+        }
         .onAppear {
-            if hasSeenOnboarding {
-                selectedTab = .tools
-            }
-            hasSeenOnboarding = true
             showOnboarding = OnboardingViewModel.shouldShow(seenVersion: onboardingVersionSeen)
         }
         .fullScreenCover(isPresented: $showOnboarding) {
@@ -135,11 +147,30 @@ struct TabBarView: View {
         }
     }
 
+    /// Title and icon of a tab; the icon keeps its own colors (rendering mode "original" in the catalog)
+    private func tabLabel(_ tab: TabItem) -> some View {
+        Label {
+            Text(tab.title(currentLanguage: localeManager.currentLanguage))
+        } icon: {
+            let isSelected = selectedTab == tab
+            let name = tab.imageName(isSelected: isSelected)
+            if tab == .time {
+                TimeTabIcon.image(named: name, isSelected: isSelected, day: today, colorScheme: colorScheme)
+            } else {
+                Image(name)
+            }
+        }
+    }
+
+    private func updateToday() {
+        today = Calendar.current.component(.day, from: Date())
+    }
+
     /// Skip or Start: marks the introduction as seen and closes it, opening the mediation fee
     /// screen behind it while it slides away
     private func finishOnboarding() {
         onboardingVersionSeen = AppConstants.Onboarding.version
-        selectedTab = .tools
+        selectedTab = .home
         openMediationFee = true
         showOnboarding = false
     }

@@ -7,95 +7,43 @@
 
 import SwiftUI
 
-/// Reusable section that renders a 2-column category grid with full-width items.
+/// The 2-column button grid of the home screen. Sizes come from DisputeCategoryLayout.
 @available(iOS 26.0, *)
 struct DisputeSectionCard: View {
     @Environment(\.theme) private var theme
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
+    /// The button texts are read here, so this view must follow language changes itself
+    @ObservedObject private var localeManager = LocaleManager.shared
 
-    let title: String
     let categories: [DisputeCategoryType]
-    /// Extra shortcut row rendered below the grid. Independent from `categories` so a grid
-    /// slot can be repurposed (e.g. SMM → Consumer Dispute) without losing direct SMM/Time access.
-    /// Uses `capsuleSystemImage` so Time can show today's dynamic calendar icon.
-    let shortcutCategories: [DisputeCategoryType]
-    let cardColor: Color
+    let layout: DisputeCategoryLayout
     let onCategoryTap: (DisputeCategoryType) -> Void
 
-    /// Full-width category types
-    private static let fullWidthTypes: Set<DisputeCategoryType> = [.mediationFee]
-
-    /// Categories that go in the 2-column grid (excludes full-width items)
-    private var gridCategories: [DisputeCategoryType] {
-        categories.filter { !Self.fullWidthTypes.contains($0) }
-    }
-
-    /// Full-width categories (AI Chat, Mediation Fee)
-    private var fullWidthCategories: [DisputeCategoryType] {
-        categories.filter { Self.fullWidthTypes.contains($0) }
-    }
-
     var body: some View {
-        VStack(spacing: theme.spacingM) {
-            // 2-column grid — all categories as rectangle buttons
-            LazyVGrid(
-                columns: [
-                    GridItem(.flexible(), spacing: theme.spacingS),
-                    GridItem(.flexible(), spacing: theme.spacingS)
-                ],
-                spacing: theme.spacingM
-            ) {
-                ForEach(gridCategories) { category in
-                    RectangleButton(
-                        systemImage: category.systemImage,
-                        iconColor: theme.primary,
-                        text: category.displayName,
-                        textColor: theme.textPrimary,
-                        font: theme.footnote,
-                        cornerRadius: theme.cornerRadiusXXL,
-                        action: { onCategoryTap(category) }
-                    )
-                    .accessibilityHint(accessibilityHint(for: category))
-                }
-            }
+        // Observe language changes to trigger view refresh
+        let _ = localeManager.refreshID
 
-            // Additional shortcut row — same rectangle style as the grid
-            if !shortcutCategories.isEmpty {
-                HStack(spacing: theme.spacingS) {
-                    ForEach(shortcutCategories) { category in
-                        RectangleButton(
-                            systemImage: category.capsuleSystemImage,
-                            iconColor: theme.primary,
-                            text: category.displayName,
-                            textColor: theme.textPrimary,
-                            font: theme.footnote,
-                            cornerRadius: theme.cornerRadiusXXL,
-                            action: { onCategoryTap(category) }
-                        )
-                    }
-                }
-            }
-
-            ForEach(fullWidthCategories) { category in
-                Button {
-                    onCategoryTap(category)
-                } label: {
-                    VStack(spacing: 4) {
-                        Image(systemName: category.systemImage)
-                            .font(.system(size: 40, weight: .semibold))
-                            .foregroundStyle(category.iconColor)
-                            .accessibilityHidden(true)
-                        Text(category.displayName)
-                            .font(theme.footnote)
-                            .fontWeight(.semibold)
-                            .foregroundStyle(theme.textPrimary)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .contentShape(Rectangle())
-                }
-                // Liquid Glass button style (clear when animated background is on)
-                .buttonStyle(.glass(isAnimatedBackground ? .clear : .regular))
-                .buttonBorderShape(.roundedRectangle(radius: theme.cornerRadiusXXL))
+        LazyVGrid(
+            columns: [
+                GridItem(.flexible(), spacing: layout.rowSpacing),
+                GridItem(.flexible(), spacing: layout.rowSpacing)
+            ],
+            spacing: layout.rowSpacing
+        ) {
+            ForEach(categories) { category in
+                RectangleButton(
+                    category: category,
+                    text: category.displayName,
+                    subtitle: category.subtitle,
+                    textColor: theme.textPrimary,
+                    iconSize: layout.iconSize,
+                    iconSpacing: layout.iconSpacing,
+                    titleFontSize: layout.titleFontSize,
+                    subtitleFontSize: layout.subtitleFontSize,
+                    cornerRadius: DisputeCategoryLayout.cornerRadius,
+                    action: { onCategoryTap(category) }
+                )
+                .frame(height: layout.rowHeight)
+                .accessibilityHint(accessibilityHint(for: category))
             }
         }
     }

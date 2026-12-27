@@ -8,309 +8,245 @@
 import SwiftUI
 
 // MARK: - Time Calculation View
-/// Displays time calculation interface with date picker and results
-/// Uses Apple native Liquid Glass with GlassEffectContainer for optimal performance
+/// Screen for the end dates of a mediation: the day of the assignment and one card per time limit.
+/// Nothing to calculate by hand, the end dates follow the day. A tap on a card opens the details. Has its own tab.
 @available(iOS 26.0, *)
 struct TimeCalculationView: View {
-    
+
     // MARK: - Properties
-    
+
     @StateObject private var viewModel = TimeCalculationViewModel()
     @ObservedObject private var localeManager = LocaleManager.shared
     @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
+    @Environment(\.scenePhase) private var scenePhase
+
+    @State private var selectedLimit: TimeLimit?
 
     // MARK: - Body
 
     var body: some View {
-        VStack(spacing: theme.spacingL) {
-            // Graphical Date Picker (inline — full calendar visible)
-            DatePicker(
-                "",
-                selection: $viewModel.startDate,
-                displayedComponents: .date
-            )
-            .datePickerStyle(.graphical)
-            .tint(theme.primary)
-            .padding(.horizontal, theme.spacingM)
+        // Observe language changes to trigger view refresh
+        let _ = localeManager.refreshID
 
-            // Calculate Button
-            CalculateButton(
-                buttonText: LocalizationKeys.General.calculate.localized,
-                isCalculating: viewModel.isLoading,
-                isEnabled: !viewModel.isLoading
-            ) {
-                viewModel.calculate()
+        ScrollView {
+            VStack(spacing: theme.spacingM) {
+                FormCard {
+                    FormRow(label: LocalizationKeys.Input.assignmentDate.localized, isFirst: true) {
+                        FormDateField(
+                            date: $viewModel.startDate,
+                            range: viewModel.dateRange,
+                            label: LocalizationKeys.Input.assignmentDate.localized
+                        )
+                    }
+                }
+
+                if let errorMessage = viewModel.errorMessage {
+                    ErrorBannerView(message: errorMessage)
+                }
+
+                ForEach(viewModel.limits) { limit in
+                    TimeLimitCard(limit: limit, today: viewModel.today) {
+                        selectedLimit = limit
+                    }
+                }
             }
             .padding(.horizontal, theme.spacingM)
-
-            Spacer()
+            .padding(.top, theme.spacingS)
+            .padding(.bottom, theme.spacingXXL)
         }
-        .padding(.top, theme.spacingM)
         .navigationTitle(LocalizationKeys.ScreenTitle.timeCalculation.localized)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // The way back from a far date
+            if !viewModel.isStartToday {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(LocalizationKeys.TimeCalculation.today.localized) {
+                        viewModel.selectToday()
+                    }
+                    .font(theme.callout)
+                    .tint(theme.textPrimary)
+                }
+            }
+        }
+        .tabBarGrass()
         .animatedBackground()
-        .sheet(isPresented: $viewModel.showResults) {
-            ResultsSheet(viewModel: viewModel)
+        .sheet(item: $selectedLimit) { limit in
+            TimeLimitSheet(limit: limit, today: viewModel.today)
         }
-        .id(localeManager.refreshID)
+        // The days that are left change at midnight and while the app was in the background
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { viewModel.updateToday() }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
+            viewModel.updateToday()
+        }
     }
 }
 
-// MARK: - Results Sheet
-/// Bottom sheet displaying calculation results
+// MARK: - Time Limit Card
+/// One time limit: its dispute types, how much of it has passed, both end dates and the days that are left
 @available(iOS 26.0, *)
-struct ResultsSheet: View {
-    
-    @ObservedObject var viewModel: TimeCalculationViewModel
-
-    @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
+struct TimeLimitCard: View {
+    @Environment(\.theme) private var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
+    let limit: TimeLimit
+    let today: Date
+    let action: () -> Void
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: theme.spacingL) {
-                    // Results Header
-                    resultsHeader
-                    
-                    // Results Grid with GlassEffectContainer
-                    GlassEffectContainer(spacing: theme.spacingM) {
-                        LazyVStack(spacing: theme.spacingM) {
-                            ForEach(viewModel.results) { result in
-                                DisputeTypeResultCard(
-                                    result: result,
-                                    theme: theme
-                                )
-                            }
-                        }
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: theme.spacingS) {
+                        Text(limit.title)
+                            .font(theme.headline)
+                            .foregroundStyle(theme.textPrimary)
+                            .fixedSize()
+
+                        Spacer(minLength: 0)
+
+                        TimeLimitStatusLabel(status: limit.status(on: today))
+
+                        Image(systemName: "chevron.right")
+                            .font(theme.footnote)
+                            .fontWeight(.semibold)
+                            .accentText()
+                            .accessibilityHidden(true)
                     }
-                    
-                    Spacer()
-                        .frame(height: theme.spacingXXL)
+
+                    Text(limit.shortNames)
+                        .font(theme.footnote)
+                        .foregroundStyle(theme.textSecondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.horizontal, theme.spacingM)
-                .padding(.top, theme.spacingM)
-            }
-            .navigationTitle(LocalizationKeys.TimeCalculation.Result.processEndDates.localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .animatedBackground()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "checkmark")
-                            .font(theme.body)
-                            .foregroundStyle(theme.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(LocalizationKeys.General.done.localized)
+
+                TimeLimitBar(limit: limit, today: today)
+
+                HStack(alignment: .top, spacing: theme.spacingS) {
+                    endDate(LocalizationKeys.TimeCalculation.Result.deadline.localized, limit.deadline, .leading)
+                    Spacer(minLength: 0)
+                    endDate(LocalizationKeys.TimeCalculation.Result.extendedDeadline.localized, limit.extendedDeadline, .trailing)
                 }
             }
+            .padding(.horizontal, theme.spacingM)
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
         }
-        .presentationBackground(.clear) // Transparent sheet background
-        .presentationBackgroundInteraction(.enabled) // Allow interaction through glass
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
-    }
-    
-    // MARK: - Results Header
-    
-    private var resultsHeader: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: theme.spacingXS) {
-                Text(LocalizationKeys.Input.assignmentDate.localized)
-                    .font(theme.caption)
-                    .foregroundStyle(theme.textSecondary)
-
-                Text(LocalizationHelper.formatDate(viewModel.startDate))
-                    .font(theme.headline)
-                    .foregroundStyle(theme.textPrimary)
-            }
-
-            Spacer()
-
-            Image(systemName: "clock.badge.checkmark.fill")
-                .font(theme.largeTitle)
-                .foregroundStyle(theme.primary)
-                .accessibilityHidden(true)
-        }
-        .padding(theme.spacingM)
-        .glassEffect(isAnimatedBackground ? .clear.interactive() : .regular.interactive())
+        // Plain: the glass belongs to the card; dims a little while pressed
+        .buttonStyle(.plain)
+        .glassEffect(isAnimatedBackground ? .clear : .regular,
+                     in: RoundedRectangle(cornerRadius: theme.cornerRadiusXXL, style: .continuous))
         .accessibilityElement(children: .combine)
+        .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
     }
-}
 
-// MARK: - Dispute Type Result Card
-/// Individual result card for each dispute type
-@available(iOS 26.0, *)
-struct DisputeTypeResultCard: View {
-    
-    let result: DisputeTypeResult
-    let theme: ThemeProtocol
+    private func endDate(_ label: String, _ date: Date, _ alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 1) {
+            Text(label)
+                .font(theme.footnote)
+                .foregroundStyle(theme.textSecondary)
 
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacingM) {
-            // Dispute Type Title
-            Text(result.localizedName)
+            Text(LocalizationHelper.formatDate(date))
                 .font(theme.headline)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-            
-            Divider()
-            
-            // Normal Deadline (3rd or 6th week - Blue)
-            DeadlineRow(
-                label: result.normalWeekLabel,
-                date: result.formattedNormalDeadline,
-                color: theme.primary,
-                theme: theme
-            )
-            
-            // Extended Deadline (4th or 8th week - Soft Red)
-            DeadlineRow(
-                label: result.extendedWeekLabel,
-                date: result.formattedExtendedDeadline,
-                color: theme.error,
-                theme: theme
-            )
+                .fontWeight(.bold)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .accentText()
+
+            Text(LocalizationHelper.formatWeekday(date))
+                .font(theme.footnote)
+                .foregroundStyle(theme.textSecondary)
         }
-        .padding(theme.spacingM)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 }
 
-// MARK: - Deadline Row
-/// Row displaying week label and deadline date
+// MARK: - Time Limit Status Label
+/// "9 gün kaldı": blue in the normal time, orange in the extension, gray when both ends have passed
 @available(iOS 26.0, *)
-struct DeadlineRow: View {
-    
-    let label: String
-    let date: String
-    let color: Color
-    let theme: ThemeProtocol
-    
-    var body: some View {
-        HStack {
-            // Week Label
-            HStack(spacing: theme.spacingXS) {
-                Image(systemName: "calendar.badge.clock")
-                    .foregroundStyle(color)
-                    .accessibilityHidden(true)
+struct TimeLimitStatusLabel: View {
+    @Environment(\.theme) private var theme
 
-                Text(label)
-                    .font(theme.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundStyle(theme.textSecondary)
-            }
-            
-            Spacer()
-            
-            // Date - with fixed width for alignment
-            Text(date)
-                .font(theme.callout)
-                .fontWeight(.semibold)
-                .foregroundStyle(color)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.horizontal, theme.spacingS)
-                .padding(.vertical, theme.spacingXS)
-                .background(
-                    Capsule()
-                        .fill(color.opacity(0.15))
-                )
-                .frame(maxWidth: 180) // Fixed max width for consistent alignment
+    let status: TimeLimit.Status
+    /// Orange as well when only the extension is left but the text does not name it
+    var isExtension = false
+
+    var body: some View {
+        Text(status.text)
+            .font(theme.footnote)
+            .fontWeight(.semibold)
+            .foregroundStyle(status == .ended ? theme.textSecondary : theme.textPrimary)
+            .lineLimit(1)
+            // The longest text ("Förlängning: 3 dagar kvar") on the smallest phone
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(tint, in: Capsule())
+    }
+
+    private var tint: Color {
+        switch status {
+        case .running where !isExtension: return theme.timeNormalSoft
+        case .running: return theme.timeExtensionSoft
+        case .lastDay, .extended, .lastExtendedDay: return theme.timeExtensionSoft
+        case .ended: return Color(.tertiarySystemFill)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
-// MARK: - Time Calculation Sheet
-/// Sheet with graphical date picker + calculate button (presented from DisputeCategoryView)
+// MARK: - Time Limit Bar
+/// The normal time (blue) and the extension (orange) in the right proportion, filled up to today
 @available(iOS 26.0, *)
-struct TimeCalculationSheet: View {
+struct TimeLimitBar: View {
+    @Environment(\.theme) private var theme
 
-    @StateObject private var viewModel = TimeCalculationViewModel()
-    @ObservedObject private var localeManager = LocaleManager.shared
-    @Environment(\.theme) var theme
-    @Environment(\.dismiss) private var dismiss
+    let limit: TimeLimit
+    let today: Date
+
+    private let gap: CGFloat = 4
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: theme.spacingL) {
-                // Graphical Date Picker
-                DatePicker(
-                    "",
-                    selection: $viewModel.startDate,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-                .tint(theme.primary)
-                .padding(.horizontal, theme.spacingM)
-
-                // Calculate Button
-                CalculateButton(
-                    buttonText: LocalizationKeys.General.calculate.localized,
-                    isCalculating: viewModel.isLoading,
-                    isEnabled: !viewModel.isLoading
-                ) {
-                    viewModel.calculate()
-                }
-                .padding(.horizontal, theme.spacingM)
-
-                Spacer()
-            }
-            .padding(.top, theme.spacingM)
-            .navigationTitle(LocalizationKeys.ScreenTitle.timeCalculation.localized)
-            .navigationBarTitleDisplayMode(.inline)
-            .animatedBackground()
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "xmark")
-                            .font(theme.body)
-                            .foregroundStyle(theme.textSecondary)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(LocalizationKeys.General.done.localized)
-                }
-            }
-            .sheet(isPresented: $viewModel.showResults) {
-                ResultsSheet(viewModel: viewModel)
+        GeometryReader { geometry in
+            let normalWidth = (geometry.size.width - gap) * CGFloat(limit.normalWeeks) / CGFloat(limit.extendedWeeks)
+            let progress = limit.progress(on: today)
+            HStack(spacing: gap) {
+                part(theme.timeNormal, soft: theme.timeNormalSoft, width: normalWidth, progress: progress.normal)
+                part(theme.timeExtension, soft: theme.timeExtensionSoft,
+                     width: geometry.size.width - gap - normalWidth, progress: progress.extension)
             }
         }
-        .presentationDetents([.large])
-        .presentationDragIndicator(.visible)
-        .id(localeManager.refreshID)
+        .frame(height: 8)
+        .animation(.glassAppear, value: limit.start)
+        // The days that are left say the same
+        .accessibilityHidden(true)
+    }
+
+    private func part(_ color: Color, soft: Color, width: CGFloat, progress: Double) -> some View {
+        ZStack(alignment: .leading) {
+            soft
+            color.frame(width: width * CGFloat(progress))
+        }
+        .frame(width: width)
+        .clipShape(Capsule())
     }
 }
 
 // MARK: - Preview
 
 @available(iOS 26.0, *)
-struct TimeCalculationView_Previews: PreviewProvider {
-    static var previews: some View {
-        Group {
-            NavigationStack {
-                TimeCalculationView()
-            }
-            .injectTheme(LightTheme())
-            .previewDisplayName("Light Mode")
-            
-            NavigationStack {
-                TimeCalculationView()
-            }
-            .injectTheme(DarkTheme())
-            .preferredColorScheme(.dark)
-            .previewDisplayName("Dark Mode")
-        }
+#Preview("Light") {
+    NavigationStack {
+        TimeCalculationView()
     }
+    .injectTheme(LightTheme())
+}
+
+@available(iOS 26.0, *)
+#Preview("Dark") {
+    NavigationStack {
+        TimeCalculationView()
+    }
+    .injectTheme(DarkTheme())
+    .preferredColorScheme(.dark)
 }

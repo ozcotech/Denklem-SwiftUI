@@ -1,0 +1,132 @@
+# DENKLEM - Calculation Rules
+
+What each calculation does, which law or tariff article it follows, and which decisions were made where the law leaves
+room. The code is the reference: `Denklem/Denklem/Models/Calculation/` (engines) and `Models/Data/` (values of each year).
+The amounts below are examples of 2026; the tariff texts are in this folder (`20xx_ARABULUCULUK_…`, `20xx_AVUKATLIK_…`).
+
+The app is for information. It does not replace legal advice.
+
+## Which year applies
+
+- **Mediation fee:** the tariff in force on the day the mediation **ended** (Mediation Tariff Art. 10). A mediation tariff
+  is valid for a calendar year (`TariffYear`).
+- **Attorney fee:** its own list of years (`AttorneyFeeTariffYear`), because a new attorney tariff is in force from the day it
+  is published: 2025 from 3 Oct 2024, 2026 from 4 Nov 2025, 2027 from 3 Nov 2026. The Tenancy screen uses this list for the
+  attorney fee and the mediation years for the mediation fee.
+
+## Mediation fee
+
+`TariffCalculator`, values in `Tariff20xx.swift`
+
+| Case | Rule | Article (Mediation Tariff) |
+|---|---|---|
+| Monetary, agreement | Progressive rates of the Second Part on the agreed amount, but at least the minimum fee | 7/2, 7/6, 7/7 |
+| Non-monetary, agreement | The minimum fee of the dispute type | 7/6, 7/7 |
+| No agreement (both) | Hourly fee of the First Part for the number of parties × 2 hours | 7/1, 7/3 |
+
+- **Minimum fee:** commercial disputes and partition of co-ownership 13.000 TL (Art. 7/6), all others 9.000 TL (Art. 7/7).
+- **Parties:** with an agreement their number does not change the fee. Without one it does: 2, 3–5, 6–10, 11 or more. For two
+  parties the hourly fee of the tariff is per party, from three parties on it is one amount for all.
+- **Two hours:** without an agreement the app always calculates two hours. In mandatory mediation the Ministry of Justice pays
+  them; the time above two hours is paid by the parties (Law 6325 Art. 18/A-13, Law 7036 Art. 3/14). The app says so in the details.
+
+## Reinstatement
+
+`ReinstatementCalculator` · Law 7036 Art. 3/13, Law 4857 Art. 20 and 21/7
+
+- **Agreement:** the agreed amount is the sum of the compensation for not reinstating, the wage for the idle period and other
+  rights. On this sum the fee is calculated like a monetary agreement.
+  Example: 100.000 + 50.000 + 10.000 = 160.000 TL → 9.600 TL.
+- **No agreement:** like the mediation fee of a worker–employer dispute.
+
+## Tenancy (eviction, determination of the rent)
+
+`TenancyCalculator`
+
+| | Eviction | Determination of the rent | Minimum | Article |
+|---|---|---|---|---|
+| Mediation fee | on **half** of one year's rent | on the full yearly difference | 9.000 TL, on the **total** | Mediation Tariff 7/5, 7/7 |
+| Attorney fee | on the full rent of one year | on the full yearly difference | fee of the Civil Court of Peace, for **each** claim | Attorney Tariff 9/1 |
+
+**Decision:** with both claims, each one is calculated separately and the results are added up, for both kinds of fee.
+Example, 2026, rent 600.000 and difference 600.000, mediation: 18.000 + 36.000 = 54.000 TL.
+
+## Serial disputes
+
+`SerialDisputesCalculator` · Mediation Tariff Art. 7/4
+
+Number of files × fee per file: commercial 7.500 TL, others 6.000 TL. The article applies with an agreement, when one party is
+the same and at least ten disputes were filed within one month.
+
+## Consumer disputes
+
+`ConsumerDisputeViewModel.compute` · Law 6502 Art. 73/A-3, Law 6325 Art. 18/A-12
+
+First the mediation fee of a monetary agreement, then the question who pays it. The law says:
+
+> (3) Arabuluculuk faaliyeti sonunda taraflara ulaşılamaması, taraflar katılmadığı için görüşme yapılamaması veya tarafların
+> anlaşmaları ya da anlaşamamaları hâlinde tüketicinin ödemesi gereken arabuluculuk ücreti, Adalet Bakanlığı bütçesinden
+> karşılanır. Ancak belirtilen hâllerde arabuluculuk ücreti, Arabuluculuk Asgari Ücret Tarifesinin eki Arabuluculuk Ücret
+> Tarifesinin Birinci Kısmına göre iki saatlik ücret tutarını geçemez.
+
+**The part of the Ministry** is the hourly fee per party × 2 hours (2026: 2.000 TL). It does not grow with the number of
+consumers: the article protects the consumer side, not each person.
+
+**Two readings** of the article are in use, therefore the app shows both when the consumer pays:
+
+- **Result 1, narrow reading** (interpretation B): the two-hour limit only caps what the Ministry pays. The consumer owes the
+  rest, the mediator gets the full fee. The opinion of the Ministry of 22.09.2023, included in the app, supports it.
+- **Result 2, broad reading** (interpretation A): the consumer's own share is covered completely. The consumer pays at most the
+  share of the seller, the mediator may get less than the full fee.
+
+Example: agreement 14.000 TL, fee 9.000 TL (minimum), Ministry 2.000 TL:
+
+| Who pays | Reading | Consumer | Seller | Ministry | Mediator gets |
+|---|---|---|---|---|---|
+| Consumer | narrow | 7.000 | 0 | 2.000 | 9.000 |
+| Consumer | broad | 4.500 | 0 | 2.000 | 6.500 |
+| Equal shares | broad | 0 | 4.500 | 2.000 | 6.500 |
+| Seller | both | 0 | 9.000 | 0 | 9.000 |
+
+**Decisions:**
+- Equal shares: the app shows the broad reading only.
+- The seller pays everything: the Ministry pays nothing, because there is no "fee the consumer has to pay".
+- No agreement: not on this screen, the mediation fee screen already answers it.
+
+## Attorney fee
+
+`AttorneyFeeCalculator`, values in `AttorneyFeeConstants.swift` · Attorney Tariff Art. 16/2 (mandatory mediation)
+
+| Case | Rule | Article |
+|---|---|---|
+| Monetary, agreement | Rates of the Third Part × 1,25 | 16/2-a |
+| … below the threshold (2026: 50.000 TL) | Fixed fee × 1,25 (10.000 TL) | 16/2-a |
+| Non-monetary, agreement | Fixed fee of the competent court × 1,25 | 16/2-b |
+| No agreement | Fixed fee (8.000 TL) | 16/2-c |
+
+In monetary disputes the fee can never be higher than the claim. Setting off the fixed fee against a later lawsuit
+(Art. 16/2-ç) is not part of the app.
+
+## Freelance receipt (SMM)
+
+`SMMCalculator` · VAT 20 %, withholding tax 20 % (`TariffConstants`)
+
+Always two receipts: for a **real person** there is no withholding tax, a **legal person** withholds it. The user says whether
+the amount already contains VAT and withholding tax. In the details of the mediation fee without an agreement the receipt is for
+the Ministry, a legal person, and the fee of the tariff contains both.
+
+## End dates
+
+`TimeCalculator` · weeks from the day the mediator was appointed
+
+| Dispute | Weeks + extension | Law |
+|---|---|---|
+| Worker–employer | 3 + 1 | 7036 Art. 3/10 |
+| Commercial | 6 + 2 | 6102 Art. 5/A-2 |
+| Consumer, tenancy, partition of co-ownership, condominium, neighbours | 3 + 1 | 6325 Art. 18/A-9 |
+| Agricultural production contracts | 2 + 1 | 5488 Art. 13/2-e |
+
+## How it is protected
+
+`DenklemTests/CalculationLockTests.swift` holds the values of the official tariffs, not values copied from the code. The
+`*FormLockTests.swift` files lock what each screen shows. A change in the design must never change one of these numbers.

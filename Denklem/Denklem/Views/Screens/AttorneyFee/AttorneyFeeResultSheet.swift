@@ -18,7 +18,6 @@ struct AttorneyFeeResultSheet: View {
 
     @Environment(\.theme) var theme
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.isAnimatedBackground) private var isAnimatedBackground
     @ObservedObject private var localeManager = LocaleManager.shared
     @State private var showShareSheet = false
 
@@ -141,21 +140,7 @@ struct AttorneyFeeResultSheet: View {
     // MARK: - Calculation Info Card
 
     private var calculationInfoCard: some View {
-        VStack(spacing: theme.spacingM) {
-            // Card Header
-            HStack {
-                Text(LocalizationKeys.Result.calculationInfo.localized)
-                    .font(theme.headline)
-                    .fontWeight(.bold)
-                    .foregroundStyle(theme.textPrimary)
-                    .accessibilityAddTraits(.isHeader)
-
-                Spacer()
-            }
-
-            Divider()
-                .background(theme.border)
-
+        DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Calculation Type
             detailRow(
                 label: LocalizationKeys.Calculation.typeHeader.localized,
@@ -220,22 +205,9 @@ struct AttorneyFeeResultSheet: View {
                 Divider()
                     .background(theme.outline.opacity(0.2))
 
-                HStack {
-                    Image(systemName: "info.circle.fill")
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.primary)
-                        .accessibilityHidden(true)
-
-                    Text(LocalizationKeys.AttorneyFee.minimumFeeApplied.localized)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-
-                    Spacer()
-                }
+                ResultNote(text: LocalizationKeys.AttorneyFee.minimumFeeApplied.localized)
             }
         }
-        .padding(theme.spacingL)
-        .glassEffect(isAnimatedBackground ? .clear : .regular, in: RoundedRectangle(cornerRadius: theme.cornerRadiusL))
     }
 
     // MARK: - Warnings Card
@@ -269,9 +241,7 @@ struct AttorneyFeeResultSheet: View {
                     Text(warning)
                         .font(theme.footnote)
                         .foregroundStyle(theme.textSecondary)
-                        .multilineTextAlignment(.leading)
-
-                    Spacer()
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
         }

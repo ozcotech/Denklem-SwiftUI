@@ -54,35 +54,35 @@ flowchart LR
     style RES_C fill:#e8710a,color:#fff
 ```
 
-> 📖 For more details, see the full [Mediation Fee Calculation System documentation](Documentation/MediationFeeCalculationSystem.md).
+> 📖 For more details, see the full [Mediation Fee Calculation System documentation](Documentation/MediationFeeCalculationSystem.md). The legal basis of every calculation is in the [Calculation Rules](Documentation/CALCULATION_RULES.md).
 
 ---
 
 ## 🎯 How It Works
 
 ### **Monetary Dispute - With Agreement:**
-1. Calculations → Mediation Fee → Select year → "Monetary" → "Agreement" → Select dispute type
-2. Follow cable connector guides → Enter agreement amount
-3. View inline result card → Tap for detailed breakdown
+1. Home → Mediation Fee → Select year → "Monetary" → "Agreement" → Select dispute type
+2. Enter agreement amount → Calculate
+3. View the fee → Tap for the detailed breakdown
 
 ### **Monetary Dispute - No Agreement:**
-1. Calculations → Mediation Fee → Select year → "Monetary" → "No Agreement" → Select dispute type
-2. Follow cable connector guides → Enter number of parties
-3. View inline result card → Tap for detailed breakdown with SMM
+1. Home → Mediation Fee → Select year → "Monetary" → "No Agreement" → Select dispute type
+2. Enter number of parties → Calculate
+3. View the fee → Tap for the details as a receipt (SMM)
 
 ### **Non-Monetary Dispute - With Agreement:**
-1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "Agreement" → Select dispute type
-2. View inline result card (minimum fee of the dispute type) → Tap for details
+1. Home → Mediation Fee → Select year → "Non-Monetary" → "Agreement" → Select dispute type
+2. Calculate → View the minimum fee of the dispute type → Tap for details
 
 ### **Non-Monetary Dispute - No Agreement:**
-1. Calculations → Mediation Fee → Select year → "Non-Monetary" → "No Agreement" → Select dispute type
-2. Follow cable connector guides → Enter number of parties
-3. View inline result card → Tap for detailed breakdown with SMM
+1. Home → Mediation Fee → Select year → "Non-Monetary" → "No Agreement" → Select dispute type
+2. Enter number of parties → Calculate
+3. View the fee → Tap for the details as a receipt (SMM)
 
 ### **Additional Features:**
 - **Introduction**: A short three-step introduction to the mediation fee calculation on first launch; Skip or Start opens the mediation fee screen, and it can be watched again from Settings
-- **Tab Bar Navigation**: Always accessible home, calculations, legislation, and settings
-- **Cable Connector Guides**: Visual flow indicators on calculation screens
+- **Fewest Taps**: Once a fee is on the screen, changing an answer updates it without tapping Calculate again; questions still missing are marked in orange
+- **Tab Bar Navigation**: Always accessible home, time calculation, legislation, and settings
 - **Native iOS Controls**: Natural iOS transitions and gestures
 
 ---
@@ -136,19 +136,15 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 
 <table>
   <tr>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/start-screen.png" width="200" alt="Start Screen">
-      <br><strong>Start Screen</strong>
+    <td align="center" width="33%">
+      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/calculations-screen.png" width="200" alt="Home Screen">
+      <br><strong>Home Screen</strong>
     </td>
-    <td align="center" width="25%">
-      <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/calculations-screen.png" width="200" alt="Calculations Screen">
-      <br><strong>Calculations Screen</strong>
-    </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/dispute-type-screen-1.png" width="200" alt="Dispute Type 1">
       <br><strong>Dispute Type 1</strong>
     </td>
-    <td align="center" width="25%">
+    <td align="center" width="33%">
       <img src="https://raw.githubusercontent.com/ozcotech/Denklem-SwiftUI-screenshots/master/mix-theme/dispute-type-screen-2.png" width="200" alt="Dispute Type 2">
       <br><strong>Dispute Type 2</strong>
     </td>
@@ -195,32 +191,27 @@ Below are screenshots hosted in the separate screenshots repository: [Denklem Sc
 
 ## 📱 User Journey & Screens
 
-### **1. StartScreen (Welcome Screen)**
-Application entry point:
-- **Introduction**: Opens once on first launch (and once after an update that brings a new introduction)
-- **Mini Quiz**: Quick legal knowledge survey
-- **Entry Button**: Direct navigation to calculations screen
-- **Logo**: App branding
+### **1. Introduction**
+Opens once on first launch (and once after an update that brings a new introduction), and again from Settings on request
 
-### **2. CalculationsScreen (Calculations)**
-Central hub for all calculation types with categorized buttons:
-- **General Calculation**:
+### **2. Home Screen (Calculations)**
+The app opens here:
+- **Main button**, right above the tab bar and within reach of the thumb:
   - 🧮 **Mediation Fee**: General mediation fee calculation
-- **Special Calculations**:
+- **Dispute types with their own rules**:
   - 🏠 **Tenancy Disputes**: Eviction and rent determination
+  - 🛒 **Consumer Disputes**: Who pays which part of the fee
   - 👨‍⚖️ **Reinstatement**: Reinstatement dispute cases
-  - 🏢 **Attorney Fee**: Power of attorney fee in mediation
   - 📋 **Serial Disputes**: Serial dispute cases
-- **Other Calculations**:
+- **Other calculations**:
   - 📝 **SMM Calculation**: Freelance receipt calculator
-  - ⏰ **Time Calculation**: Mediation process durations
+  - 🏢 **Attorney Fee**: Power of attorney fee in mediation
 
 ### **3. MediationFeeScreen (Unified Calculation)**
-Single-screen mediation fee calculation with cable connector visual guides:
-- **Year Selection**: Dropdown picker for the 2025/2026 tariffs (the active tariff year is selected by default)
-- **Agreement Status**: Toggle buttons
+Single-screen mediation fee calculation, all questions on one card:
+- **Year Selection**: Menu in the navigation bar for the 2025/2026 tariffs (the active tariff year is selected by default)
+- **Subject and Agreement Status**: Segmented controls
 - **Dispute Type**: Dropdown menu with 10 dispute types
-- **Cable Connectors**: Visual circuit-board cables guiding users through the calculation flow
 - **Input Fields**: Agreement amount (monetary agreement) or party count (no agreement); a non-monetary agreement needs only the dispute type
 - **Inline Result Card**: Calculation results displayed directly on screen
 - **Detailed View**: Tap result card to open full result sheet
@@ -232,15 +223,15 @@ Comprehensive result display (as Sheet):
 - **SMM Details**: Complete SMM breakdown for professional invoicing
 
 ### **5. Additional Screens**
-- **TimeCalculationScreen**: Calculate mediation process durations
+- **TimeCalculationScreen**: Calculate mediation process durations (own tab)
 - **SmmCalculationScreen**: Detailed freelance receipt calculations
 - **LegislationScreen**: Access current mediation legislation
 - **SettingsScreen**: Language, theme, animated background, watch the introduction again, and about information
 
 ### **6. Tab Bar Navigation**
 Tab bar accessible from any screen:
-- 🏠 **Home**: Return to start screen
-- 🧮 **Calculations**: Access all calculation types (general, special, and other calculators)
+- 🏠 **Home**: Access all fee calculations
+- 📅 **Time**: End dates of a mediation, counted from the day of the assignment; the icon shows today's day
 - 📚 **Legislation**: View legal legislation
 - ⚙️ **Settings**: Language selection (Turkish ↔ English ↔ Swedish), theme preferences (Light/Dark), animated background toggle, introduction replay, and about information
 
@@ -275,14 +266,14 @@ Tab bar accessible from any screen:
 - **Official Tariffs**: 2025 & 2026 mediation fee tariffs, 2025–2027 minimum attorney fee tariffs
 - **Smart Calculation Engine**: Handles both monetary and non-monetary disputes
 - **Dual Scenario Support**: Different calculations for agreement vs. non-agreement cases
-- **Per-Screen Tariff Selection**: Each calculation screen has its own year picker (the tariff in force is selected by default, newest year first)
+- **Per-Screen Tariff Selection**: Each calculation screen has its own year menu (the tariff in force is selected by default, newest year first)
 - **Tested Calculations**: Unit tests lock every calculation against the official tariff tables
 
 ### 📱 **User Experience**
 - **Intuitive Step-by-Step Flow**: Guided process from start to finish
-- **Cable Connector System**: Visual cable guides showing calculation flow paths
+- **One Form Design**: The same cards, fields and Calculate button on every calculation screen
 - **Native iOS Navigation**: Swipe gestures and native transitions
-- **Persistent Tab Bar**: Quick access to home, calculations, legislation, and settings
+- **Persistent Tab Bar**: Quick access to home, legislation, and settings
 - **Trilingual**: Complete Turkish, English, and Swedish localization
 - **Modern Native Design**: Professional and user-friendly interface
 
@@ -337,7 +328,7 @@ Tab bar accessible from any screen:
 
 ## 📅 Version Information
 
-- **Current Version**: 2.6.5
+- **Current Version**: 2.6.6
 - **Supported Years**: 2025 and 2026 mediation tariffs; 2025, 2026 and 2027 attorney fee tariffs
 - **Platform**: iPhone, iOS 26.0+
 - **Languages**: Turkish (TR), English (EN), and Swedish (SV)
@@ -359,9 +350,8 @@ Denklem/
 │
 ├── Views/
 │   ├── Screens/                  # Screen views and ViewModels
-│   │   ├── StartScreen/
 │   │   ├── Onboarding/           # Introduction (first launch, Settings)
-│   │   ├── DisputeCategory/      # Calculations hub
+│   │   ├── DisputeCategory/      # Home screen, calculations hub
 │   │   ├── MediationFee/         # Unified mediation fee calculation
 │   │   ├── ConsumerDispute/
 │   │   ├── AttorneyFee/
@@ -370,10 +360,9 @@ Denklem/
 │   │   ├── TenancySpecial/
 │   │   ├── TimeCalculation/
 │   │   ├── SMMCalculation/
-│   │   ├── Survey/
 │   │   ├── About/                # Settings & about
 │   │   └── Legislation/
-│   └── Components/               # Reusable components (Common, Navigation)
+│   └── Components/               # Reusable components (Common, Form, Navigation)
 │
 ├── Theme/                        # Theme system
 │   ├── ThemeProtocol.swift
@@ -410,7 +399,10 @@ Denklem/
 
 DenklemTests/                     # Unit tests
 ├── CalculationLockTests.swift    # Locks all calculations against the official tariff tables
-├── DenklemTests.swift            # SMM math, when the introduction opens
+├── *FormLockTests.swift          # Lock what each calculation screen shows and computes
+├── *FormTests.swift              # Behavior of the calculation screens
+├── LawTextTests.swift            # In-app law texts and quoted articles
+├── OnboardingTests.swift         # Introduction
 └── ShareTextTests.swift          # Shared result texts and file names
 ```
 
@@ -444,7 +436,7 @@ Text("Title")
 ### **Localization**
 ```swift
 // Multi-language support
-Text(LocalizationKeys.Home.welcome.localized)
+Text(LocalizationKeys.AppInfo.name.localized)
 
 // Dynamic language switching
 LocaleManager.shared.setLanguage(.english)
@@ -468,7 +460,9 @@ This project is currently managed by a single developer. Please contact for sugg
 
 ## 📄 License
 
-This project is licensed under the MIT License.
+The source code of this project is licensed under the [MIT License](LICENSE).
+
+The MIT License covers the source code only. The name "Denklem", the app icon and all other icons, images and illustrations in this repository are not covered by it: all rights reserved. Please replace them if you publish your own version of the app.
 
 ---
 
@@ -481,6 +475,13 @@ This project is licensed under the MIT License.
 ---
 
 ## 🔄 Version History
+
+### v2.6.6 (December 2026) - New Calculations Screen
+- 🧮 **Calculations Screen**: Mediation Fee as a large photo card with a glass button; the other calculations as buttons with colored icons in two groups; sizes adapt to every iPhone, from SE to Air, without scrolling
+- ✨ **Mediation Fee Button**: Reacts to touch like the other Liquid Glass buttons
+- ➡️ **Calculate Button**: A plain arrow instead of the tailed one
+- 🌫️ **Navigation Bar**: Soft fade under the title on every screen when the content scrolls
+- 👋 **Introduction**: Pictures updated for the new Calculations screen; faster second step
 
 ### v2.6.5 (December 2026) - Introduction
 - 👋 **Introduction**: A short, animated three-step introduction to the mediation fee calculation; shown once, and again from Settings on request
