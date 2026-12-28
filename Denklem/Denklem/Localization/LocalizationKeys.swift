@@ -195,6 +195,13 @@ struct LocalizationKeys {
         }
     }
     
+    // MARK: - Ministry Payment
+    struct MinistryPayment {
+        static let title = "ministry_payment.title"                      // "Bakanlık Ödediğinde"
+        static let stampDutyFormat = "ministry_payment.stamp_duty_format" // rate in per thousand
+        static let transferred = "ministry_payment.transferred"          // "Hesaba Yatan"
+    }
+
     // MARK: - SMM Result Table Labels
     struct SMMResult {
         static let title = "smm_result.title"

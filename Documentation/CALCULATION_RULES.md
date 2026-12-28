@@ -31,6 +31,10 @@ The app is for information. It does not replace legal advice.
 - **Two hours:** without an agreement the app always calculates two hours. In mandatory mediation the Ministry of Justice pays
   them; the time above two hours is paid by the parties (Law 6325 Art. 18/A-13, Law 7036 Art. 3/14). The app says so in the details.
 
+- **When the Ministry pays:** it withholds the stamp duty, 9.48 per thousand of the amount to be collected (Stamp Duty Law No. 488,
+  table (1), IV/1-a). The details show it below the receipt, in the same way for all years.
+  Example 2026, worker–employer, 2 parties: fee 4.520, to be collected 3.766,67, stamp duty 35,71, paid into the account 3.730,96 TL.
+
 ## Reinstatement
 
 `ReinstatementCalculator` · Law 7036 Art. 3/13, Law 4857 Art. 20 and 21/7

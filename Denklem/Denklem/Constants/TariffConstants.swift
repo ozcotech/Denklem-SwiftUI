@@ -28,6 +28,10 @@ struct TariffConstants {
     // MARK: - SMM Calculation Constants
     static let kdvRate: Double = 0.20
     static let stopajRate: Double = 0.20
+
+    /// Stamp duty on payments of public offices for services: 9.48 per thousand
+    /// (Stamp Duty Law No. 488, table (1), IV/1-a)
+    static let stampDutyRate: Double = 0.00948
     
     // MARK: - Time Calculation Dispute Types
     static let timeCalculationDisputeTypes: [String: [Int]] = [

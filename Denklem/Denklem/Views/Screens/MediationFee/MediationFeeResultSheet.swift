@@ -53,6 +53,9 @@ struct MediationFeeResultSheet: View {
                             if result.input.agreementStatus == .notAgreed {
                                 smmReceipt
                                     .transition(.opacity)
+
+                                ministryPaymentCard
+                                    .transition(.opacity)
                             }
                         }
                     }
@@ -142,7 +145,7 @@ struct MediationFeeResultSheet: View {
 
     // MARK: - Share Text
 
-    private var shareText: String {
+    var shareText: String {
         var lines: [String] = []
 
         // Mediation Fee
@@ -216,6 +219,11 @@ struct MediationFeeResultSheet: View {
             lines.append("\(LocalizationKeys.SMMResult.netFee.localized): \(smmLegalPersonResultForFee.receiptNetFee)")
             lines.append("\(LocalizationKeys.SMMResult.vat.localized): \(smmLegalPersonResultForFee.formattedKdv)")
             lines.append("\(LocalizationKeys.SMMResult.totalCollected.localized): \(smmLegalPersonResultForFee.formattedTahsilEdilecekTutar)")
+
+            // The amount to be collected is in the receipt above
+            lines.append("")
+            lines.append("\(LocalizationKeys.MinistryPayment.title.localized):")
+            lines += ministryPayment.rows.dropFirst().map { "\($0.label): \($0.value)" }
         }
 
         lines.append("")
@@ -444,6 +452,34 @@ struct MediationFeeResultSheet: View {
             isRevealed: revealContent,
             firstRevealOrder: 5
         )
+    }
+
+    // MARK: - Ministry Payment
+
+    private var ministryPayment: MinistryPayment {
+        MinistryPayment(receipt: smmLegalPersonResultForFee)
+    }
+
+    /// The Ministry withholds the stamp duty when it pays; the receipt above does not have it
+    private var ministryPaymentCard: some View {
+        let rows = ministryPayment.rows
+
+        return DetailsCard {
+            revealRow(order: 11) {
+                DetailsCardHeader(title: LocalizationKeys.MinistryPayment.title.localized)
+            }
+
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                revealRow(order: 12 + index) {
+                    VStack(spacing: theme.spacingS) {
+                        if index > 0 {
+                            Divider().background(theme.outline.opacity(0.2))
+                        }
+                        DetailRow(label: row.label, value: row.value, isHighlighted: index == rows.count - 1)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: - Detail Row
