@@ -91,7 +91,7 @@ final class ReinstatementViewModel: ObservableObject {
 
     /// Party count field label
     var partyCountLabel: String {
-        LocalizationKeys.Reinstatement.partyCount.localized
+        selectedYear.partyCountLabel(LocalizationKeys.Reinstatement.partyCount)
     }
 
     // MARK: - Computed Properties - Validation

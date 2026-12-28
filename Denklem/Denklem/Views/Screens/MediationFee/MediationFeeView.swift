@@ -70,6 +70,7 @@ struct MediationFeeView: View {
             }
         }
         .animation(.glassAppear, value: viewModel.isMonetary)
+        .animation(.glassAppear, value: viewModel.asksDisputeType)
         .animation(.glassAppear, value: viewModel.selectedAgreement)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
@@ -132,16 +133,19 @@ struct MediationFeeView: View {
                                      options: AgreementSelectionType.allCases) { $0.shortName }
             }
 
-            FormMenuRow(
-                label: LocalizationKeys.ScreenTitle.disputeType.localized,
-                prompt: LocalizationKeys.DisputeType.notSelected.localized,
-                options: viewModel.availableDisputeTypes,
-                selection: viewModel.selectedDisputeType,
-                title: { $0.shortName },
-                accessibilityHint: LocalizationKeys.Accessibility.disputeTypeMenuHint.localized,
-                missingMark: missingMark(viewModel.isDisputeTypeMissing),
-                onSelect: { viewModel.selectedDisputeType = $0 }
-            )
+            if viewModel.asksDisputeType {
+                FormMenuRow(
+                    label: LocalizationKeys.ScreenTitle.disputeType.localized,
+                    prompt: LocalizationKeys.DisputeType.notSelected.localized,
+                    options: viewModel.availableDisputeTypes,
+                    selection: viewModel.selectedDisputeType,
+                    title: { $0.shortName },
+                    accessibilityHint: LocalizationKeys.Accessibility.disputeTypeMenuHint.localized,
+                    missingMark: missingMark(viewModel.isDisputeTypeMissing),
+                    onSelect: { viewModel.selectedDisputeType = $0 }
+                )
+                .glassAppear()
+            }
 
             // The last question depends on the agreement; a non-monetary agreement needs neither
             if viewModel.showAmountInput {
@@ -170,8 +174,9 @@ struct MediationFeeView: View {
     }
 
     private var partyCountRow: some View {
-        FormRow(label: LocalizationKeys.Input.partyCount.localized) {
+        FormRow(label: viewModel.partyCountLabel) {
             FormPartyCountField(
+                label: viewModel.partyCountLabel,
                 text: $viewModel.partyCountText,
                 focus: $focusedField,
                 focusValue: .partyCount

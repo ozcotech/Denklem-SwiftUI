@@ -11,7 +11,7 @@ import Foundation
 /// Calculator for tenancy (eviction/determination) fee calculation
 /// Legal basis:
 /// - Attorney Fee: Attorney Fee Tariff Art. 9/1 (Third Part brackets)
-/// - Mediation Fee: Mediation Fee Tariff Art. 7/5 (Second Part brackets)
+/// - Mediation Fee: Mediation Fee Tariff Art. 7/5, from 2027 on Art. 5/4 (Second Part brackets)
 struct TenancyCalculator {
 
     // MARK: - Attorney Fee Calculation (Article 9/1)
@@ -89,7 +89,7 @@ struct TenancyCalculator {
         )
     }
 
-    // MARK: - Mediation Fee Calculation (Article 7/5)
+    // MARK: - Mediation Fee Calculation (Article 7/5, from 2027 on 5/4)
 
     /// Calculate mediation fee for tenancy disputes
     /// Uses TariffProtocol.calculateBracketFee() (Second Part) brackets
@@ -104,12 +104,16 @@ struct TenancyCalculator {
         let determinationAmount = input.selectedTypes.contains(.determination) ? input.determinationAmount : nil
         let evictionBase = evictionAmount.map { $0 / 2.0 }
 
-        // Minimum fee per Article 7/7 — the general minimum of the selected tariff
-        // (rent is not a commercial / partnership dissolution dispute, see getMinimumFee)
-        let minimumFee = tariff.getMinimumFee(for: DisputeConstants.DisputeTypeKeys.rent)
+        // Minimum fee of the selected tariff for the amount the rates are applied to
+        // (rent is not a commercial / partnership dissolution dispute)
+        func minimum(for base: Double) -> MinimumFeeRule {
+            tariff.minimumFeeRule(for: DisputeConstants.DisputeTypeKeys.rent, agreementAmount: base)
+        }
 
         // On the total: one amount, one fee, one minimum
-        let calculatedFee = tariff.calculateBracketFee(for: (evictionBase ?? 0) + (determinationAmount ?? 0))
+        let totalBase = (evictionBase ?? 0) + (determinationAmount ?? 0)
+        let calculatedFee = tariff.calculateBracketFee(for: totalBase)
+        let minimumFee = minimum(for: totalBase).fee
         let isMinimumApplied = calculatedFee < minimumFee
 
         // Each claim separately: the rates start again and the minimum applies to each fee
@@ -118,7 +122,8 @@ struct TenancyCalculator {
             separateFees = .init(
                 calculatedEviction: tariff.calculateBracketFee(for: evictionBase),
                 calculatedDetermination: tariff.calculateBracketFee(for: determinationAmount),
-                minimumFee: minimumFee
+                evictionMinimum: minimum(for: evictionBase),
+                determinationMinimum: minimum(for: determinationAmount)
             )
         }
 

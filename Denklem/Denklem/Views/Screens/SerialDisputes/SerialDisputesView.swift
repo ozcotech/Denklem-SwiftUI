@@ -8,7 +8,7 @@
 import SwiftUI
 
 // MARK: - Serial Disputes View
-/// Screen for the mediation fee of serial disputes (Tariff Art. 7/4): one card with the questions, the
+/// Screen for the mediation fee of serial disputes (Tariff Art. 7/4, from 2027 on 6/2): one card with the questions, the
 /// Calculate button and the fee below it. A tap on the fee opens the details.
 @available(iOS 26.0, *)
 struct SerialDisputesView: View {
@@ -66,6 +66,7 @@ struct SerialDisputesView: View {
                 .glassAppear()
             }
         }
+        .animation(.glassAppear, value: viewModel.asksDisputeType)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
@@ -99,12 +100,15 @@ struct SerialDisputesView: View {
 
     private var formCard: some View {
         FormCard {
-            FormRow(label: LocalizationKeys.SerialDisputes.disputeTypeLabel.localized, isFirst: true) {
-                FormSegmentedControl(selection: $viewModel.selectedDisputeType,
-                                     options: SerialDisputesConstants.DisputeType.allCases) { $0.shortName }
+            if viewModel.asksDisputeType {
+                FormRow(label: LocalizationKeys.SerialDisputes.disputeTypeLabel.localized, isFirst: true) {
+                    FormSegmentedControl(selection: $viewModel.selectedDisputeType,
+                                         options: SerialDisputesConstants.DisputeType.allCases) { $0.shortName }
+                }
+                .glassAppear()
             }
 
-            FormRow(label: LocalizationKeys.SerialDisputes.fileCountLabel.localized) {
+            FormRow(label: LocalizationKeys.SerialDisputes.fileCountLabel.localized, isFirst: !viewModel.asksDisputeType) {
                 FormCountField(
                     text: $viewModel.fileCountText,
                     focus: $focusedField,

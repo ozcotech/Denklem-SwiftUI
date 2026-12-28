@@ -105,16 +105,18 @@ struct OnboardingScenes: View {
                                          options: AgreementSelectionType.allCases) { $0.shortName }
                 }
 
-                FormMenuRow(
-                    label: LocalizationKeys.ScreenTitle.disputeType.localized,
-                    prompt: LocalizationKeys.DisputeType.notSelected.localized,
-                    options: [OnboardingViewModel.exampleDisputeType],
-                    selection: moment >= .disputeType ? OnboardingViewModel.exampleDisputeType : nil,
-                    title: { $0.shortName },
-                    accessibilityHint: "",
-                    onSelect: { _ in }
-                )
-                .onboardingTouch(.disputeType, at: UnitPoint(x: 0.8, y: 0.5), during: moment)
+                if OnboardingViewModel.asksDisputeType {
+                    FormMenuRow(
+                        label: LocalizationKeys.ScreenTitle.disputeType.localized,
+                        prompt: LocalizationKeys.DisputeType.notSelected.localized,
+                        options: [OnboardingViewModel.exampleDisputeType],
+                        selection: moment >= .disputeType ? OnboardingViewModel.exampleDisputeType : nil,
+                        title: { $0.shortName },
+                        accessibilityHint: "",
+                        onSelect: { _ in }
+                    )
+                    .onboardingTouch(.disputeType, at: UnitPoint(x: 0.8, y: 0.5), during: moment)
+                }
 
                 FormRow(label: LocalizationKeys.Input.agreementAmount.localized) {
                     FormAmountField(text: .constant(amountText), focus: $focus, focusValue: 0, accessibilityLabel: "")
@@ -175,7 +177,9 @@ struct OnboardingScenes: View {
                 DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
                     .modifier(RowReveal(isRevealed: isRevealed, order: 0))
                 row(LocalizationKeys.Result.agreementStatus, result.agreementStatus.displayName, order: 1, isFirst: true, isRevealed)
-                row(LocalizationKeys.Result.disputeType, result.disputeType.shortName, order: 2, isRevealed)
+                if OnboardingViewModel.asksDisputeType {
+                    row(LocalizationKeys.Result.disputeType, result.disputeType.shortName, order: 2, isRevealed)
+                }
                 row(LocalizationKeys.Result.tariffYear, result.input.tariffYear.displayName, order: 3, isRevealed)
                 row(LocalizationKeys.Input.agreementAmount,
                     LocalizationHelper.formatCurrency(OnboardingViewModel.exampleAmount), order: 4, isRevealed)

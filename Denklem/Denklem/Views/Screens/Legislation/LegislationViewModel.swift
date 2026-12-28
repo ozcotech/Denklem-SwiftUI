@@ -172,6 +172,15 @@ final class LegislationViewModel: ObservableObject {
                 url: "https://www.resmigazete.gov.tr/eskiler/2026/11/20261103-3.htm",
                 isOfficial: true
             ),
+            // 2027 Arabuluculuk Tarifesi
+            LegislationDocument(
+                title: NSLocalizedString("legislation.tariff.2027.title", value: "2027 Yılı Arabuluculuk Asgari Ücret Tarifesi", comment: ""),
+                subtitle: NSLocalizedString("legislation.tariff.2027.subtitle", value: "Resmi Gazete: 29 Aralık 2026", comment: ""),
+                year: 2027,
+                type: .tariff,
+                url: "https://www.resmigazete.gov.tr/eskiler/2026/12/20261229-4.htm",
+                isOfficial: true
+            ),
             // 2026 Avukatlık Asgari Ücret Tarifesi
             LegislationDocument(
                 title: NSLocalizedString("legislation.attorney_tariff.2026.title", value: "2026 Yılı Avukatlık Asgari Ücret Tarifesi", comment: ""),

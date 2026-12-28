@@ -11,6 +11,7 @@ import SwiftUI
 /// Number of parties inside a FormCard
 @available(iOS 26.0, *)
 struct FormPartyCountField<FocusValue: Hashable>: View {
+    let label: String
     @Binding var text: String
     let focus: FocusState<FocusValue?>.Binding
     let focusValue: FocusValue
@@ -22,7 +23,7 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
             focusValue: focusValue,
             limits: ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum,
             texts: FormCountTexts(
-                label: LocalizationKeys.Input.partyCount.localized,
+                label: label,
                 hint: LocalizationKeys.Accessibility.partyCountFieldHint.localized,
                 decrease: LocalizationKeys.Accessibility.partyCountDecrease.localized,
                 increase: LocalizationKeys.Accessibility.partyCountIncrease.localized,

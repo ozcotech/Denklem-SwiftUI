@@ -16,6 +16,8 @@ private enum TariffBlockID {
     static func categoryTitle(_ category: Int) -> String { "mediation-category-\(category)-title" }
     static func tierLabel(_ category: Int, _ tier: Int) -> String { "mediation-category-\(category)-\(tier)-label" }
     static func tierAmount(_ category: Int, _ tier: Int) -> String { "mediation-category-\(category)-\(tier)-amount" }
+    static func rowLabel(_ row: Int) -> String { "mediation-first-row-\(row)-label" }
+    static func rowAmount(_ row: Int) -> String { "mediation-first-row-\(row)-amount" }
     static let secondPartTitle = "mediation-second-title"
     static func bracketDescription(_ bracket: Int) -> String { "mediation-bracket-\(bracket)-desc" }
     static func bracketSingle(_ bracket: Int) -> String { "mediation-bracket-\(bracket)-single" }
@@ -44,11 +46,18 @@ extension TariffDocumentContent {
             }
         }
 
+        for (rIndex, row) in firstPartRows.enumerated() {
+            blocks.append(DocumentSearchBlock(id: TariffBlockID.rowLabel(rIndex), groupID: nil, text: row.label))
+            blocks.append(DocumentSearchBlock(id: TariffBlockID.rowAmount(rIndex), groupID: nil, text: row.amount))
+        }
+
         blocks.append(DocumentSearchBlock(id: TariffBlockID.secondPartTitle, groupID: nil, text: secondPartTitle))
         for (bIndex, bracket) in secondPartBrackets.enumerated() {
             blocks.append(DocumentSearchBlock(id: TariffBlockID.bracketDescription(bIndex), groupID: nil, text: bracket.description))
             blocks.append(DocumentSearchBlock(id: TariffBlockID.bracketSingle(bIndex), groupID: nil, text: bracket.singleRate))
-            blocks.append(DocumentSearchBlock(id: TariffBlockID.bracketMultiple(bIndex), groupID: nil, text: bracket.multipleRate))
+            if let multipleRate = bracket.multipleRate {
+                blocks.append(DocumentSearchBlock(id: TariffBlockID.bracketMultiple(bIndex), groupID: nil, text: multipleRate))
+            }
         }
 
         return blocks
@@ -145,6 +154,15 @@ struct TariffDocumentView: View {
             DocumentSectionTitle(title: content.firstPartTitle, blockID: TariffBlockID.firstPartTitle)
 
             VStack(spacing: 0) {
+                ForEach(Array(content.firstPartRows.enumerated()), id: \.offset) { index, row in
+                    FirstPartAmountRow(row: row, index: index)
+
+                    if index < content.firstPartRows.count - 1 {
+                        Divider()
+                            .padding(.horizontal, theme.spacingM)
+                    }
+                }
+
                 ForEach(Array(content.firstPartCategories.enumerated()), id: \.offset) { index, category in
                     FirstPartCategoryRow(category: category, categoryIndex: index)
 
@@ -183,17 +201,20 @@ struct TariffDocumentView: View {
                         .foregroundStyle(theme.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
 
-                    Text("legislation.tariff.bracket.single".localized)
-                        .font(theme.caption)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(theme.textSecondary)
-                        .frame(width: 50, alignment: .trailing)
+                    // One rate for each step: nothing to tell apart
+                    if content.hasMultipleRates {
+                        Text("legislation.tariff.bracket.single".localized)
+                            .font(theme.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(theme.textSecondary)
+                            .frame(width: 50, alignment: .trailing)
 
-                    Text("legislation.tariff.bracket.multiple".localized)
-                        .font(theme.caption)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(theme.textSecondary)
-                        .frame(width: 50, alignment: .trailing)
+                        Text("legislation.tariff.bracket.multiple".localized)
+                            .font(theme.caption)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(theme.textSecondary)
+                            .frame(width: 50, alignment: .trailing)
+                    }
                 }
                 .padding(.horizontal, theme.spacingM)
                 .padding(.vertical, theme.spacingS)
@@ -215,10 +236,12 @@ struct TariffDocumentView: View {
                             .foregroundStyle(theme.primaryText)
                             .frame(width: 50, alignment: .trailing)
 
-                        HighlightedText(text: bracket.multipleRate, blockID: TariffBlockID.bracketMultiple(index))
-                            .font(theme.caption)
-                            .foregroundStyle(theme.textSecondary)
-                            .frame(width: 50, alignment: .trailing)
+                        if let multipleRate = bracket.multipleRate {
+                            HighlightedText(text: multipleRate, blockID: TariffBlockID.bracketMultiple(index))
+                                .font(theme.caption)
+                                .foregroundStyle(theme.textSecondary)
+                                .frame(width: 50, alignment: .trailing)
+                        }
                     }
                     .textSelection(.enabled)
                     .padding(.horizontal, theme.spacingM)
@@ -239,6 +262,43 @@ struct TariffDocumentView: View {
                     .stroke(theme.border, lineWidth: 0.5)
             )
         }
+    }
+}
+
+// MARK: - First Part Amount Row
+
+/// Number, text and amount: nothing to open
+@available(iOS 26.0, *)
+private struct FirstPartAmountRow: View {
+
+    let row: TariffFirstPartRow
+    let index: Int
+
+    @Environment(\.theme) var theme
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("\(row.number).")
+                .font(theme.caption)
+                .fontWeight(.bold)
+                .foregroundStyle(theme.primaryText)
+                .frame(width: 24, alignment: .leading)
+
+            HighlightedText(text: row.label, blockID: TariffBlockID.rowLabel(index))
+                .font(theme.footnote)
+                .foregroundStyle(theme.textPrimary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            HighlightedText(text: row.amount, blockID: TariffBlockID.rowAmount(index))
+                .font(theme.footnote)
+                .fontWeight(.semibold)
+                .foregroundStyle(theme.primaryText)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .textSelection(.enabled)
+        .padding(.horizontal, theme.spacingM)
+        .padding(.vertical, theme.spacingS)
     }
 }
 

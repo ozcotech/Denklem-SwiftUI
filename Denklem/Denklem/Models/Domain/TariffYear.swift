@@ -13,6 +13,7 @@ import Foundation
 enum TariffYear: Int, CaseIterable, Identifiable, Hashable {
     case year2025 = 2025
     case year2026 = 2026
+    case year2027 = 2027
     
     // MARK: - Identifiable Conformance
     
@@ -45,6 +46,8 @@ enum TariffYear: Int, CaseIterable, Identifiable, Hashable {
             return "2025"
         case .year2026:
             return "2026"
+        case .year2027:
+            return "2027"
         }
     }
     
@@ -55,6 +58,8 @@ enum TariffYear: Int, CaseIterable, Identifiable, Hashable {
             return NSLocalizedString("tariff_year.2025.description", value: "2025 yılı resmi arabuluculuk tarifeleri", comment: "2025 official mediation tariffs")
         case .year2026:
             return NSLocalizedString("tariff_year.2026.description", value: "2026 yılı resmi arabuluculuk tarifeleri", comment: "2026 official mediation tariffs")
+        case .year2027:
+            return NSLocalizedString("tariff_year.2027.description", value: "2027 yılı resmi arabuluculuk tarifeleri", comment: "2027 official mediation tariffs")
         }
     }
     
@@ -72,6 +77,8 @@ enum TariffYear: Int, CaseIterable, Identifiable, Hashable {
             return true
         case .year2026:
             return true  // Official 2026 tariff
+        case .year2027:
+            return true  // Official 2027 tariff
         }
     }
     
@@ -99,6 +106,8 @@ enum TariffYear: Int, CaseIterable, Identifiable, Hashable {
             return Tariff2025.create()
         case .year2026:
             return Tariff2026.create()
+        case .year2027:
+            return Tariff2027.create()
         }
     }
     

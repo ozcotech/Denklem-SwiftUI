@@ -8,7 +8,7 @@
 import SwiftUI
 
 // MARK: - Serial Disputes Constants
-/// Constants for serial disputes calculation (Tariff Article 7/4)
+/// Constants for serial disputes calculation (Tariff Article 7/4, from 2027 on 6/2)
 struct SerialDisputesConstants {
 
     // MARK: - Dispute Type Enum
@@ -68,10 +68,4 @@ struct SerialDisputesConstants {
     // MARK: - Display Settings
     static let showCalculationBreakdown = true
     static let showTariffReference = true
-
-    // MARK: - Legal Reference
-    /// Returns localized legal article reference
-    static var legalArticle: String {
-        LocalizationKeys.SerialDisputes.legalArticle.localized
-    }
 }

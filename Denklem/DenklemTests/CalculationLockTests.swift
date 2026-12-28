@@ -11,8 +11,7 @@
 //  (2025_/2026_ARABULUCULUK_UCRET_TARIFESI.md, 20xx_AVUKATLIK_ASGARI_UCRET_TARIFESI.md),
 //  not copied from the code under test. SMM and time tests lock the current behaviour.
 //
-//  When the 2027 mediation tariff is added, extend the tables below with 2027 values
-//  and update `testTariffYears_supportedYears`.
+//  The mediation tariff of 2027 has other rules: its values are in Tariff2027LockTests.swift.
 //
 
 import XCTest
@@ -124,10 +123,10 @@ final class CalculationLockTests: XCTestCase {
     // MARK: - Supported Years
 
     func testTariffYears_supportedYears() {
-        // Update this list when the 2027 mediation tariff is added
-        XCTAssertEqual(TariffYear.allCases.map(\.rawValue), [2025, 2026])
+        // Update this list when a new mediation tariff is added
+        XCTAssertEqual(TariffYear.allCases.map(\.rawValue), [2025, 2026, 2027])
 
-        for year in [2025, 2026] {
+        for year in [2025, 2026, 2027] {
             XCTAssertNotNil(TariffFactory.createTariff(for: year), "factory \(year)")
             XCTAssertTrue(ValidationConstants.validateYear(year).isValid, "validation \(year)")
             XCTAssertTrue(TenancyCalculationConstants.isValidYear(year), "tenancy \(year)")
@@ -138,7 +137,7 @@ final class CalculationLockTests: XCTestCase {
             )
         }
 
-        for year in [2024, 2027] {
+        for year in [2024, 2028] {
             XCTAssertNil(TariffFactory.createTariff(for: year), "factory \(year)")
             XCTAssertFalse(ValidationConstants.validateYear(year).isValid, "validation \(year)")
             XCTAssertFalse(TenancyCalculationConstants.isValidYear(year), "tenancy \(year)")
@@ -206,9 +205,13 @@ final class CalculationLockTests: XCTestCase {
             XCTAssertEqual(tariff.year, year.rawValue, "\(year)")
             for type in DisputeType.allCases {
                 XCTAssertNotNil(tariff.hourlyRates[type.rawValue], "\(year) hourly rate \(type)")
-                XCTAssertEqual(tariff.fixedFees[type.rawValue]?.count, 4, "\(year) party tiers \(type)")
+                // One amount when each additional party has a price of its own
+                XCTAssertEqual(tariff.fixedFees[type.rawValue]?.count, tariff.additionalPartyRule == nil ? 4 : 1,
+                               "\(year) party tiers \(type)")
             }
-            XCTAssertEqual(tariff.partyCountThresholds, [2, 5, 10, Int.max], "\(year) party thresholds")
+            XCTAssertEqual(tariff.partyCountThresholds, tariff.additionalPartyRule == nil ? [2, 5, 10, Int.max] : [Int.max],
+                           "\(year) party thresholds")
+            XCTAssertTrue(tariff.validateData(), "\(year)")
             XCTAssertNotNil(tariff.minimumFees["general"], "\(year) general minimum (Art. 7/7)")
             XCTAssertNotNil(tariff.minimumFees["commercial"], "\(year) commercial minimum (Art. 7/6)")
             XCTAssertGreaterThan(tariff.serialCommercialFeePerFile, 0, "\(year) serial commercial (Art. 7/4)")
@@ -589,9 +592,9 @@ final class CalculationLockTests: XCTestCase {
     ]
 
     /// Every mediation tariff year has its in-app text, and the amounts printed in that text are the
-    /// ones the app calculates with. Covers a new TariffYear automatically.
+    /// ones the app calculates with: the tariffs with a category for each dispute type.
     func testMediationTariffDocuments_matchCalculationValues() throws {
-        for tariffYear in TariffYear.allCases {
+        for tariffYear in TariffYear.allCases where tariffYear.getTariffProtocol().distinguishesDisputeTypes {
             let year = tariffYear.rawValue
             let tariff = tariffYear.getTariffProtocol()
             let document = try XCTUnwrap(TariffDocumentContent.content(for: year), "\(year) text is missing")
@@ -615,21 +618,7 @@ final class CalculationLockTests: XCTestCase {
             }
             XCTAssertEqual(Set(coveredTypes), Set(DisputeType.allCases), "\(year) every dispute type has a row")
 
-            // Part 2: the text lists the width of each bracket, the app uses cumulative upper limits
-            var limit = 0.0
-            XCTAssertEqual(document.secondPartBrackets.count, tariff.brackets.count, "\(year) bracket count")
-            for (row, bracket) in zip(document.secondPartBrackets, tariff.brackets) {
-                let amount = try XCTUnwrap(amountsInTL(row.description).first, "\(year) \(row.description)")
-                if bracket.limit == .infinity {
-                    XCTAssertEqual(amount, limit, "\(year) last bracket starts where the previous one ends")
-                } else {
-                    limit += amount
-                    XCTAssertEqual(bracket.limit, limit, "\(year) bracket \(row.number) limit")
-                }
-                let rate = row.singleRate.filter { $0 != "%" && $0 != " " }.replacingOccurrences(of: ",", with: ".")
-                XCTAssertEqual(bracket.rate, try XCTUnwrap(Double(rate)) / 100, accuracy: 1e-9,
-                               "\(year) bracket \(row.number) rate")
-            }
+            try assertBrackets(of: document, match: tariff)
 
             // Art. 7: serial disputes (7/4), then the minimum fees (7/6 and 7/7), in this order
             let article7 = try XCTUnwrap(document.articles.first { $0.number == 7 })
@@ -641,6 +630,64 @@ final class CalculationLockTests: XCTestCase {
             ], "\(year) Art. 7 amounts")
         }
         XCTAssertNil(TariffDocumentContent.content(for: 2024))
+    }
+
+    /// Part 2: the text lists the width of each bracket, the app uses cumulative upper limits
+    private func assertBrackets(of document: TariffDocumentContent, match tariff: TariffProtocol) throws {
+        let year = tariff.year
+        var limit = 0.0
+        XCTAssertEqual(document.secondPartBrackets.count, tariff.brackets.count, "\(year) bracket count")
+        for (row, bracket) in zip(document.secondPartBrackets, tariff.brackets) {
+            let amount = try XCTUnwrap(amountsInTL(row.description).first, "\(year) \(row.description)")
+            if bracket.limit == .infinity {
+                XCTAssertEqual(amount, limit, "\(year) last bracket starts where the previous one ends")
+            } else {
+                limit += amount
+                XCTAssertEqual(bracket.limit, limit, "\(year) bracket \(row.number) limit")
+            }
+            let rate = row.singleRate.filter { $0 != "%" && $0 != " " }.replacingOccurrences(of: ",", with: ".")
+            XCTAssertEqual(bracket.rate, try XCTUnwrap(Double(rate)) / 100, accuracy: 1e-9,
+                           "\(year) bracket \(row.number) rate")
+        }
+    }
+
+    /// The text of 2027 has the same amounts for all disputes, and names the articles the app refers to
+    func testMediationTariffDocument2027_matchesCalculationValues() throws {
+        let tariff = TariffYear.year2027.getTariffProtocol()
+        let document = try XCTUnwrap(TariffDocumentContent.content(for: 2027))
+        XCTAssertEqual(document.year, 2027)
+        XCTAssertEqual(document.effectiveDate, "1 Ocak 2027")
+        XCTAssertEqual(document.articles.map(\.number), Array(1...8))
+        XCTAssertTrue(document.articles.last?.paragraphs.first?.contains("1/1/2027") == true)
+        try assertBrackets(of: document, match: tariff)
+        XCTAssertFalse(document.hasMultipleRates)
+
+        let rule = try XCTUnwrap(tariff.additionalPartyRule)
+        XCTAssertEqual(document.firstPartRows.flatMap { amountsInTL($0.amount) }, [rule.firstTwoHours, rule.furtherHour, rule.feePerParty])
+        XCTAssertTrue(document.firstPartRows[2].label.contains("en çok on ek taraf"))
+        XCTAssertEqual(rule.limit, 10)
+        XCTAssertTrue(document.firstPartCategories.isEmpty)
+
+        func paragraph(_ reference: String) throws -> String {
+            let numbers = reference.split(separator: "/").compactMap { Int($0) }
+            return try XCTUnwrap(document.articles.first { $0.number == numbers[0] }).paragraphs[numbers[1] - 1]
+        }
+        XCTAssertTrue(try paragraph(tariff.articles.tenancyMediation).contains("tahliye talepli uyuşmazlıklarda bir yıllık kira bedeli tutarının yarısı"))
+        XCTAssertTrue(try paragraph(tariff.articles.separateClaims).contains("her bir uyuşmazlık için ayrı ücrete hak kazanılır"))
+        XCTAssertTrue(try paragraph(tariff.articles.serialDisputes).contains("iki saatlik ücretin yüzde elli artırılmış tutarından az olmamak"))
+        let usual = tariff.minimumFeeRule(for: "other", agreementAmount: 12_000)
+        XCTAssertEqual(usual.fee, rule.firstTwoHours * 2)
+        XCTAssertTrue(try paragraph(usual.paragraph).contains("iki saatlik ücretin iki katından az olamaz"))
+        let small = tariff.minimumFeeRule(for: "other", agreementAmount: 11_999.99)
+        XCTAssertEqual(small.fee, rule.firstTwoHours * 1.5)
+        XCTAssertTrue(try paragraph(small.paragraph).contains("bu maddenin ikinci fıkrasında belirlenen usule göre"))
+
+        // The shared text has every article, amount and rate
+        let text = document.toPlainText()
+        for part in document.articles.flatMap(\.paragraphs) + document.firstPartRows.map(\.amount) + document.secondPartBrackets.map(\.singleRate) {
+            XCTAssertTrue(text.contains(part), part)
+        }
+        XCTAssertFalse(text.contains("Birden fazla"))
     }
 
     /// Every mediation tariff year is listed once on the Legislation screen, with the gazette date of its text

@@ -187,13 +187,12 @@ struct ReinstatementResultSheet: View {
             }
 
             // Party Count
-            detailRow(
-                label: LocalizationKeys.Reinstatement.partyCount.localized,
-                value: "\(result.partyCount)"
-            )
+            ForEach(result.partyCountRows, id: \.label) { row in
+                detailRow(label: row.label, value: row.value)
 
-            Divider()
-                .background(theme.outline.opacity(0.2))
+                Divider()
+                    .background(theme.outline.opacity(0.2))
+            }
 
             // Tariff Year
             detailRow(
@@ -262,6 +261,10 @@ struct ReinstatementResultSheet: View {
 
 extension ReinstatementResult {
 
+    fileprivate var partyCountRows: [(label: String, value: String)] {
+        tariffYear.partyCountRows(LocalizationKeys.Reinstatement.partyCount, partyCount: partyCount)
+    }
+
     /// Plain-text summary for sharing; mirrors ReinstatementResultSheet
     var shareText: String {
         var lines: [String] = []
@@ -290,7 +293,7 @@ extension ReinstatementResult {
             if let fixedFee = formattedFixedFee {
                 lines.append("\(LocalizationKeys.Result.mediationFee.localized) (x2): \(fixedFee)")
             }
-            lines.append("\(LocalizationKeys.Reinstatement.partyCount.localized): \(partyCount)")
+            lines += partyCountRows.map { "\($0.label): \($0.value)" }
             lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(tariffYear.rawValue)")
             if let noAgreementFeeNote {
                 lines.append(noAgreementFeeNote)

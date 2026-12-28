@@ -2,13 +2,14 @@
 
 What each calculation does, which law or tariff article it follows, and which decisions were made where the law leaves
 room. The code is the reference: `Denklem/Denklem/Models/Calculation/` (engines) and `Models/Data/` (values of each year).
-The amounts below are examples of 2026; the tariff texts are in this folder (`20xx_ARABULUCULUK_…`, `20xx_AVUKATLIK_…`).
+The amounts and article numbers below are those of 2026; what is different from 2027 on has [its own section](#mediation-tariff-2027).
+The tariff texts are in this folder (`20xx_ARABULUCULUK_…`, `20xx_AVUKATLIK_…`).
 
 The app is for information. It does not replace legal advice.
 
 ## Which year applies
 
-- **Mediation fee:** the tariff in force on the day the mediation **ended** (Mediation Tariff Art. 10). A mediation tariff
+- **Mediation fee:** the tariff in force on the day the mediation **ended** (Mediation Tariff Art. 10, in 2027 Art. 7/1). A mediation tariff
   is valid for a calendar year (`TariffYear`).
 - **Attorney fee:** its own list of years (`AttorneyFeeTariffYear`), because a new attorney tariff is in force from the day it
   is published: 2025 from 3 Oct 2024, 2026 from 4 Nov 2025, 2027 from 3 Nov 2026. The Tenancy screen uses this list for the
@@ -112,6 +113,52 @@ Example: agreement 14.000 TL, fee 9.000 TL (minimum), Ministry 2.000 TL:
 - Equal shares: the app shows the broad reading only.
 - The seller pays everything: the Ministry pays nothing, because there is no "fee the consumer has to pay".
 - No agreement: not on this screen, the mediation fee screen already answers it.
+
+## Mediation tariff 2027
+
+`Tariff2027.swift` · Official Gazette of 29 December 2026, No. 33475, in force from 1 January 2027
+
+The calculations above stay the same, with these differences. The years 2025 and 2026 are not affected.
+
+| | 2026 | 2027 | Article (2027) |
+|---|---|---|---|
+| Dispute type | changes the fee | does not change the fee, the app does not ask for it | |
+| First two hours | hourly fee for the number of parties × 2 | 6.000 TL in total | First Part, 1 |
+| More than two parties, no agreement | one of four steps | 300 TL for each additional party that was reached, at most ten | 5/5 |
+| Minimum fee with an agreement | 9.000 or 13.000 TL | 12.000 TL: twice the first two hours | 6/1 |
+| Agreed amount below the minimum fee | the minimum fee | 9.000 TL: the first two hours plus fifty percent | 6/3 |
+| Serial disputes, per file | 6.000 or 7.500 TL | 9.000 TL | 6/2 |
+| Tenancy, basis of the fee | half of one year's rent, yearly difference | the same | 5/4 |
+| Separate fee for each dispute | 6/1 | the same | 4/4 |
+
+Examples:
+
+| Case | Fee |
+|---|---|
+| Agreement 5.000 TL | 9.000 (Art. 6/3) |
+| Agreement 12.000 TL | 12.000 (minimum) |
+| Agreement 500.000 TL | 7 % = 35.000 |
+| Agreement 1.000.000 TL | 56.000 + 13.000 = 69.000 |
+| No agreement, 2 parties | 6.000 |
+| No agreement, 5 parties | 6.000 + 3 × 300 = 6.900 |
+| No agreement, 12 parties or more | 6.000 + 10 × 300 = 9.000 |
+
+**Tenancy, Art. 6/3:** the amount compared with the minimum fee is the basis of the calculation, for example half of one year's
+rent.
+
+**Further hours:** the tariff has 2.000 TL for each hour after the first two. The app calculates two hours, as in the other years,
+and names this amount in the details.
+
+**Consumer disputes (Law 6502 Art. 73/A-3):** for the share of the consumer the Ministry pays 3.000 TL. The amount follows the
+method used in practice in 2026, half of the fee of two hours (6.000 / 2). The app says so in the details, and that it will be
+updated once the practice for 2027 is known. When the seller pays everything the Ministry pays nothing.
+
+| Agreement | Fee | Who pays | Reading | Consumer | Seller | Ministry | Mediator gets |
+|---|---|---|---|---|---|---|---|
+| 5.000 | 9.000 | Equal shares | broad | 0 | 4.500 | 3.000 | 7.500 |
+| 500.000 | 35.000 | Equal shares | broad | 0 | 17.500 | 3.000 | 20.500 |
+| 500.000 | 35.000 | Consumer | narrow | 32.000 | 0 | 3.000 | 35.000 |
+| 500.000 | 35.000 | Consumer | broad | 17.500 | 0 | 3.000 | 20.500 |
 
 ## Attorney fee
 

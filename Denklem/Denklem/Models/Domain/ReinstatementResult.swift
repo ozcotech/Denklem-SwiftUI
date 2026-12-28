@@ -169,7 +169,7 @@ struct ReinstatementResult: Equatable {
     let partyCount: Int
     /// Detailed breakdown (only for agreement case)
     let breakdown: ReinstatementBreakdown?
-    /// Fixed fee used (only for no agreement case)
+    /// Fixed fee per hour (only for no agreement case, nil when the tariff has no fee per hour)
     let fixedFeeUsed: Double?
 
     // MARK: - Formatted Properties
@@ -228,7 +228,7 @@ extension ReinstatementResult {
         totalFee: Double,
         tariffYear: TariffYear,
         partyCount: Int,
-        fixedFeeUsed: Double
+        fixedFeeUsed: Double?
     ) -> ReinstatementResult {
         return ReinstatementResult(
             totalFee: totalFee,

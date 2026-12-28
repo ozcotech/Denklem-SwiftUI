@@ -37,18 +37,19 @@ final class MinimumFeeNoteTests: XCTestCase {
     }
 
     /// The paragraph follows the amount the calculation uses, and the official text in the app:
-    /// Art. 7/6 names the higher minimum, Art. 7/7 the general one. Covers a new TariffYear automatically.
+    /// Art. 7/6 names the higher minimum, Art. 7/7 the general one. 2027: Tariff2027LockTests.
     func testParagraphMatchesTheTariff() throws {
-        for year in TariffYear.allCases {
+        for year in [TariffYear.year2025, .year2026] {
             let tariff = year.getTariffProtocol()
             let document = try XCTUnwrap(TariffDocumentContent.content(for: year.rawValue))
             let paragraphs = try XCTUnwrap(document.articles.first { $0.number == 7 }).paragraphs
             for type in DisputeType.allCases {
                 let minimum = tariff.getMinimumFee(for: type.rawValue)
-                XCTAssertEqual(type.minimumFeeParagraph,
+                let paragraph = tariff.minimumFeeRule(for: type.rawValue, agreementAmount: 1).paragraph
+                XCTAssertEqual(paragraph,
                                minimum == tariff.minimumFees["commercial"] ? "7/6" : "7/7", "\(year) \(type)")
 
-                let number = try XCTUnwrap(Int(type.minimumFeeParagraph.dropFirst(2)))
+                let number = try XCTUnwrap(Int(paragraph.dropFirst(2)))
                 let printed = LocalizationHelper.formatCurrency(minimum).filter { $0.isNumber || $0 == "." || $0 == "," }
                 XCTAssertTrue(paragraphs[number - 1].contains("\(printed) TL'den az olamaz"),
                               "\(year) \(type): \(paragraphs[number - 1])")

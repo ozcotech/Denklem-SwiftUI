@@ -22,6 +22,13 @@ struct TariffPartyTier {
     let amount: String      // e.g., "785,00 TL"
 }
 
+/// Represents a row of a first part without dispute categories (from 2027 on)
+struct TariffFirstPartRow {
+    let number: Int
+    let label: String       // e.g., "Sonraki her saat için;"
+    let amount: String      // e.g., "2.000,00 TL"
+}
+
 /// Represents a dispute category in the first part table
 struct TariffFirstPartCategory {
     let number: Int
@@ -34,7 +41,7 @@ struct TariffSecondPartBracket {
     let number: Int
     let description: String    // e.g., "İlk 300.000,00 TL'si için"
     let singleRate: String     // e.g., "% 6"
-    let multipleRate: String   // e.g., "% 9"
+    var multipleRate: String?  // e.g., "% 9", nil when the tariff has one rate (from 2027 on)
 }
 
 /// Complete tariff document content for a specific year
@@ -44,7 +51,10 @@ struct TariffDocumentContent {
     let effectiveDate: String
     let articles: [TariffArticle]
     let firstPartTitle: String
-    let firstPartCategories: [TariffFirstPartCategory]
+    /// Until 2026: a category for each dispute type
+    var firstPartCategories: [TariffFirstPartCategory] = []
+    /// From 2027 on: the same amounts for all disputes
+    var firstPartRows: [TariffFirstPartRow] = []
     let secondPartTitle: String
     let secondPartBrackets: [TariffSecondPartBracket]
 }
@@ -58,6 +68,7 @@ extension TariffDocumentContent {
         switch year {
         case 2025: return Self.content2025
         case 2026: return Self.content2026
+        case 2027: return Self.content2027
         default: return nil
         }
     }
@@ -92,12 +103,21 @@ extension TariffDocumentContent {
             text += "\n"
         }
 
+        for row in firstPartRows {
+            text += "\(row.number). \(row.label) \(row.amount)\n"
+        }
+        if !firstPartRows.isEmpty { text += "\n" }
+
         // Second Part
         text += "\(secondPartTitle)\n\n"
 
         for bracket in secondPartBrackets {
             text += "\(bracket.number). \(bracket.description)\n"
-            text += "   Bir arabulucu: \(bracket.singleRate) | Birden fazla: \(bracket.multipleRate)\n"
+            if let multipleRate = bracket.multipleRate {
+                text += "   Bir arabulucu: \(bracket.singleRate) | Birden fazla: \(multipleRate)\n"
+            } else {
+                text += "   \(bracket.singleRate)\n"
+            }
         }
 
         return text
@@ -111,6 +131,13 @@ private enum PartyTierLabels {
     static let threeToFive = "Bir saati; 3-5 kişinin taraf olması durumunda, taraf sayısı gözetmeksizin"
     static let sixToTen = "Bir saati; 6-10 kişinin taraf olması durumunda, taraf sayısı gözetmeksizin"
     static let elevenPlus = "Bir saati; 11 ve daha fazla kişinin taraf olması durumunda, taraf sayısı gözetmeksizin"
+}
+
+/// Whether the second part has a column for more than one mediator
+extension TariffDocumentContent {
+    var hasMultipleRates: Bool {
+        secondPartBrackets.contains { $0.multipleRate != nil }
+    }
 }
 
 // MARK: - 2025 Content
@@ -493,4 +520,110 @@ extension TariffDocumentContent {
         ]
     )
     // swiftlint:enable function_body_length
+}
+
+// MARK: - 2027 Content
+
+extension TariffDocumentContent {
+
+    static let content2027 = TariffDocumentContent(
+        year: 2027,
+        gazetteInfo: "Resmi Gazete: 29 Aralık 2026, Sayı: 33475",
+        effectiveDate: "1 Ocak 2027",
+        articles: [
+            TariffArticle(
+                number: 1,
+                title: "Amaç, kapsam ve tanımlar",
+                paragraphs: [
+                    "Özel hukuk uyuşmazlıklarının arabuluculuk yoluyla çözümlenmesinde, arabulucu ile uyuşmazlığın tarafları arasında geçerli bir ücret sözleşmesi bulunmaması veya ücret miktarı konusunda arabulucu ile taraflar arasında ihtilaf bulunması durumlarında, 7/6/2012 tarihli ve 6325 sayılı Hukuk Uyuşmazlıklarında Arabuluculuk Kanunu, 2/6/2018 tarihli ve 30439 sayılı Resmî Gazete'de yayımlanan Hukuk Uyuşmazlıklarında Arabuluculuk Kanunu Yönetmeliği ve bu Tarife hükümleri uygulanır.",
+                    "Bu Tarifede belirlenen ücretlerin altında arabuluculuk ücreti kararlaştırılamaz. Aksine yapılan sözleşmelerin ücrete ilişkin hükümleri geçersiz olup, ücrete ilişkin olarak bu Tarife hükümleri uygulanır.",
+                    "Bu Tarifede geçen;\na) Ulaşma; arabulucunun her türlü iletişim vasıtasıyla tarafa ulaştığını teslim veya erişim kaydıyla ya da tarafın yanıtıyla kanıtlayabildiği hali,\nb) Ek taraf; ikiden fazla taraflı uyuşmazlıkta, kendisine ulaşılan taraflardan ilk ikisi dışında kalan her bir tarafı,\nc) Seri uyuşmazlık; taraflardan birinin aynı olduğu ve ilk başvuru tarihinden itibaren bir ay içinde başvurulan en az on uyuşmazlığı,\nifade eder."
+                ]
+            ),
+            TariffArticle(
+                number: 2,
+                title: "Arabuluculuk ücretinin kapsadığı işler",
+                paragraphs: [
+                    "Bu Tarifede yazılı arabuluculuk ücreti, uyuşmazlığın arabuluculuk yoluyla çözüme kavuşturulmasını sağlamak amacıyla, sarf ettiği emek ve mesainin karşılığı olarak arabulucuya yapılan parasal ödemedir.",
+                    "Arabuluculuk faaliyeti süresince arabulucu tarafından düzenlenen evrak ve yapılan diğer işlemler ayrı ücreti gerektirmez.",
+                    "Arabulucu, ihtiyari arabuluculuk süreci başlamadan önce arabuluculuk teklifinde bulunan taraf veya taraflardan ücret ve masraf isteyebilir. Bu fıkra uyarınca alınan ücret arabuluculuk süreci sonunda arabuluculuk ücretinden mahsup edilir. Arabuluculuk sürecinin başlamaması halinde bu ücret iade edilmez. Masraftan kullanılmayan kısım arabuluculuk süreci sonunda iade edilir.",
+                    "Arabulucu, dava şartı arabuluculuk sürecinde taraflardan masraf isteyemez."
+                ]
+            ),
+            TariffArticle(
+                number: 3,
+                title: "Arabuluculuk ücretinin ödenmesi",
+                paragraphs: [
+                    "Aksi kararlaştırılmadıkça arabuluculuk ücreti taraflarca eşit ödenir.",
+                    "Aynı uyuşmazlığın çözümüne ilişkin olarak, bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmında belirtilen hallerde arabuluculuk faaliyetinin birden çok arabulucu tarafından yürütülmesi durumunda, her bir arabulucuya bu kısımda öngörülen ücret ayrı ayrı ödenir.",
+                    "Aynı uyuşmazlığın çözümüne ilişkin olarak, bu Tarifenin eki Arabuluculuk Ücret Tarifesinin ikinci kısmında belirtilen hallerde arabuluculuk faaliyetinin birden çok arabulucu tarafından yürütülmesi durumunda, bu kısımda bir arabulucu için belirlenen ücretin yüzde elli fazlası, arabuluculara eşit olarak bölünerek ödenir."
+                ]
+            ),
+            TariffArticle(
+                number: 4,
+                title: "Ücreti hak etme",
+                paragraphs: [
+                    "Arabuluculuk faaliyetinin 6325 sayılı Kanunun 17 nci maddesinin birinci fıkrasında sayılan haller ile taraflardan birinin ölümü ya da iflası halinde arabuluculuk faaliyetini yürütme görevini kabul eden arabulucu, bu Tarife hükümleri ile belirlenen ücretin tamamına hak kazanır.",
+                    "Arabuluculuk faaliyetine başlandıktan sonra uyuşmazlığın arabuluculuğa elverişli olmadığı anlaşılır ve faaliyet bu nedenle sona erdirilirse, kusuru bulunmayan arabulucu ücretin tamamına hak kazanır.",
+                    "Arabuluculuk süreci devam ederken, arabuluculuk faaliyetinin konusuz kalması, feragat, kabul veya sulh gibi arabuluculuk yolu dışındaki yöntem ve nedenlerle uyuşmazlık giderilirse ücretin tamamına hak kazanılır.",
+                    "Arabuluculuk faaliyetinin yürütülmesi sırasında, yeni uyuşmazlık konularının ortaya çıkması halinde, her bir uyuşmazlık için ayrı ücrete hak kazanılır. Ancak dava şartı kapsamında yapılan arabuluculuk başvurularında anlaşmama durumunda bu hüküm uygulanmaz.",
+                    "Dava şartı arabuluculuk faaliyeti sonunda taraflara ulaşılamaması, taraflar katılmadığı için görüşme yapılamaması veya iki saatten az süren görüşmeler sonunda tarafların anlaşamamaları hallerinde, iki saatlik ücret tutarı bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmının birinci satırındaki tutar ile üçüncü satırındaki ek taraf ücretinin toplamına göre Adalet Bakanlığı bütçesinden ödenir. İki saatten fazla süren görüşmeler sonunda tarafların anlaşamamaları halinde ise iki saati aşan kısma ilişkin ücret aksi kararlaştırılmadıkça taraflarca eşit şekilde bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmına göre karşılanır. Adalet Bakanlığı bütçesinden ödenen ve taraflarca karşılanan arabuluculuk ücreti, yargılama giderlerinden sayılır.",
+                    "Dava şartı arabuluculuk sürecinde; sehven kayıt, mükerrer kayıt veya ikinci fıkra saklı kalmak şartıyla arabuluculuğa elverişli olmama nedeniyle sona erdirilmesi hallerinde arabulucuya ücret ödenmez."
+                ]
+            ),
+            TariffArticle(
+                number: 5,
+                title: "Arabuluculuk Ücret Tarifesine göre ücret",
+                paragraphs: [
+                    "Konusu para olmayan veya para ile değerlendirilemeyen uyuşmazlıklarda; arabuluculuk ücreti bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmına göre belirlenir.",
+                    "Konusu para olan veya para ile değerlendirilebilen uyuşmazlıklarda; arabuluculuk ücreti bu Tarifenin eki Arabuluculuk Ücret Tarifesinin ikinci kısmına göre belirlenir.",
+                    "Arabuluculuk sürecinin sonunda anlaşma sağlanamaması halinde, arabuluculuğun konusu para olan veya para ile değerlendirilebilen uyuşmazlık olsa bile arabulucu, arabuluculuk ücretini bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmına göre isteyebilir.",
+                    "Arabuluculuk sürecinin sonunda anlaşma sağlanması halinde, kira tespiti ve tahliye talepli uyuşmazlıklarda ücret; tahliye talepli uyuşmazlıklarda bir yıllık kira bedeli tutarının yarısı, kira tespiti uyuşmazlıklarında tespit olunan kira bedeli farkının bir yıllık tutarı üzerinden bu Tarifenin eki Arabuluculuk Ücret Tarifesinin ikinci kısmına göre belirlenir.",
+                    "Taraf sayısının ikiden fazla olduğu uyuşmazlıklarda anlaşma sağlanamaması halinde, her bir ek taraf için bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmının üçüncü satırındaki ücret ayrıca ödenir. Ulaşılan her bir ek taraf için ücrete eklenecek tutarın hesaplanmasında en fazla on ek taraf dikkate alınır."
+                ]
+            ),
+            TariffArticle(
+                number: 6,
+                title: "Alt sınırlar ve seri uyuşmazlıklar",
+                paragraphs: [
+                    "Arabuluculuk sürecinin sonunda anlaşma sağlanması halinde arabuluculuk ücreti, bu Tarifenin eki Arabuluculuk Ücret Tarifesinin birinci kısmının birinci satırında belirtilen iki saatlik ücretin iki katından az olamaz.",
+                    "Seri uyuşmazlıklarda anlaşma sağlanması halinde, arabuluculuğun konusu para olan veya para ile değerlendirilebilen hukuki uyuşmazlık olsa bile arabulucu, her bir uyuşmazlık bakımından, iki saatlik ücretin yüzde elli artırılmış tutarından az olmamak üzere ücret isteyebilir.",
+                    "Arabuluculuk süreci sonunda üzerinde anlaşılan tutarın bu maddenin birinci fıkrasına göre hesaplanan arabuluculuk ücretinden az olması halinde; arabulucu, bu maddenin ikinci fıkrasında belirlenen usule göre ücrete hak kazanır."
+                ]
+            ),
+            TariffArticle(
+                number: 7,
+                title: "Uygulanacak tarife",
+                paragraphs: [
+                    "Arabuluculuk ücretinin takdirinde, arabuluculuk faaliyetinin sona erdiği tarihte yürürlükte olan tarife esas alınır."
+                ]
+            ),
+            TariffArticle(
+                number: 8,
+                title: "Yürürlük",
+                paragraphs: [
+                    "Bu Tarife 1/1/2027 tarihinde yürürlüğe girer."
+                ]
+            )
+        ],
+        firstPartTitle: "Birinci Kısım – Konusu Para Olmayan veya Para ile Değerlendirilemeyen Hukuki Uyuşmazlıkların Arabuluculuk Yoluyla Çözüme Kavuşturulmasının Sağlanmasında Arabulucuya Ödenecek Ücret",
+        firstPartRows: [
+            TariffFirstPartRow(number: 1, label: "Taraf sayısına bakılmaksızın ilk iki saat için toplam;", amount: "6.000,00 TL"),
+            TariffFirstPartRow(number: 2, label: "Sonraki her saat için;", amount: "2.000,00 TL"),
+            TariffFirstPartRow(number: 3, label: "Ulaşılan her ek taraf için ücrete eklenecek tutar (en çok on ek taraf)", amount: "300,00 TL")
+        ],
+        secondPartTitle: "İkinci Kısım – Konusu Para Olan veya Para ile Değerlendirilebilen Hukuki Uyuşmazlıkların Arabuluculuk Yoluyla Çözüme Kavuşturulmasının Sağlanmasında Arabulucuya Ödenecek Ücret",
+        secondPartBrackets: [
+            TariffSecondPartBracket(number: 1, description: "İlk 800.000,00 TL'si için", singleRate: "%7"),
+            TariffSecondPartBracket(number: 2, description: "Sonra gelen 800.000,00 TL'si için", singleRate: "%6,5"),
+            TariffSecondPartBracket(number: 3, description: "Sonra gelen 1.600.000,00 TL'si için", singleRate: "%5,5"),
+            TariffSecondPartBracket(number: 4, description: "Sonra gelen 1.600.000,00 TL'si için", singleRate: "%4,5"),
+            TariffSecondPartBracket(number: 5, description: "Sonra gelen 2.400.000,00 TL'si için", singleRate: "%3,5"),
+            TariffSecondPartBracket(number: 6, description: "Sonra gelen 3.200.000,00 TL'si için", singleRate: "%3"),
+            TariffSecondPartBracket(number: 7, description: "Sonra gelen 4.000.000,00 TL'si için", singleRate: "%2,75"),
+            TariffSecondPartBracket(number: 8, description: "Sonra gelen 4.800.000,00 TL'si için", singleRate: "%2,5"),
+            TariffSecondPartBracket(number: 9, description: "Sonra gelen 5.600.000,00 TL'si için", singleRate: "%1,75"),
+            TariffSecondPartBracket(number: 10, description: "24.800.000,00 TL'nin yukarısı için", singleRate: "%1")
+        ]
+    )
 }

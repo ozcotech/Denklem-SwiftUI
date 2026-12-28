@@ -130,6 +130,12 @@ struct LocalizationKeys {
         static let equalText = "consumer_dispute.result.equal_text"
         static let sellerText = "consumer_dispute.result.seller_text"
 
+        // 2027: the Ministry pays half of the fee of two hours
+        static let fullTextHalf = "consumer_dispute.result.full_text_half"
+        static let partialTextHalf = "consumer_dispute.result.partial_text_half"
+        static let equalTextHalf = "consumer_dispute.result.equal_text_half"
+        static let ministryMethodNote = "consumer_dispute.result.ministry_method_note"
+
         // Result sheet — row labels
         static let rowMinistry = "consumer_dispute.result.row.ministry"               // "T.C. Adalet Bakanlığı"
         static let rowMediatorFull = "consumer_dispute.result.row.mediator_full"      // "Arabuluculuk Ücreti (Tam)"
@@ -357,6 +363,7 @@ struct LocalizationKeys {
     struct Input {
         static let agreementAmount = "input.agreement_amount"
         static let partyCount = "input.party_count"
+        static let partiesReached = "input.parties_reached"  // from 2027 on
         static let assignmentDate = "input.assignment_date"
         
     }
@@ -371,6 +378,7 @@ struct LocalizationKeys {
         static let agreementStatus = "result.agreement_status"
         static let partyCount = "result.party_count"
         static let tariffYear = "result.tariff_year"
+        static let newYearNote = "tariff_year.new_year_note" // top of the year menu in January and February
         static let calculationInfo = "result.calculation_info"
         static let calculationResult = "result.calculation_result"
         static let calculationMethod = "result.calculation_method"
@@ -379,7 +387,12 @@ struct LocalizationKeys {
         static let twoViewsTitle = "result.two_views.title"           // "Neden iki sonuç var?"
         static let twoViewsShortNote = "result.two_views.short_note"  // under the fee on the form
         static let mediationMinimumAppliedFormat = "result.mediation_minimum_applied_format"
+        static let smallAgreementFormat = "result.small_agreement_format"  // usual minimum fee, fee, article
+        static let firstTwoHours = "result.first_two_hours"
+        static let additionalPartiesFormat = "result.additional_parties_format"  // number, fee per party
+        static let additionalPartiesLimitFormat = "result.additional_parties_limit_format"
         static let noAgreementFeeNote = "result.no_agreement_fee_note"
+        static let noAgreementFeeNoteFormat = "result.no_agreement_fee_note_format" // fee for each further hour
         static let firstTier = "result.first_tier"
         static let nextTier = "result.next_tier"
         static let aboveTier = "result.above_tier"
@@ -567,7 +580,7 @@ struct LocalizationKeys {
         static let readingSeparate = "rent_special.readings.separate"
         static let readingSeparateText = "rent_special.readings.separate_text"
         static let readingSeparateSource = "rent_special.readings.separate_source"
-        static let minimumPerClaimFormat = "rent_special.readings.minimum_per_claim_format" // claim, calculated fee, minimum fee
+        static let minimumPerClaimFormat = "rent_special.readings.minimum_per_claim_format" // claim, calculated fee, minimum fee, article
         static let readArticle = "rent_special.readings.read_article"
         static let articleTitle = "rent_special.readings.article_title"
 
@@ -605,6 +618,7 @@ struct LocalizationKeys {
         static let step1Text = "onboarding.step1.text"
         static let step2Title = "onboarding.step2.title"
         static let step2Text = "onboarding.step2.text"
+        static let step2TextWithoutType = "onboarding.step2.text_without_type"
         static let step3Title = "onboarding.step3.title"
         static let step3Text = "onboarding.step3.text"
         static let skip = "onboarding.skip"

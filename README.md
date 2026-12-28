@@ -27,7 +27,7 @@ It works offline, collects no data, and speaks Turkish, English and Swedish.
 | **Attorney Fee** | The minimum attorney fee in mediation |
 | **Time** | The end dates of a mediation, with extension |
 
-Tariffs in the app: mediation 2025 and 2026, attorney fee 2025, 2026 and 2027.
+Tariffs in the app: mediation and attorney fee, each for 2025, 2026 and 2027.
 
 ## How It Works
 
@@ -42,8 +42,8 @@ Tariffs in the app: mediation 2025 and 2026, attorney fee 2025, 2026 and 2027.
 flowchart LR
     A{"Agreement?"}
     A -->|"Yes, on an amount"| B["Rates of the tariff,<br/>at least the minimum fee"]
-    A -->|"Yes, not about money"| C["Minimum fee<br/>of the dispute type"]
-    A -->|"No"| D["Hourly fee for the<br/>number of parties × 2 hours"]
+    A -->|"Yes, not about money"| C["Minimum fee<br/>of the tariff"]
+    A -->|"No"| D["Fee of two hours for the<br/>number of parties"]
 ```
 
 The law behind every calculation: [Calculation Rules](Documentation/CALCULATION_RULES.md).
@@ -78,7 +78,7 @@ More: [Folder Structure](Documentation/FOLDER_STRUCTURE.md) · [Screen Flow](Doc
 - Tenancy: two results for eviction and rent determination together, one for each view on the calculation
 
 **Next: v2.7.0**
-- The 2027 mediation tariff, as soon as it is published in the Official Gazette
+- The 2027 mediation tariff
 
 All versions: [CHANGELOG.md](CHANGELOG.md)
 

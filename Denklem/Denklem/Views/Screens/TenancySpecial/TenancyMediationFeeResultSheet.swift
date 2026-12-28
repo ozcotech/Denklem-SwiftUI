@@ -8,7 +8,7 @@
 import SwiftUI
 
 // MARK: - Tenancy Mediation Fee Result Sheet
-/// Result sheet for tenancy mediation fee (Article 7/5).
+/// Result sheet for tenancy mediation fee (Article 7/5, from 2027 on 5/4).
 /// Usually one fee and the calculation information. When eviction and determination are agreed together
 /// and the two views on the calculation lead to different fees, the sheet first says why there are two
 /// results; then each result has a card of its own: how it is calculated and what it is based on.
@@ -134,7 +134,7 @@ struct TenancyMediationFeeResultSheet: View {
                 ResultNote(text: note)
             }
             divider
-            ResultSource(text: LocalizationKeys.RentSpecial.readingSeparateSource.localized)
+            ResultSource(text: result.separateFeesSource)
         }
     }
 
@@ -200,6 +200,11 @@ struct TenancyMediationFeeResultSheet: View {
 
 extension TenancyMediationFeeResult {
 
+    /// Basis of the second reading
+    fileprivate var separateFeesSource: String {
+        LocalizationKeys.RentSpecial.readingSeparateSource.localized(articles.separateClaims)
+    }
+
     /// Plain-text summary for sharing; mirrors the cards of the result sheet
     var shareText: String {
         var lines: [String] = []
@@ -235,7 +240,7 @@ extension TenancyMediationFeeResult {
             add(LocalizationKeys.RentSpecial.determinationMediationFee, fees.determination)
             add(LocalizationKeys.Result.mediationFee, fees.total)
             lines.append(contentsOf: fees.minimumFeeNotes)
-            lines.append(LocalizationKeys.RentSpecial.readingSeparateSource.localized)
+            lines.append(separateFeesSource)
             lines.append("")
 
             lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")

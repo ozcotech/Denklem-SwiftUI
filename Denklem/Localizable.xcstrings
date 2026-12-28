@@ -2201,6 +2201,30 @@
         }
       }
     },
+    "consumer_dispute.result.ministry_method_note" : {
+      "comment" : "Orange note below the contribution of the Ministry, 2027",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Law No. 6502, Art. 73/A-3. The amount is calculated with the method used in practice in 2026 (half of the fee of two hours). It will be updated once this is settled."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lag nr 6502, art. 73/A-3. Beloppet är beräknat enligt den metod som användes i praktiken 2026 (hälften av arvodet för två timmar). Det uppdateras när frågan är klarlagd."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6502 sayılı Kanun m. 73/A-3. Tutar, 2026 uygulamasındaki hesap yöntemi (iki saatlik ücretin yarısı) esas alınarak hesaplanmıştır. Netleşince güncellenecektir."
+          }
+        }
+      }
+    },
     "consumer_dispute.result.row.mediator_full" : {
       "comment" : "Result row label: full mediation fee received by the mediator (narrow interpretation)",
       "extractionState" : "manual",
@@ -2345,6 +2369,30 @@
         }
       }
     },
+    "consumer_dispute.result.full_text_half" : {
+      "comment" : "2027: the Ministry pays half of the fee for two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The consumer may freely agree to pay the fee. The Ministry pays half of the fee of two hours, the consumer pays the rest."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Konsumenten kan frivilligt gå med på att betala arvodet. Departementet betalar hälften av arvodet för två timmar, konsumenten betalar resten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tüketici, ücreti ödemeyi serbest iradesiyle kabul edebilir. Bakanlık iki saatlik ücretin yarısını öder, kalanını tüketici tamamlar."
+          }
+        }
+      }
+    },
     "consumer_dispute.result.full_source" : {
       "comment" : "Consumer Dispute - source of the first view",
       "extractionState" : "manual",
@@ -2393,6 +2441,30 @@
         }
       }
     },
+    "consumer_dispute.result.partial_text_half" : {
+      "comment" : "2027: the Ministry pays half of the fee for two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half of the fee is the share of the consumer, half is the share of the seller. Instead of the share of the consumer, the Ministry pays half of the fee of two hours. The consumer only takes over the share of the seller."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halva arvodet är konsumentens andel, halva är säljarens. I stället för konsumentens andel betalar departementet hälften av arvodet för två timmar. Konsumenten tar bara över säljarens andel."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ücretin yarısı tüketicinin, yarısı satıcının payıdır. Tüketicinin payı yerine Bakanlık iki saatlik ücretin yarısını öder. Tüketici yalnızca satıcının payını üstlenir."
+          }
+        }
+      }
+    },
     "consumer_dispute.result.partial_source" : {
       "comment" : "Consumer Dispute - basis of the second view",
       "extractionState" : "manual",
@@ -2437,6 +2509,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Satıcı kendi payını öder. Tüketicinin payı yerine Bakanlık iki saatlik ücreti öder."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.equal_text_half" : {
+      "comment" : "2027: the Ministry pays half of the fee for two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The seller pays their own share. Instead of the share of the consumer, the Ministry pays half of the fee of two hours."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säljaren betalar sin egen andel. I stället för konsumentens andel betalar departementet hälften av arvodet för två timmar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Satıcı kendi payını öder. Tüketicinin payı yerine Bakanlık iki saatlik ücretin yarısını öder."
           }
         }
       }
@@ -4337,6 +4433,30 @@
         }
       }
     },
+    "input.parties_reached" : {
+      "comment" : "number of parties the mediator reached, tariffs from 2027 on",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parties Reached"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antal nådda parter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulaşılan Taraf Sayısı"
+          }
+        }
+      }
+    },
     "input.party_count" : {
       "comment" : "input filed",
       "extractionState" : "manual",
@@ -5329,6 +5449,54 @@
         }
       }
     },
+    "legislation.tariff.2027.subtitle" : {
+      "comment" : "legislation screen, official name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resmi Gazete: 29 Aralık 2026"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resmi Gazete: 29 Aralık 2026"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resmi Gazete: 29 Aralık 2026"
+          }
+        }
+      }
+    },
+    "legislation.tariff.2027.title" : {
+      "comment" : "legislation screen, official name",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Yılı Arabuluculuk Asgari Ücret Tarifesi"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Yılı Arabuluculuk Asgari Ücret Tarifesi"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Yılı Arabuluculuk Asgari Ücret Tarifesi"
+          }
+        }
+      }
+    },
     "legislation.tariff_name" : {
       "comment" : "Name of the mediation fee tariff - used in AppConstants",
       "extractionState" : "manual",
@@ -5827,6 +5995,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uyuşmazlık türünü seçin, anlaşma tutarını yazın ve Hesapla'ya dokunun."
+          }
+        }
+      }
+    },
+    "onboarding.step2.text_without_type" : {
+      "comment" : "Introduction, step 2, when the tariff of the year does not distinguish dispute types (from 2027 on)",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter the agreement amount and tap Calculate."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ange överenskommelsebeloppet och tryck på Beräkna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlaşma tutarını yazın ve Hesapla'ya dokunun."
           }
         }
       }
@@ -6798,19 +6990,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mediation Fee Tariff Art. 7/5"
+            "value" : "Mediation Fee Tariff Art. %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Medlingsarvodets tariff art. 7/5"
+            "value" : "Medlingsarvodets tariff art. %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arabuluculuk Asgari Ücret Tarifesi m.7/5"
+            "value" : "Arabuluculuk Asgari Ücret Tarifesi m.%@"
           }
         }
       }
@@ -7086,19 +7278,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Basis: Mediation Fee Tariff Art. 6/1"
+            "value" : "Basis: Mediation Fee Tariff Art. %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Grund: Medlingsarvodets tariff art. 6/1"
+            "value" : "Grund: Medlingsarvodets tariff art. %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dayanak: Arabuluculuk Asgari Ücret Tarifesi m.6/1"
+            "value" : "Dayanak: Arabuluculuk Asgari Ücret Tarifesi m.%@"
           }
         }
       }
@@ -7110,19 +7302,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: The calculated fee is %2$@, the minimum fee of %3$@ applied (Art. 7/7)."
+            "value" : "%1$@: The calculated fee is %2$@, the minimum fee of %3$@ applied (Art. %4$@)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Det beräknade arvodet är %2$@, minimiarvodet %3$@ tillämpades (art. 7/7)."
+            "value" : "%1$@: Det beräknade arvodet är %2$@, minimiarvodet %3$@ tillämpades (art. %4$@)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Hesaplanan ücret %2$@, asgari ücret %3$@ uygulandı (madde 7/7)."
+            "value" : "%1$@: Hesaplanan ücret %2$@, asgari ücret %3$@ uygulandı (madde %4$@)."
           }
         }
       }
@@ -7339,6 +7531,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yukarısı"
+          }
+        }
+      }
+    },
+    "result.additional_parties_format" : {
+      "comment" : "row: number of additional parties, fee for each",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional parties (%1$lld × %2$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ytterligare parter (%1$lld × %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ek taraf (%1$lld × %2$@)"
+          }
+        }
+      }
+    },
+    "result.additional_parties_limit_format" : {
+      "comment" : "row: more additional parties than the tariff counts",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Additional parties (at most %1$lld × %2$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ytterligare parter (högst %1$lld × %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ek taraf (en çok %1$lld × %2$@)"
           }
         }
       }
@@ -7583,6 +7823,30 @@
         }
       }
     },
+    "result.first_two_hours" : {
+      "comment" : "row: fee of the first two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First two hours"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De första två timmarna"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlk iki saat"
+          }
+        }
+      }
+    },
     "result.mediation_fee" : {
       "comment" : "result label",
       "extractionState" : "manual",
@@ -7627,6 +7891,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arabuluculuk Asgari Ücret Tarifesi madde %@ uygulandı."
+          }
+        }
+      }
+    },
+    "result.small_agreement_format" : {
+      "comment" : "usual minimum fee, fee, article",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The agreed amount is lower than the minimum fee of %1$@, so the fee is %2$@ (Art. %3$@)."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det överenskomna beloppet är lägre än minimiarvodet %1$@, därför är arvodet %2$@ (art. %3$@)."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anlaşılan tutar, asgari ücret olan %1$@ tutarından az olduğu için ücret %2$@ (madde %3$@)."
           }
         }
       }
@@ -7747,6 +8035,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dava şartı arabuluculukta bu iki saatlik ücreti Adalet Bakanlığı öder. İki saati aşan süre için taraflardan ayrıca ücret istenebilir."
+          }
+        }
+      }
+    },
+    "result.no_agreement_fee_note_format" : {
+      "comment" : "The same from 2027 on, with the fee for each further hour",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In mandatory mediation, the Ministry of Justice pays this two-hour fee. For each hour beyond two hours, the parties may be asked for an additional %@."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vid obligatorisk medling betalar justitiedepartementet detta arvode för två timmar. För varje timme utöver två timmar kan ytterligare %@ begäras av parterna."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dava şartı arabuluculukta bu iki saatlik ücreti Adalet Bakanlığı öder. İki saati aşan her saat için taraflardan ayrıca %@ istenebilir."
           }
         }
       }
@@ -8070,19 +8382,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Article 7/4"
+            "value" : "Article %@"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Artikel 7/4"
+            "value" : "Artikel %@"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Madde 7/4"
+            "value" : "Madde %@"
           }
         }
       }
@@ -9043,6 +9355,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2026 Yılı Resmi Arabuluculuk Tarifesi"
+          }
+        }
+      }
+    },
+    "tariff_year.2027.description" : {
+      "comment" : "tariff year",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Official Mediation Tariffs"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Officiella medlingstariffer"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2027 Yılı Resmi Arabuluculuk Tarifesi"
+          }
+        }
+      }
+    },
+    "tariff_year.new_year_note" : {
+      "comment" : "Top of the year menu in January and February: the tariff of the day the mediation ended applies",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tariff of the year in which the mediation process was concluded applies."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tariffen för det år då medlingsprocessen avslutades gäller."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arabuluculuk süreci hangi yıl sonuçlandıysa o yılın tarifesi uygulanır."
           }
         }
       }

@@ -127,7 +127,8 @@ struct LocalizationHelper {
         let formatter = NumberFormatter()
         formatter.locale = currentLocale
         formatter.minimumFractionDigits = 0
-        formatter.maximumFractionDigits = 1
+        // Two: the mediation tariff of 2027 has rates such as 2,75 %
+        formatter.maximumFractionDigits = 2
         return formatter.string(from: NSNumber(value: percentage)) ?? "\(percentage)"
     }
 

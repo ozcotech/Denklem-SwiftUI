@@ -14,7 +14,7 @@ struct SerialDisputesInput: Equatable, Codable {
     let disputeType: SerialDisputesConstants.DisputeType
     /// Number of dispute files
     let fileCount: Int
-    /// Tariff year (2025 or 2026)
+    /// Tariff year
     let tariffYear: Int
 
     // MARK: - Validation
@@ -71,10 +71,19 @@ struct SerialDisputesResult: Equatable, Codable {
         return LocalizationHelper.formatCurrency(feePerFile)
     }
 
+    /// Whether the fee depends on the type of the dispute; if not, it is not shown
+    var showsDisputeType: Bool {
+        tariff.distinguishesDisputeTypes
+    }
+
+    private var tariff: TariffProtocol {
+        (TariffYear(rawValue: tariffYear) ?? .current).getTariffProtocol()
+    }
+
     /// Legal reference text based on current locale
     var legalReference: String {
         let tariffName = LocalizationKeys.SerialDisputes.tariffName.localized
-        let article = LocalizationKeys.SerialDisputes.legalArticle.localized
+        let article = LocalizationKeys.SerialDisputes.legalArticle.localized(tariff.articles.serialDisputes)
         return "\(tariffYear) \(tariffName) \(article)"
     }
 }

@@ -52,7 +52,7 @@ struct ReinstatementCalculator {
         )
 
         // Get minimum fee to check if it was applied
-        let minimumFee = tariff.getMinimumFee(for: disputeType)
+        let minimumFee = tariff.minimumFeeRule(for: disputeType, agreementAmount: totalAmount).fee
         let bracketFee = tariff.calculateBracketFee(for: totalAmount)
         let isMinimumApplied = bracketFee < minimumFee
 
@@ -89,8 +89,10 @@ struct ReinstatementCalculator {
             partyCount: input.partyCount
         )
 
-        // Get the fixed fee used for calculation
-        let fixedFee = tariff.getFixedFee(for: disputeType, partyCount: input.partyCount)
+        // The fixed fee per hour, only for a tariff that has one (AdditionalPartyRule: one price for both hours)
+        let fixedFee = tariff.additionalPartyRule == nil
+            ? tariff.getFixedFee(for: disputeType, partyCount: input.partyCount)
+            : nil
 
         return ReinstatementResult.notAgreed(
             totalFee: calculatedFee,

@@ -40,9 +40,9 @@ final class TenancyTwoResultsTests: XCTestCase {
             for amount in [18_000.0, 24_000, 15_000, 9_000, 3_000, 250_000, 50_000, 300_000, 500_000] {
                 XCTAssertTrue(two.contains(LocalizationHelper.formatCurrency(amount)), "\(language) \(amount): \(two)")
             }
-            for key in [LocalizationKeys.RentSpecial.readingsNote, LocalizationKeys.RentSpecial.readingTotalSource,
-                        LocalizationKeys.RentSpecial.readingSeparateSource] {
-                XCTAssertTrue(two.contains(key.localized), "\(language) \(key)")
+            for text in [LocalizationKeys.RentSpecial.readingsNote.localized, LocalizationKeys.RentSpecial.readingTotalSource.localized,
+                         LocalizationKeys.RentSpecial.readingSeparateSource.localized("6/1")] {
+                XCTAssertTrue(two.contains(text), "\(language) \(text)")
             }
 
             // One claim, or both readings with the same fee: nothing about two results

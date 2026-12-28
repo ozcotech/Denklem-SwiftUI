@@ -82,10 +82,12 @@ struct SerialDisputesResultSheet: View {
             title: LocalizationKeys.Result.mediationFee.localized,
             formattedAmount: result.formattedTotalFee
         ) {
-            Text(result.disputeType.displayName)
-                .font(theme.caption)
-                .fontWeight(.semibold)
-                .foregroundStyle(theme.textSecondary)
+            if result.showsDisputeType {
+                Text(result.disputeType.displayName)
+                    .font(theme.caption)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(theme.textSecondary)
+            }
         }
     }
 
@@ -94,13 +96,15 @@ struct SerialDisputesResultSheet: View {
     private var detailsCard: some View {
         DetailsCard(title: LocalizationKeys.Result.calculationInfo.localized) {
             // Dispute Type
-            detailRow(
-                label: LocalizationKeys.SerialDisputes.disputeTypeLabel.localized,
-                value: result.disputeType.displayName
-            )
+            if result.showsDisputeType {
+                detailRow(
+                    label: LocalizationKeys.SerialDisputes.disputeTypeLabel.localized,
+                    value: result.disputeType.displayName
+                )
 
-            Divider()
-                .background(theme.outline.opacity(0.2))
+                Divider()
+                    .background(theme.outline.opacity(0.2))
+            }
 
             // File Count
             detailRow(
@@ -148,7 +152,9 @@ extension SerialDisputesResult {
         lines.append("")
 
         lines.append("\(LocalizationKeys.Result.calculationInfo.localized):")
-        lines.append("\(LocalizationKeys.SerialDisputes.disputeTypeLabel.localized): \(disputeType.displayName)")
+        if showsDisputeType {
+            lines.append("\(LocalizationKeys.SerialDisputes.disputeTypeLabel.localized): \(disputeType.displayName)")
+        }
         lines.append("\(LocalizationKeys.SerialDisputes.fileCountLabel.localized): \(fileCount)")
         lines.append("\(LocalizationKeys.SerialDisputes.feePerFile.localized): \(formattedFeePerFile)")
         lines.append("\(LocalizationKeys.SerialDisputes.tariffYearLabel.localized): \(tariffYear)")

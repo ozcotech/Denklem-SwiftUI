@@ -64,11 +64,18 @@ final class OnboardingViewModel: ObservableObject {
 
     /// The part of the story that belongs to each step. It plays once and stops at its last moment, where the
     /// next step goes on: starting over again and again was confusing (user, 2026-12-26).
-    static let stories: [[OnboardingMoment]] = [
-        [.calculations, .focusMediationFee, .touchMediationFee, .form],
-        [.form, .focusDisputeType, .touchDisputeType, .disputeType, .touchAmount, .amountBegun, .amount, .touchCalculate, .fee],
-        [.fee, .touchFee, .details, .detailRows]
-    ]
+    static let stories = stories(asksDisputeType: asksDisputeType)
+
+    /// Without the question about the dispute type when the form does not ask it (tariffs from 2027 on)
+    static func stories(asksDisputeType: Bool) -> [[OnboardingMoment]] {
+        [
+            [.calculations, .focusMediationFee, .touchMediationFee, .form],
+            [.form]
+                + (asksDisputeType ? [.focusDisputeType, .touchDisputeType, .disputeType] : [])
+                + [.touchAmount, .amountBegun, .amount, .touchCalculate, .fee],
+            [.fee, .touchFee, .details, .detailRows]
+        ]
+    }
 
     /// One picture that says enough on its own, for Reduce Motion
     static let stills: [OnboardingMoment] = [.touchMediationFee, .fee, .detailRows]
@@ -116,6 +123,8 @@ final class OnboardingViewModel: ObservableObject {
     /// so the introduction never shows a different figure than the app.
     /// The amount lies well above the minimum fee: that would need a note of its own.
     static let exampleDisputeType: DisputeType = .workerEmployer
+    /// Whether the form of the example has the question about the dispute type
+    static let asksDisputeType = exampleResult.input.tariffYear.getTariffProtocol().distinguishesDisputeTypes
     static let exampleAmount: Double = 300_000
     static let exampleResult = TariffCalculator.calculateFee(input: CalculationInput(
         disputeType: exampleDisputeType,

@@ -16,16 +16,23 @@ final class OnboardingTests: XCTestCase {
     /// Every step tells its part in the right order and begins where the one before it ended:
     /// the phone never jumps back when the next step opens
     func testStories() {
-        let stories = OnboardingViewModel.stories
-        XCTAssertEqual(stories.count, 3)
-        for story in stories {
-            XCTAssertEqual(story, story.sorted())
-            XCTAssertEqual(Set(story).count, story.count)
+        for asksDisputeType in [true, false] {
+            let stories = OnboardingViewModel.stories(asksDisputeType: asksDisputeType)
+            XCTAssertEqual(stories.count, 3)
+            for story in stories {
+                XCTAssertEqual(story, story.sorted())
+                XCTAssertEqual(Set(story).count, story.count)
+            }
+            for (story, next) in zip(stories, stories.dropFirst()) {
+                XCTAssertEqual(story.last, next.first)
+            }
+            // The introduction shows the question about the dispute type exactly when the form asks it
+            let question: Set<OnboardingMoment> = [.focusDisputeType, .touchDisputeType, .disputeType]
+            XCTAssertEqual(Set(stories.joined()),
+                           asksDisputeType ? Set(OnboardingMoment.allCases) : Set(OnboardingMoment.allCases).subtracting(question))
         }
-        for (story, next) in zip(stories, stories.dropFirst()) {
-            XCTAssertEqual(story.last, next.first)
-        }
-        XCTAssertEqual(Set(stories.joined()), Set(OnboardingMoment.allCases))
+        XCTAssertEqual(OnboardingViewModel.asksDisputeType, TariffYear.current != .year2027)
+        XCTAssertEqual(OnboardingViewModel.stories, OnboardingViewModel.stories(asksDisputeType: OnboardingViewModel.asksDisputeType))
     }
 
     /// Reduce Motion: one still picture per step, taken from the story of that step

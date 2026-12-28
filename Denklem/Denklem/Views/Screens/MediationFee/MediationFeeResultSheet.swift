@@ -129,6 +129,17 @@ struct MediationFeeResultSheet: View {
         }
     }
 
+    // MARK: - Rows of the Tariff
+
+    /// Whether the fee depends on the dispute type; if not, it was not asked
+    private var showsDisputeType: Bool {
+        result.input.tariffYear.getTariffProtocol().distinguishesDisputeTypes
+    }
+
+    private var partyCountRows: [(label: String, value: String)] {
+        result.input.tariffYear.partyCountRows(LocalizationKeys.Result.partyCount, partyCount: result.input.partyCount)
+    }
+
     // MARK: - Share Text
 
     private var shareText: String {
@@ -148,11 +159,13 @@ struct MediationFeeResultSheet: View {
 
         lines.append("\(LocalizationKeys.Result.agreementStatus.localized): \(result.agreementStatus.displayName)")
 
-        lines.append("\(LocalizationKeys.Result.disputeType.localized): \(result.disputeType.shortName)")
+        if showsDisputeType {
+            lines.append("\(LocalizationKeys.Result.disputeType.localized): \(result.disputeType.shortName)")
+        }
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.input.tariffYear.displayName)")
 
         if result.input.agreementStatus == .notAgreed {
-            lines.append("\(LocalizationKeys.Result.partyCount.localized): \(result.input.partyCount)")
+            lines += partyCountRows.map { "\($0.label): \($0.value)" }
         }
 
         if let amount = result.input.disputeAmount {
@@ -257,16 +270,18 @@ struct MediationFeeResultSheet: View {
                 }
             }
 
-            revealRow(order: 2) {
-                VStack(spacing: theme.spacingS) {
-                    Divider()
-                        .background(theme.outline.opacity(0.2))
+            if showsDisputeType {
+                revealRow(order: 2) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider()
+                            .background(theme.outline.opacity(0.2))
 
-                    // Dispute Type
-                    detailRow(
-                        label: LocalizationKeys.Result.disputeType.localized,
-                        value: result.disputeType.shortName
-                    )
+                        // Dispute Type
+                        detailRow(
+                            label: LocalizationKeys.Result.disputeType.localized,
+                            value: result.disputeType.shortName
+                        )
+                    }
                 }
             }
 
@@ -287,13 +302,12 @@ struct MediationFeeResultSheet: View {
             if result.input.agreementStatus == .notAgreed {
                 revealRow(order: 4) {
                     VStack(spacing: theme.spacingS) {
-                        Divider()
-                            .background(theme.outline.opacity(0.2))
+                        ForEach(partyCountRows, id: \.label) { row in
+                            Divider()
+                                .background(theme.outline.opacity(0.2))
 
-                        detailRow(
-                            label: LocalizationKeys.Result.partyCount.localized,
-                            value: "\(result.input.partyCount)"
-                        )
+                            detailRow(label: row.label, value: row.value)
+                        }
                     }
                 }
             }

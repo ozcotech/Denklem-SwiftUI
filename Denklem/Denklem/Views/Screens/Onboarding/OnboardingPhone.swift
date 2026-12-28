@@ -155,13 +155,16 @@ extension OnboardingMoment {
 
     /// Height on the phone screen, in points from its upper edge, that the camera goes close to, nil for the whole phone.
     /// Only the direction of view: it need not be exact, the finger finds its element by itself.
-    var cameraY: CGFloat? {
+    @available(iOS 26.0, *)
+    @MainActor var cameraY: CGFloat? {
+        // The form is lower without the question about the dispute type
+        let formShift: CGFloat = OnboardingViewModel.asksDisputeType ? 0 : -66
         switch self {
         case .focusMediationFee, .touchMediationFee: return 677
         case .focusDisputeType, .touchDisputeType, .disputeType: return 340
-        case .touchAmount, .amountBegun, .amount: return 400
-        case .touchCalculate: return 480
-        case .fee, .touchFee: return 570
+        case .touchAmount, .amountBegun, .amount: return 400 + formShift
+        case .touchCalculate: return 480 + formShift
+        case .fee, .touchFee: return 570 + formShift
         case .calculations, .form, .details, .detailRows: return nil
         }
     }

@@ -164,6 +164,7 @@ struct ReinstatementView: View {
     private var partyCountRow: some View {
         FormRow(label: viewModel.partyCountLabel) {
             FormPartyCountField(
+                label: viewModel.partyCountLabel,
                 text: $viewModel.partyCountText,
                 focus: $focusedField,
                 focusValue: .partyCount

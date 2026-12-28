@@ -73,7 +73,28 @@ protocol TariffProtocol {
     /// - Returns: Minimum fee in TL (general or commercial)
     func getMinimumFee(for disputeType: String) -> Double
 
-    // MARK: - Serial Disputes (Art. 7/4)
+    /// Minimum fee of an agreement on this amount, with the paragraph that sets it
+    /// - Parameter agreementAmount: nil for an agreement without an amount (non-monetary dispute)
+    func minimumFeeRule(for disputeType: String, agreementAmount: Double?) -> MinimumFeeRule
+
+    // MARK: - Rules That Differ Between the Years
+
+    /// Whether a fee depends on the type of the dispute. False: the app does not ask for it.
+    var distinguishesDisputeTypes: Bool { get }
+
+    /// Set when each party that was reached beyond the first two adds an amount to the two hours,
+    /// nil when the First Part has one amount for each range of party counts
+    var additionalPartyRule: AdditionalPartyRule? { get }
+
+    /// For the share of the consumer the Ministry of Justice pays the hourly fee per party for two hours
+    /// (Law 6502 Art. 73/A-3). True when the tariff has one amount for both parties and half of it is used:
+    /// the texts say so, with a note that it will be updated.
+    var consumerMinistryPaysHalf: Bool { get }
+
+    /// Articles named in the texts of the app
+    var articles: TariffArticleNumbers { get }
+
+    // MARK: - Serial Disputes (Art. 7/4, from 2027 on Art. 6/2)
 
     /// Fee per file for serial disputes settled with an agreement — commercial disputes (Art. 7/4)
     var serialCommercialFeePerFile: Double { get }
@@ -196,6 +217,25 @@ extension TariffProtocol {
         }
         return minimumFees["general"] ?? 9000.0
     }
+
+    // MARK: - Rules of the Tariffs until 2026
+
+    /// Art. 7/6 for commercial disputes and partition of co-ownership, Art. 7/7 for all others
+    func minimumFeeRule(for disputeType: String, agreementAmount: Double?) -> MinimumFeeRule {
+        let hasHigherMinimum = disputeType == DisputeConstants.DisputeTypeKeys.commercial ||
+            disputeType == DisputeConstants.DisputeTypeKeys.partnershipDissolution
+        return MinimumFeeRule(fee: getMinimumFee(for: disputeType), paragraph: hasHigherMinimum ? "7/6" : "7/7")
+    }
+
+    var distinguishesDisputeTypes: Bool { true }
+
+    var additionalPartyRule: AdditionalPartyRule? { nil }
+
+    var consumerMinistryPaysHalf: Bool { false }
+
+    var articles: TariffArticleNumbers {
+        TariffArticleNumbers(tenancyMediation: "7/5", separateClaims: "6/1", serialDisputes: "7/4")
+    }
     
     func calculateBracketFee(for amount: Double) -> Double {
         return calculateBracketFeeWithBreakdown(for: amount).fee
@@ -268,7 +308,7 @@ extension TariffProtocol {
 
     func calculateAgreementFeeWithBreakdown(disputeType: String, amount: Double, partyCount: Int) -> (fee: Double, bracketSteps: [BracketBreakdownStep], bracketTotal: Double, minimumFee: Double, usedMinimumFee: Bool) {
         let (bracketFee, steps) = calculateBracketFeeWithBreakdown(for: amount)
-        let minimumFee = getMinimumFee(for: disputeType)
+        let minimumFee = minimumFeeRule(for: disputeType, agreementAmount: amount).fee
         let usedMinimum = bracketFee < minimumFee
         let finalFee = max(bracketFee, minimumFee)
         return (finalFee, steps, bracketFee, minimumFee, usedMinimum)
@@ -354,7 +394,7 @@ struct TariffFactory: TariffFactoryProtocol {
     }
     
     /// Returns all available tariff years from TariffConstants
-    /// - Returns: Array of supported years [2025, 2026]
+    /// - Returns: Array of supported years
     static func getAvailableYears() -> [Int] {
         return TariffConstants.availableYears
     }

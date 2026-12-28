@@ -125,10 +125,10 @@ struct CourtMinimumWarning: Equatable, Identifiable {
 }
 
 // MARK: - Tenancy Mediation Fee Result
-/// Result of the tenancy mediation fee (Art. 7/5).
+/// Result of the tenancy mediation fee (Art. 7/5, from 2027 on Art. 5/4).
 /// There are two views on the fee when eviction and determination of the rent are agreed together
 /// (sources: Documentation/CALCULATION_RULES.md):
-/// - on the total: the amounts are added, the rates and the minimum fee (Art. 7/7) apply once → `totalFee`
+/// - on the total: the amounts are added, the rates and the minimum fee apply once → `totalFee`
 /// - each claim separately: a fee of its own for each claim, each at least the minimum fee → `separateFees`
 /// With one claim both are the same, so there is only `totalFee`.
 struct TenancyMediationFeeResult: Equatable {
@@ -136,7 +136,7 @@ struct TenancyMediationFeeResult: Equatable {
     let totalFee: Double
     /// Calculated fee before minimum enforcement (nil if no minimum applied)
     let originalCalculatedFee: Double?
-    /// Whether minimum fee (Art. 7/7) was applied to `totalFee`
+    /// Whether the minimum fee was applied to `totalFee`
     let isMinimumApplied: Bool
     /// The other reading, nil with one claim
     let separateFees: SeparateFees?
@@ -153,16 +153,22 @@ struct TenancyMediationFeeResult: Equatable {
     struct SeparateFees: Equatable {
         let calculatedEviction: Double
         let calculatedDetermination: Double
-        let minimumFee: Double
+        let evictionMinimum: MinimumFeeRule
+        let determinationMinimum: MinimumFeeRule
 
-        var eviction: Double { max(calculatedEviction, minimumFee) }
-        var determination: Double { max(calculatedDetermination, minimumFee) }
+        var eviction: Double { max(calculatedEviction, evictionMinimum.fee) }
+        var determination: Double { max(calculatedDetermination, determinationMinimum.fee) }
         var total: Double { eviction + determination }
     }
 
     /// Amount the rates are applied to: half of the yearly rent plus the yearly difference
     var totalInputAmount: Double {
         (evictionInputAmount ?? 0) + (determinationInputAmount ?? 0)
+    }
+
+    /// Articles of the tariff of the year
+    var articles: TariffArticleNumbers {
+        (TariffYear(rawValue: tariffYear) ?? .current).getTariffProtocol().articles
     }
 
     /// Whether both types were calculated
@@ -178,6 +184,6 @@ struct TenancyMediationFeeResult: Equatable {
 
     /// Legal reference text
     var legalReference: String {
-        return LocalizationKeys.RentSpecial.mediationFeeLegalReference.localized
+        return LocalizationKeys.RentSpecial.mediationFeeLegalReference.localized(articles.tenancyMediation)
     }
 }

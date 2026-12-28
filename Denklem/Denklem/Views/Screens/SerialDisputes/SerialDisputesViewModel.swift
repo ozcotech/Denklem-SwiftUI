@@ -63,6 +63,11 @@ final class SerialDisputesViewModel: ObservableObject {
         TariffYear.allCases
     }
 
+    /// Whether the fee of the selected tariff depends on the dispute type; if not, there is no such question
+    var asksDisputeType: Bool {
+        selectedYear.getTariffProtocol().distinguishesDisputeTypes
+    }
+
     static let fileCountLimits =
         SerialDisputesConstants.Validation.minimumFileCount...SerialDisputesConstants.Validation.maximumFileCount
 

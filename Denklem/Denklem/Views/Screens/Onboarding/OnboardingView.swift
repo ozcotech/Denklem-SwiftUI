@@ -159,7 +159,8 @@ struct OnboardingView: View {
         typealias Keys = LocalizationKeys.Onboarding
         return [
             (Keys.step1Title.localized, Keys.step1Text.localized),
-            (Keys.step2Title.localized, Keys.step2Text.localized),
+            (Keys.step2Title.localized,
+             (OnboardingViewModel.asksDisputeType ? Keys.step2Text : Keys.step2TextWithoutType).localized),
             (Keys.step3Title.localized, Keys.step3Text.localized)
         ]
     }

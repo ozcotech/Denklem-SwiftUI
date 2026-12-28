@@ -140,13 +140,18 @@ final class MediationFeeViewModel: ObservableObject {
         !hasAgreement
     }
 
+    /// Whether the fee of the selected tariff depends on the dispute type; if not, there is no such question
+    var asksDisputeType: Bool {
+        selectedYear.getTariffProtocol().distinguishesDisputeTypes
+    }
+
     /// Whether calculate button is enabled
     var isCalculateButtonEnabled: Bool {
-        guard selectedDisputeType != nil else { return false }
+        guard !asksDisputeType || selectedDisputeType != nil else { return false }
         if requiresAmount {
             return !amountText.isEmpty
         }
-        // Non-monetary agreement: the dispute type alone determines the fee (Art. 7/6 and 7/7)
+        // Non-monetary agreement: always the minimum fee, nothing else to ask
         return hasAgreement || isPartyCountValid
     }
 
@@ -167,7 +172,7 @@ final class MediationFeeViewModel: ObservableObject {
     /// The dispute type is easily overlooked: marked as soon as the question below it is answered,
     /// or after a tap on the gray Calculate button. An untouched form shows no marks.
     var isDisputeTypeMissing: Bool {
-        guard selectedDisputeType == nil else { return false }
+        guard asksDisputeType, selectedDisputeType == nil else { return false }
         let hasAnsweredNextQuestion = requiresAmount
             ? !amountText.isEmpty
             : !hasAgreement && partyCountText != Self.initialPartyCount
@@ -212,7 +217,7 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Party count input label
     var partyCountLabel: String {
-        LocalizationKeys.Input.partyCount.localized
+        selectedYear.partyCountLabel(LocalizationKeys.Input.partyCount)
     }
 
     /// Calculate button text
@@ -264,7 +269,8 @@ final class MediationFeeViewModel: ObservableObject {
         errorMessage = nil
         isCalculating = true
 
-        guard let selectedDisputeType else {
+        // An answer for another tariff stays selected, but does not count when the question is not asked
+        guard let disputeType = asksDisputeType ? selectedDisputeType : .other else {
             isCalculating = false
             return
         }
@@ -310,7 +316,7 @@ final class MediationFeeViewModel: ObservableObject {
         let agreementStatus: AgreementStatus = hasAgreement ? .agreed : .notAgreed
 
         let inputResult = CalculationInput.create(
-            disputeType: selectedDisputeType,
+            disputeType: disputeType,
             calculationType: calculationType,
             agreementStatus: agreementStatus,
             partyCount: partyCount,

@@ -72,8 +72,8 @@ struct TariffCalculator {
             usedBracketCalculation = false
             baseFee = fee
             if agreementStatus == .agreed {
-                // Agreement: the fee cannot be lower than the minimum fee (Art. 7/6 and 7/7)
-                let minimumFee = tariff.getMinimumFee(for: disputeTypeKey)
+                // Agreement: the fee cannot be lower than the minimum fee
+                let minimumFee = tariff.minimumFeeRule(for: disputeTypeKey, agreementAmount: nil).fee
                 minimumFeeThreshold = minimumFee
                 usedMinimumFee = fee < minimumFee
                 fee = max(fee, minimumFee)

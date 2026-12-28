@@ -13,12 +13,22 @@ import Foundation
 /// Nil with an agreement. The details cards and the shared texts use it.
 extension CalculationResult {
     var noAgreementFeeNote: String? {
-        input.agreementStatus == .notAgreed ? LocalizationKeys.Result.noAgreementFeeNote.localized : nil
+        input.agreementStatus == .notAgreed ? input.tariffYear.noAgreementFeeNote : nil
     }
 }
 
 extension ReinstatementResult {
     var noAgreementFeeNote: String? {
-        agreementStatus == .notAgreed ? LocalizationKeys.Result.noAgreementFeeNote.localized : nil
+        agreementStatus == .notAgreed ? tariffYear.noAgreementFeeNote : nil
+    }
+}
+
+private extension TariffYear {
+    /// From 2027 on with the amount: a further hour has one price for all disputes
+    var noAgreementFeeNote: String {
+        guard let furtherHour = getTariffProtocol().additionalPartyRule?.furtherHour else {
+            return LocalizationKeys.Result.noAgreementFeeNote.localized
+        }
+        return LocalizationKeys.Result.noAgreementFeeNoteFormat.localized(LocalizationHelper.formatCurrency(furtherHour))
     }
 }
