@@ -2424,43 +2424,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The consumer may freely agree to pay the fee. The Ministry pays the fee of two hours, the consumer pays the rest."
+            "value" : "The consumer may freely agree to pay the fee. The Ministry pays the consumer's part of the fee of two hours, the consumer pays the rest of the mediation fee."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Konsumenten kan frivilligt gå med på att betala arvodet. Departementet betalar arvodet för två timmar, konsumenten betalar resten."
+            "value" : "Konsumenten kan frivilligt gå med på att betala arvodet. Departementet betalar konsumentens del av arvodet för två timmar, konsumenten betalar resten av medlingsarvodet."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tüketici, ücreti ödemeyi serbest iradesiyle kabul edebilir. Bakanlık iki saatlik ücreti öder, kalanını tüketici tamamlar."
-          }
-        }
-      }
-    },
-    "consumer_dispute.result.full_text_half" : {
-      "comment" : "2027: the Ministry pays half of the fee for two hours",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The consumer may freely agree to pay the fee. The Ministry pays half of the fee of two hours, the consumer pays the rest."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Konsumenten kan frivilligt gå med på att betala arvodet. Departementet betalar hälften av arvodet för två timmar, konsumenten betalar resten."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tüketici, ücreti ödemeyi serbest iradesiyle kabul edebilir. Bakanlık iki saatlik ücretin yarısını öder, kalanını tüketici tamamlar."
+            "value" : "Tüketici, ücreti ödemeyi serbest iradesiyle kabul edebilir. Bakanlık iki saatlik ücretin tüketiciye düşen kısmını öder, arabuluculuk ücretinin kalanını tüketici öder."
           }
         }
       }
@@ -2496,43 +2472,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Half of the fee is the share of the consumer, half is the share of the seller. Instead of the share of the consumer, the Ministry pays the fee of two hours. The consumer only takes over the share of the seller."
+            "value" : "Half of the fee is the share of the consumer, half is the share of the seller. The Ministry pays the consumer's part of the fee of two hours. The consumer only takes over the share of the seller."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Halva arvodet är konsumentens andel, halva är säljarens. I stället för konsumentens andel betalar departementet arvodet för två timmar. Konsumenten tar bara över säljarens andel."
+            "value" : "Halva arvodet är konsumentens andel, halva är säljarens. Departementet betalar konsumentens del av arvodet för två timmar. Konsumenten tar bara över säljarens andel."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ücretin yarısı tüketicinin, yarısı satıcının payıdır. Tüketicinin payı yerine Bakanlık iki saatlik ücreti öder. Tüketici yalnızca satıcının payını üstlenir."
-          }
-        }
-      }
-    },
-    "consumer_dispute.result.partial_text_half" : {
-      "comment" : "2027: the Ministry pays half of the fee for two hours",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Half of the fee is the share of the consumer, half is the share of the seller. Instead of the share of the consumer, the Ministry pays half of the fee of two hours. The consumer only takes over the share of the seller."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halva arvodet är konsumentens andel, halva är säljarens. I stället för konsumentens andel betalar departementet hälften av arvodet för två timmar. Konsumenten tar bara över säljarens andel."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücretin yarısı tüketicinin, yarısı satıcının payıdır. Tüketicinin payı yerine Bakanlık iki saatlik ücretin yarısını öder. Tüketici yalnızca satıcının payını üstlenir."
+            "value" : "Ücretin yarısı tüketicinin, yarısı satıcının payıdır. Bakanlık iki saatlik ücretin tüketiciye düşen kısmını öder. Tüketici yalnızca satıcının payını üstlenir."
           }
         }
       }
@@ -2568,43 +2520,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The seller pays their own share. Instead of the share of the consumer, the Ministry pays the fee of two hours."
+            "value" : "The seller pays their own share. The Ministry pays the consumer's part of the fee of two hours."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Säljaren betalar sin egen andel. I stället för konsumentens andel betalar departementet arvodet för två timmar."
+            "value" : "Säljaren betalar sin egen andel. Departementet betalar konsumentens del av arvodet för två timmar."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Satıcı kendi payını öder. Tüketicinin payı yerine Bakanlık iki saatlik ücreti öder."
-          }
-        }
-      }
-    },
-    "consumer_dispute.result.equal_text_half" : {
-      "comment" : "2027: the Ministry pays half of the fee for two hours",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The seller pays their own share. Instead of the share of the consumer, the Ministry pays half of the fee of two hours."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Säljaren betalar sin egen andel. I stället för konsumentens andel betalar departementet hälften av arvodet för två timmar."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Satıcı kendi payını öder. Tüketicinin payı yerine Bakanlık iki saatlik ücretin yarısını öder."
+            "value" : "Satıcı kendi payını öder. Bakanlık iki saatlik ücretin tüketiciye düşen kısmını öder."
           }
         }
       }
@@ -10630,7 +10558,7 @@
       }
     },
     "consumer_dispute.result.additional_parties_note" : {
-      "comment" : "2027, more than two parties: row label with the number of additional parties, amount of the tariff for them",
+      "comment" : "More than two parties: 1 = label of the parties (2027: additional parties, until 2026: range of parties), 2 = amount that may be added",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -10649,6 +10577,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@: Bu tutara %2$@ eklenebilir. Bu ek için ilgili kuruma sorunuz."
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.last_party_range_format" : {
+      "comment" : "Until 2026, last range of the tariff: 1 = its first number of parties, 2 = half of the fee of two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld or more parties (half of the fee of two hours: %2$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld eller fler parter (hälften av arvodet för två timmar: %2$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ve daha fazla taraf (iki saatlik ücretin yarısı %2$@)"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.party_range_format" : {
+      "comment" : "Until 2026, range of the tariff: 1 and 2 = its first and last number of parties, 3 = half of the fee of two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld-%2$lld parties (half of the fee of two hours: %3$@)"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld-%2$lld parter (hälften av arvodet för två timmar: %3$@)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld-%2$lld taraf (iki saatlik ücretin yarısı %3$@)"
           }
         }
       }

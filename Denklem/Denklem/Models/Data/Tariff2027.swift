@@ -74,7 +74,7 @@ struct Tariff2027: TariffProtocol {
 
     /// The Ministry pays 3.000 TL for the share of the consumer: half of the first two hours, the method of 2026.
     /// The amount comes from `hourlyRates`; when the practice of 2027 is known, it may change.
-    let consumerMinistryPaysHalf: Bool = true
+    let consumerMinistryPartMayChange: Bool = true
 
     // MARK: - Articles
 

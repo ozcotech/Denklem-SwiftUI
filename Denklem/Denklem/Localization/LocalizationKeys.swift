@@ -130,14 +130,13 @@ struct LocalizationKeys {
         static let equalText = "consumer_dispute.result.equal_text"
         static let sellerText = "consumer_dispute.result.seller_text"
 
-        // 2027: the Ministry pays half of the fee of two hours
-        static let fullTextHalf = "consumer_dispute.result.full_text_half"
-        static let partialTextHalf = "consumer_dispute.result.partial_text_half"
-        static let equalTextHalf = "consumer_dispute.result.equal_text_half"
+        // 2027: how the part of the Ministry was calculated
         static let ministryMethodNote = "consumer_dispute.result.ministry_method_note"
 
-        // 2027: amount of the tariff for more than two parties, not part of the calculation
+        // More than two parties: what may be added according to the tariff, not part of the calculation
         static let additionalPartiesNote = "consumer_dispute.result.additional_parties_note"
+        static let partyRangeFormat = "consumer_dispute.result.party_range_format"           // until 2026: "3-5 taraf (…)"
+        static let lastPartyRangeFormat = "consumer_dispute.result.last_party_range_format"  // until 2026: "11 ve daha fazla taraf (…)"
 
         // Result sheet — row labels
         static let rowMinistry = "consumer_dispute.result.row.ministry"               // "T.C. Adalet Bakanlığı"

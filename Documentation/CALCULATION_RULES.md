@@ -93,7 +93,7 @@ First the mediation fee of a monetary agreement, then the question who pays it. 
 > karşılanır. Ancak belirtilen hâllerde arabuluculuk ücreti, Arabuluculuk Asgari Ücret Tarifesinin eki Arabuluculuk Ücret
 > Tarifesinin Birinci Kısmına göre iki saatlik ücret tutarını geçemez.
 
-**The part of the Ministry** is the hourly fee per party × 2 hours (2026: 2.000 TL). It does not grow with the number of
+**The part of the Ministry** is the consumer's part of the fee of two hours: the hourly fee per party × 2 hours (2026: 2.000 TL). It does not grow with the number of
 consumers: the article protects the consumer side, not each person.
 
 **Two readings** of the article are in use, therefore the app shows both when the consumer pays:
@@ -117,6 +117,17 @@ Example: agreement 14.000 TL, fee 9.000 TL (minimum), Ministry 2.000 TL:
 - Equal shares: the app shows the broad reading only.
 - The seller pays everything: the Ministry pays nothing, because there is no "fee the consumer has to pay".
 - No agreement: not on this screen, the mediation fee screen already answers it.
+
+**Number of parties:** the fee of an agreement does not depend on it, and the part of the Ministry is the one for two parties.
+The app asks for the number in every year (not when the seller pays everything) and changes no amount with it. From the third party
+on a note says what may be added to the part of the Ministry according to the tariff, and sends the reader to the authority:
+
+| Parties | 2025: half of two hours | may be added | 2026: half of two hours | may be added | 2027: may be added |
+|---|---|---|---|---|---|
+| 2 | 1.570 | - | 2.000 | - | - |
+| 3-5 | 1.650 | 80 | 2.200 | 200 | 300 for each party beyond two |
+| 6-10 | 1.750 | 180 | 2.300 | 300 | 300 for each party beyond two |
+| 11 or more | 1.850 | 280 | 2.400 | 400 | 300 for each party beyond two, at most 3.000 |
 
 ## Mediation tariff 2027
 
@@ -157,10 +168,8 @@ and names this amount in the details.
 method used in practice in 2026, half of the fee of two hours (6.000 / 2). The app says so in the details, and that it will be
 updated once the practice for 2027 is known. When the seller pays everything the Ministry pays nothing.
 
-The part of the Ministry is the same for every number of parties, as in the other years. The app asks for the number of parties
-that were reached (2027 only, not when the seller pays everything) and changes no amount with it: from the third party on a note
-names the amount of the tariff for the additional parties (300 TL each, at most ten), says that it may be added, and sends the
-reader to the authority.
+The part of the Ministry is the same for every number of parties, as in the other years. From the third party on a note names
+the amount of the tariff for the additional parties (300 TL each, at most ten), see "Number of parties" under "Consumer disputes".
 
 **One reached party:** the tariff counts the parties that were reached, so the app accepts 1 without an agreement. The fee is the
 one for two parties, 6.000 TL.

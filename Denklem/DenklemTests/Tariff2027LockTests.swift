@@ -332,14 +332,13 @@ final class Tariff2027LockTests: XCTestCase {
         }
     }
 
-    /// 2027 says that the Ministry pays half of the two hours and that this will be updated; the other years do not
+    /// The same sentences in every year. Only 2027 says how the part of the Ministry was calculated and that it will be updated.
     func testConsumer_sharedText() throws {
         typealias Keys = LocalizationKeys.ConsumerDispute
-        let half = [Keys.fullTextHalf, Keys.partialTextHalf, Keys.equalTextHalf, Keys.ministryMethodNote]
-        let whole = [Keys.fullText, Keys.partialText, Keys.equalText]
+        let all = [Keys.fullText, Keys.partialText, Keys.equalText, Keys.ministryMethodNote]
         let expected: [PaymentResponsibility: [[String]]] = [
-            .consumer: [[Keys.fullTextHalf, Keys.partialTextHalf, Keys.ministryMethodNote], [Keys.fullText, Keys.partialText]],
-            .equal: [[Keys.equalTextHalf, Keys.ministryMethodNote], [Keys.equalText]],
+            .consumer: [[Keys.fullText, Keys.partialText, Keys.ministryMethodNote], [Keys.fullText, Keys.partialText]],
+            .equal: [[Keys.equalText, Keys.ministryMethodNote], [Keys.equalText]],
             .seller: [[], []]
         ]
         for language in SupportedLanguage.allCases {
@@ -347,7 +346,7 @@ final class Tariff2027LockTests: XCTestCase {
             for (payer, texts) in expected {
                 for (year, keys) in [(TariffYear.year2027, texts[0]), (.year2026, texts[1]), (.year2025, texts[1])] {
                     let text = ConsumerDisputeResultSheet(result: try consumer("500000", payer, year)).shareText
-                    for key in half + whole {
+                    for key in all {
                         XCTAssertEqual(text.contains(key.localized), keys.contains(key), "\(language) \(payer) \(year) \(key): \(text)")
                     }
                     XCTAssertFalse(text.contains("consumer_dispute"), text)

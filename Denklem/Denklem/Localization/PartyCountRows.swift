@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Party Count Rows
-/// What the forms, the details screens and the shared texts say about the number of parties when there is no agreement
+/// What the forms, the details screens and the shared texts say about the number of parties
 extension TariffYear {
 
     private var additionalPartyRule: AdditionalPartyRule? {
@@ -61,10 +61,29 @@ extension TariffYear {
 
 // MARK: - Consumer Disputes
 extension ConsumerDisputeResult {
-    /// The part of the Ministry is the one for two parties. With more parties the details name the amount of the
-    /// tariff that may be added to it, and send the reader to the authority.
+    /// The part of the Ministry is the one for two parties. With more parties the details name what may be added
+    /// to it according to the tariff, and send the reader to the authority. No amount changes.
     var additionalPartiesNote: String? {
-        guard let partyCount, let row = tariffYear.additionalPartiesRow(partyCount: partyCount) else { return nil }
+        guard let partyCount,
+              let row = tariffYear.additionalPartiesRow(partyCount: partyCount) ?? partyRangeRow(partyCount: partyCount)
+        else { return nil }
         return LocalizationKeys.ConsumerDispute.additionalPartiesNote.localized(row.label, row.value)
+    }
+
+    /// Until 2026 the First Part has one fee for each range of party counts: "3-5 taraf (iki saatlik ücretin
+    /// yarısı ₺2.200,00)" and how much this is above the part of the Ministry. Nil for two parties.
+    private func partyRangeRow(partyCount: Int) -> (label: String, value: String)? {
+        let tariff = tariffYear.getTariffProtocol()
+        let half = tariff.calculateNonAgreementFee(disputeType: DisputeConstants.DisputeTypeKeys.consumer, partyCount: partyCount) / 2
+        guard tariff.additionalPartyRule == nil, half > governmentPayment,
+              let range = tariff.partyCountThresholds.firstIndex(where: { partyCount <= $0 }), range > 0 else { return nil }
+
+        let first = tariff.partyCountThresholds[range - 1] + 1
+        let last = tariff.partyCountThresholds[range]
+        let amount = LocalizationHelper.formatCurrency(half)
+        let label = last == .max
+            ? LocalizationKeys.ConsumerDispute.lastPartyRangeFormat.localized(first, amount)
+            : LocalizationKeys.ConsumerDispute.partyRangeFormat.localized(first, last, amount)
+        return (label, LocalizationHelper.formatCurrency(half - governmentPayment))
     }
 }

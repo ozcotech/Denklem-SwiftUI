@@ -89,10 +89,10 @@ final class ConsumerDisputeViewModel: ObservableObject {
         parsedAmount != nil && !isLoading && (!asksPartyCount || parsedPartyCount != nil)
     }
 
-    /// Only for the note on additional parties: not until 2026, when they had no amount of their own, and not
-    /// when the seller pays everything, because then the Ministry pays nothing
+    /// Only for the note on more than two parties: not when the seller pays everything, because then the
+    /// Ministry pays nothing
     var asksPartyCount: Bool {
-        selectedYear.countsReachedParties && paymentResponsibility != .seller
+        paymentResponsibility != .seller
     }
 
     /// Party count input label

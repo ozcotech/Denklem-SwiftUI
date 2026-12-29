@@ -86,10 +86,10 @@ protocol TariffProtocol {
     /// nil when the First Part has one amount for each range of party counts
     var additionalPartyRule: AdditionalPartyRule? { get }
 
-    /// For the share of the consumer the Ministry of Justice pays the hourly fee per party for two hours
-    /// (Law 6502 Art. 73/A-3). True when the tariff has one amount for both parties and half of it is used:
-    /// the texts say so, with a note that it will be updated.
-    var consumerMinistryPaysHalf: Bool { get }
+    /// The Ministry of Justice pays the consumer's part of the fee of two hours, the hourly fee per party × 2
+    /// (Law 6502 Art. 73/A-3). True while the practice of this tariff is not known yet: a note says how the
+    /// amount was calculated and that it will be updated.
+    var consumerMinistryPartMayChange: Bool { get }
 
     /// Articles named in the texts of the app
     var articles: TariffArticleNumbers { get }
@@ -231,7 +231,7 @@ extension TariffProtocol {
 
     var additionalPartyRule: AdditionalPartyRule? { nil }
 
-    var consumerMinistryPaysHalf: Bool { false }
+    var consumerMinistryPartMayChange: Bool { false }
 
     var articles: TariffArticleNumbers {
         TariffArticleNumbers(tenancyMediation: "7/5", separateClaims: "6/1", serialDisputes: "7/4")

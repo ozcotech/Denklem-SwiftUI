@@ -182,9 +182,9 @@ struct ConsumerDisputeResultSheet: View {
         result.paymentResponsibility != .seller
     }
 
-    /// 2027: half of the fee of two hours, with a note that this will be updated
-    private var ministryPaysHalf: Bool {
-        hasGovernmentPayment && result.tariffYear.getTariffProtocol().consumerMinistryPaysHalf
+    /// 2027: a note says how the part of the Ministry was calculated and that it will be updated
+    private var showsMinistryMethod: Bool {
+        hasGovernmentPayment && result.tariffYear.getTariffProtocol().consumerMinistryPartMayChange
     }
 
     /// Reveal order of the cards below the results
@@ -244,7 +244,7 @@ struct ConsumerDisputeResultSheet: View {
                         if let note = result.additionalPartiesNote {
                             ResultNote(text: note)
                         }
-                        if ministryPaysHalf {
+                        if showsMinistryMethod {
                             ResultNote(text: LocalizationKeys.ConsumerDispute.ministryMethodNote.localized)
                         }
                     }
@@ -278,7 +278,7 @@ struct ConsumerDisputeResultSheet: View {
             title: LocalizationKeys.ConsumerDispute.resultFirst.localized,
             text: isSellerPaying
                 ? LocalizationKeys.ConsumerDispute.sellerText.localized
-                : (ministryPaysHalf ? LocalizationKeys.ConsumerDispute.fullTextHalf : LocalizationKeys.ConsumerDispute.fullText).localized,
+                : LocalizationKeys.ConsumerDispute.fullText.localized,
             amounts: result.interpretationB,
             mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorFull.localized,
             source: isSellerPaying ? nil : LocalizationKeys.ConsumerDispute.fullSource.localized,
@@ -290,8 +290,8 @@ struct ConsumerDisputeResultSheet: View {
         Interpretation(
             title: LocalizationKeys.ConsumerDispute.resultSecond.localized,
             text: result.paymentResponsibility == .equal
-                ? (ministryPaysHalf ? LocalizationKeys.ConsumerDispute.equalTextHalf : LocalizationKeys.ConsumerDispute.equalText).localized
-                : (ministryPaysHalf ? LocalizationKeys.ConsumerDispute.partialTextHalf : LocalizationKeys.ConsumerDispute.partialText).localized,
+                ? LocalizationKeys.ConsumerDispute.equalText.localized
+                : LocalizationKeys.ConsumerDispute.partialText.localized,
             amounts: result.interpretationA,
             mediatorLabel: LocalizationKeys.ConsumerDispute.rowMediatorPartial.localized,
             source: LocalizationKeys.ConsumerDispute.partialSource.localized
@@ -474,7 +474,7 @@ struct ConsumerDisputeResultSheet: View {
         if let note = result.additionalPartiesNote {
             lines.append(note)
         }
-        if ministryPaysHalf {
+        if showsMinistryMethod {
             lines.append(LocalizationKeys.ConsumerDispute.ministryMethodNote.localized)
         }
         lines.append("")

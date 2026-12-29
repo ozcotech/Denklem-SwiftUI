@@ -2,7 +2,7 @@
 
 ### v2.7.1 (in preparation) - Time Calculation and Consumer Disputes
 - ⏱️ **Time Calculation**: Each card starts with its dispute types and both end dates; the last day is orange, and the details list the dispute types
-- 🛒 **Consumer Disputes**: The 2027 form asks for the parties reached, and the details name the amount that may be added for more than two
+- 🛒 **Consumer Disputes**: The form asks for the number of parties, and the details name the amount that may be added for more than two; the calculated amounts stay the same
 - 👥 **Parties**: Without an agreement the 2027 fee can be calculated for a single reached party
 - 📚 **Legislation**: The mediation tariff comes first in each year
 - 🔶 **New Year Mark**: Also in December, once the next tariff is in the app
