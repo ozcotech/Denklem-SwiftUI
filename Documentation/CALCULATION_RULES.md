@@ -165,8 +165,8 @@ rent.
 and names this amount in the details.
 
 **Consumer disputes (Law 6502 Art. 73/A-3):** for the share of the consumer the Ministry pays 3.000 TL. The amount follows the
-method used in practice in 2026, half of the fee of two hours (6.000 / 2). The app says so in the details, and that it will be
-updated once the practice for 2027 is known. When the seller pays everything the Ministry pays nothing.
+method used in practice in 2026, half of the fee of two hours (6.000 / 2). The app says so in the details.
+When the seller pays everything the Ministry pays nothing.
 
 The part of the Ministry is the same for every number of parties, as in the other years. From the third party on a note names
 the amount of the tariff for the additional parties (300 TL each, at most ten), see "Number of parties" under "Consumer disputes".

@@ -332,7 +332,7 @@ final class Tariff2027LockTests: XCTestCase {
         }
     }
 
-    /// The same sentences in every year. Only 2027 says how the part of the Ministry was calculated and that it will be updated.
+    /// The same sentences in every year. Only 2027 says how the part of the Ministry was calculated.
     func testConsumer_sharedText() throws {
         typealias Keys = LocalizationKeys.ConsumerDispute
         let all = [Keys.fullText, Keys.partialText, Keys.equalText, Keys.ministryMethodNote]

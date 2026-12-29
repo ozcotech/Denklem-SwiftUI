@@ -88,7 +88,7 @@ protocol TariffProtocol {
 
     /// The Ministry of Justice pays the consumer's part of the fee of two hours, the hourly fee per party × 2
     /// (Law 6502 Art. 73/A-3). True while the practice of this tariff is not known yet: a note says how the
-    /// amount was calculated and that it will be updated.
+    /// amount was calculated.
     var consumerMinistryPartMayChange: Bool { get }
 
     /// Articles named in the texts of the app

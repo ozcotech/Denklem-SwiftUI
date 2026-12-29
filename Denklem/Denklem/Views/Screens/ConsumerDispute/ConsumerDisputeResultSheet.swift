@@ -182,7 +182,7 @@ struct ConsumerDisputeResultSheet: View {
         result.paymentResponsibility != .seller
     }
 
-    /// 2027: a note says how the part of the Ministry was calculated and that it will be updated
+    /// 2027: a note says how the part of the Ministry was calculated
     private var showsMinistryMethod: Bool {
         hasGovernmentPayment && result.tariffYear.getTariffProtocol().consumerMinistryPartMayChange
     }

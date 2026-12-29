@@ -2280,19 +2280,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Law No. 6502, Art. 73/A-3. The amount is calculated with the method used in practice in 2026 (half of the fee of two hours). It will be updated once this is settled."
+            "value" : "Law No. 6502, Art. 73/A-3. The amount is calculated with the method used in practice in 2026 (half of the fee of two hours)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lag nr 6502, art. 73/A-3. Beloppet är beräknat enligt den metod som användes i praktiken 2026 (hälften av arvodet för två timmar). Det uppdateras när frågan är klarlagd."
+            "value" : "Lag nr 6502, art. 73/A-3. Beloppet är beräknat enligt den metod som användes i praktiken 2026 (hälften av arvodet för två timmar)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "6502 sayılı Kanun m. 73/A-3. Tutar, 2026 uygulamasındaki hesap yöntemi (iki saatlik ücretin yarısı) esas alınarak hesaplanmıştır. Netleşince güncellenecektir."
+            "value" : "6502 sayılı Kanun m. 73/A-3. Tutar, 2026 uygulamasındaki hesap yöntemi (iki saatlik ücretin yarısı) esas alınarak hesaplanmıştır."
           }
         }
       }
