@@ -10605,6 +10605,30 @@
         }
       }
     },
+    "consumer_dispute.result.ministry_short_note" : {
+      "comment" : "Below Details, under the fee on the form, with more than two parties: what the details explain",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About the Ministry's contribution"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om bidraget från departementet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bakanlık katkısı hakkında bilgi"
+          }
+        }
+      }
+    },
     "consumer_dispute.result.party_range_format" : {
       "comment" : "Until 2026, range of the tariff: 1 and 2 = its first and last number of parties, 3 = half of the fee of two hours",
       "extractionState" : "manual",

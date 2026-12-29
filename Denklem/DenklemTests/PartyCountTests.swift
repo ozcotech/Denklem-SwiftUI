@@ -153,6 +153,28 @@ final class PartyCountTests: XCTestCase {
         }
     }
 
+    /// Below "Ayrıntılar" on the form: with more than two parties a line names the part of the Ministry, in every year
+    func testNoteUnderTheFee() throws {
+        let views = "Bu hesaplamada iki farklı görüş var."
+        let ministry = "Bakanlık katkısı hakkında bilgi"
+        for year in TariffYear.allCases {
+            let expected: [(PaymentResponsibility, Int, String?)] = [
+                (.equal, 2, nil), (.equal, 3, ministry), (.equal, 12, ministry),
+                (.consumer, 2, views), (.consumer, 3, "\(views)\n\(ministry)"),
+                (.seller, 2, nil), (.seller, 5, nil)
+            ]
+            for (payer, parties, note) in expected {
+                XCTAssertEqual(try consumer(year, "500000", payer, parties: parties).formNote, note, "\(year) \(payer) \(parties)")
+            }
+        }
+        XCTAssertNil(try consumer(.year2027, "500000", .equal, parties: 1).formNote)
+        for language in SupportedLanguage.allCases {
+            LocaleManager.shared.setLanguage(language)
+            let note = try XCTUnwrap(try consumer(.year2027, "500000", .equal, parties: 5).formNote)
+            XCTAssertFalse(note.contains("consumer_dispute"), note)
+        }
+    }
+
     /// Another number keeps a fee on the screen, a wrong one hides it
     func testTypedPartyCount() throws {
         let form = ConsumerDisputeViewModel(selectedYear: .year2027)

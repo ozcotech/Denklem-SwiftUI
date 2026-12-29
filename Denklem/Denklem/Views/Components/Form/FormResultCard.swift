@@ -12,14 +12,14 @@ import SwiftUI
 /// like the questions above it.
 /// The whole card is the button that opens the details, the row below the amount says so.
 /// Usually one fee; two when the answers ask for two fees that have no total, or when there are
-/// two views on the fee. `note` says that the details explain two views.
+/// two views on the fee. `note` says what the details explain.
 @available(iOS 26.0, *)
 struct FormResultCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.isAnimatedBackground) private var isAnimatedBackground
 
     let fees: [(title: String, amount: Double)]
-    /// Short explanation under the fees
+    /// Short explanation in the row that opens the details
     let note: String?
     /// VoiceOver says a new fee; off for the picture of this card in the introduction
     let announcesFees: Bool
@@ -59,21 +59,21 @@ struct FormResultCard: View {
                     Divider()
                 }
 
-                if let note {
-                    Text(note)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 12)
-
-                    Divider()
-                }
-
                 HStack {
-                    Text(LocalizationKeys.Result.details.localized)
-                        .font(theme.body)
-                        .foregroundStyle(theme.textPrimary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(LocalizationKeys.Result.details.localized)
+                            .font(theme.body)
+                            .foregroundStyle(theme.textPrimary)
+
+                        if let note {
+                            Text(note)
+                                .font(theme.footnote)
+                                .foregroundStyle(theme.textSecondary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .padding(.vertical, note == nil ? 0 : 12)
 
                     Spacer()
 
@@ -82,7 +82,7 @@ struct FormResultCard: View {
                         .fontWeight(.semibold)
                         .accentText()
                 }
-                .frame(height: 44)
+                .frame(minHeight: 44)
             }
             .padding(.horizontal, theme.spacingM)
             .contentShape(Rectangle())

@@ -135,6 +135,7 @@ struct LocalizationKeys {
 
         // More than two parties: what may be added according to the tariff, not part of the calculation
         static let additionalPartiesNote = "consumer_dispute.result.additional_parties_note"
+        static let ministryShortNote = "consumer_dispute.result.ministry_short_note"  // under the fee on the form
         static let partyRangeFormat = "consumer_dispute.result.party_range_format"           // until 2026: "3-5 taraf (…)"
         static let lastPartyRangeFormat = "consumer_dispute.result.last_party_range_format"  // until 2026: "11 ve daha fazla taraf (…)"
 

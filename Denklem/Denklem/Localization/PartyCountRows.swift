@@ -70,6 +70,16 @@ extension ConsumerDisputeResult {
         return LocalizationKeys.ConsumerDispute.additionalPartiesNote.localized(row.label, row.value)
     }
 
+    /// What the details explain, below "Ayrıntılar" on the form: two views on the calculation, and with more than two
+    /// parties the part of the Ministry. Each on its own line.
+    var formNote: String? {
+        let notes = [
+            hasTwoViews ? LocalizationKeys.Result.twoViewsShortNote.localized : nil,
+            additionalPartiesNote != nil ? LocalizationKeys.ConsumerDispute.ministryShortNote.localized : nil
+        ].compactMap { $0 }
+        return notes.isEmpty ? nil : notes.joined(separator: "\n")
+    }
+
     /// Until 2026 the First Part has one fee for each range of party counts: "3-5 taraf (iki saatlik ücretin
     /// yarısı ₺2.200,00)" and how much this is above the part of the Ministry. Nil for two parties.
     private func partyRangeRow(partyCount: Int) -> (label: String, value: String)? {
