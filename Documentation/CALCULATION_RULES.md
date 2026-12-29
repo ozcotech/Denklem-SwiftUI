@@ -157,6 +157,14 @@ and names this amount in the details.
 method used in practice in 2026, half of the fee of two hours (6.000 / 2). The app says so in the details, and that it will be
 updated once the practice for 2027 is known. When the seller pays everything the Ministry pays nothing.
 
+The part of the Ministry is the same for every number of parties, as in the other years. The app asks for the number of parties
+that were reached (2027 only, not when the seller pays everything) and changes no amount with it: from the third party on a note
+names the amount of the tariff for the additional parties (300 TL each, at most ten), says that it may be added, and sends the
+reader to the authority.
+
+**One reached party:** the tariff counts the parties that were reached, so the app accepts 1 without an agreement. The fee is the
+one for two parties, 6.000 TL.
+
 | Agreement | Fee | Who pays | Reading | Consumer | Seller | Ministry | Mediator gets |
 |---|---|---|---|---|---|---|---|
 | 5.000 | 9.000 | Equal shares | broad | 0 | 4.500 | 3.000 | 7.500 |

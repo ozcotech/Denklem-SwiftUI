@@ -9,7 +9,7 @@ import SwiftUI
 
 // MARK: - Time Limit Sheet
 /// Details of one time limit: a time line from the assignment to the end of the extension, the same days
-/// in a calendar, and the dispute types with the law behind it
+/// in a calendar, and the dispute types
 @available(iOS 26.0, *)
 struct TimeLimitSheet: View {
 
@@ -68,35 +68,25 @@ struct TimeLimitSheet: View {
 
     // MARK: - Dispute Types
 
-    /// Dispute types under the law that gives them this time limit
     private var disputeTypesCard: some View {
         DetailsCard(title: LocalizationKeys.TimeCalculation.disputeTypes.localized) {
-            VStack(alignment: .leading, spacing: theme.spacingM) {
-                ForEach(laws, id: \.self) { law in
-                    VStack(alignment: .leading, spacing: theme.spacingXS) {
-                        ForEach(limit.disputeTypes.filter { $0.timeLimitBasis == law }) { type in
-                            Text(type.timeLimitName)
-                                .font(theme.subheadline)
-                                .foregroundStyle(theme.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+            VStack(alignment: .leading, spacing: theme.spacingS) {
+                ForEach(limit.disputeTypes) { type in
+                    HStack(alignment: .firstTextBaseline, spacing: theme.spacingS) {
+                        Text(verbatim: "•")
+                            .fontWeight(.bold)
+                            .accentText()
+                            .accessibilityHidden(true)
 
-                        Label(law, systemImage: "book.closed.fill")
-                            .labelStyle(.titleAndIcon)
-                            .font(theme.footnote)
-                            .foregroundStyle(theme.textSecondary)
+                        Text(type.timeLimitName)
+                            .foregroundStyle(theme.textPrimary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .accessibilityElement(children: .combine)
+                    .font(theme.subheadline)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private var laws: [String] {
-        var laws: [String] = []
-        for law in limit.disputeTypes.compactMap(\.timeLimitBasis) where !laws.contains(law) { laws.append(law) }
-        return laws
     }
 }
 
@@ -149,7 +139,7 @@ private struct TimeLine: View {
                 .fontWeight(.bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .accentText()
+                .timeLimitDate(isLastDay: day == limit.extendedWeeks * 7)
 
             HStack(spacing: theme.spacingS) {
                 Text(LocalizationHelper.formatWeekday(date))
@@ -190,7 +180,8 @@ private struct TimeLine: View {
     /// Days that are left until this very day
     private func status(day: Int) -> TimeLimit.Status {
         let left = day - daysPassed
-        return left == 0 ? .lastDay : .running(days: left)
+        guard left == 0 else { return .running(days: left) }
+        return day == limit.extendedWeeks * 7 ? .lastExtendedDay : .lastDay
     }
 
     /// Today, if it lies between two of the three days: the line is solid up to it

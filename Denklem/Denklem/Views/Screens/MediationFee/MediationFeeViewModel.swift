@@ -78,7 +78,11 @@ final class MediationFeeViewModel: ObservableObject {
 
     /// Selected tariff year
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { updateResult() } }
+        didSet {
+            guard oldValue != selectedYear else { return }
+            partyCountText = selectedYear.adjustedPartyCount(partyCountText)
+            updateResult()
+        }
     }
 
     /// Whether the dispute is monetary
@@ -158,7 +162,7 @@ final class MediationFeeViewModel: ObservableObject {
     /// Whether the typed party count is within the legal limits
     private var isPartyCountValid: Bool {
         guard let count = Int(partyCountText) else { return false }
-        return (ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum).contains(count)
+        return selectedYear.partyCountLimits.contains(count)
     }
 
     /// How often Calculate was tapped while an answer was missing; from the first time on every
@@ -281,7 +285,7 @@ final class MediationFeeViewModel: ObservableObject {
             // Party count is irrelevant for agreement cases (Art. 7)
             partyCount = ValidationConstants.PartyCount.minimum
         } else {
-            guard let parsed = Int(partyCountText), parsed >= ValidationConstants.PartyCount.minimum else {
+            guard let parsed = Int(partyCountText), parsed >= selectedYear.partyCountLimits.lowerBound else {
                 errorMessage = LocalizationKeys.Validation.invalidPartyCount.localized
                 isCalculating = false
                 return

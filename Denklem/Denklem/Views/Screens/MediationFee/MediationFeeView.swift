@@ -179,7 +179,8 @@ struct MediationFeeView: View {
                 label: viewModel.partyCountLabel,
                 text: $viewModel.partyCountText,
                 focus: $focusedField,
-                focusValue: .partyCount
+                focusValue: .partyCount,
+                limits: viewModel.selectedYear.partyCountLimits
             )
             .onChange(of: viewModel.partyCountText) { _, _ in
                 viewModel.formatPartyCountInput()

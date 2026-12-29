@@ -84,7 +84,7 @@ struct TimeCalculationView: View {
 }
 
 // MARK: - Time Limit Card
-/// One time limit: its dispute types, how much of it has passed, both end dates and the days that are left
+/// One time limit: its dispute types, both end dates, how much of it has passed and the days that are left
 @available(iOS 26.0, *)
 struct TimeLimitCard: View {
     @Environment(\.theme) private var theme
@@ -97,37 +97,38 @@ struct TimeLimitCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: theme.spacingS) {
-                        Text(limit.title)
-                            .font(theme.headline)
-                            .foregroundStyle(theme.textPrimary)
-                            .fixedSize()
-
-                        Spacer(minLength: 0)
-
-                        TimeLimitStatusLabel(status: limit.status(on: today))
-
-                        Image(systemName: "chevron.right")
-                            .font(theme.footnote)
-                            .fontWeight(.semibold)
-                            .accentText()
-                            .accessibilityHidden(true)
-                    }
-
-                    Text(limit.shortNames)
-                        .font(theme.footnote)
-                        .foregroundStyle(theme.textSecondary)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                TimeLimitBar(limit: limit, today: today)
+                Text(limit.bulletedNames)
+                    .font(theme.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(theme.textPrimary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(limit.spokenNames)
 
                 HStack(alignment: .top, spacing: theme.spacingS) {
                     endDate(LocalizationKeys.TimeCalculation.Result.deadline.localized, limit.deadline, .leading)
                     Spacer(minLength: 0)
-                    endDate(LocalizationKeys.TimeCalculation.Result.extendedDeadline.localized, limit.extendedDeadline, .trailing)
+                    endDate(LocalizationKeys.TimeCalculation.Result.extendedDeadline.localized, limit.extendedDeadline,
+                            .trailing, isLastDay: true)
+                }
+
+                TimeLimitBar(limit: limit, today: today)
+
+                HStack(spacing: theme.spacingS) {
+                    Text(limit.title)
+                        .font(theme.headline)
+                        .foregroundStyle(theme.textPrimary)
+                        .fixedSize()
+
+                    Spacer(minLength: 0)
+
+                    TimeLimitStatusLabel(status: limit.status(on: today))
+
+                    Image(systemName: "chevron.right")
+                        .font(theme.footnote)
+                        .fontWeight(.semibold)
+                        .accentText()
+                        .accessibilityHidden(true)
                 }
             }
             .padding(.horizontal, theme.spacingM)
@@ -142,7 +143,7 @@ struct TimeLimitCard: View {
         .accessibilityHint(LocalizationKeys.Accessibility.expandCollapseHint.localized)
     }
 
-    private func endDate(_ label: String, _ date: Date, _ alignment: HorizontalAlignment) -> some View {
+    private func endDate(_ label: String, _ date: Date, _ alignment: HorizontalAlignment, isLastDay: Bool = false) -> some View {
         VStack(alignment: alignment, spacing: 1) {
             Text(label)
                 .font(theme.footnote)
@@ -153,11 +154,34 @@ struct TimeLimitCard: View {
                 .fontWeight(.bold)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .accentText()
+                .timeLimitDate(isLastDay: isLastDay)
 
             Text(LocalizationHelper.formatWeekday(date))
                 .font(theme.footnote)
                 .foregroundStyle(theme.textSecondary)
+        }
+    }
+}
+
+// MARK: - Time Limit Date Color
+@available(iOS 26.0, *)
+extension View {
+    /// The last day of all in orange like the extension, the other dates in the color of the amounts
+    func timeLimitDate(isLastDay: Bool) -> some View {
+        modifier(TimeLimitDateColor(isLastDay: isLastDay))
+    }
+}
+
+@available(iOS 26.0, *)
+private struct TimeLimitDateColor: ViewModifier {
+    @Environment(\.theme) private var theme
+    let isLastDay: Bool
+
+    func body(content: Content) -> some View {
+        if isLastDay {
+            content.foregroundStyle(theme.reminder)
+        } else {
+            content.accentText()
         }
     }
 }

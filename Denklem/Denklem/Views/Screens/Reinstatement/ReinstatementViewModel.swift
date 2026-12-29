@@ -52,7 +52,11 @@ final class ReinstatementViewModel: ObservableObject {
 
     /// Selected tariff year
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { updateResult() } }
+        didSet {
+            guard oldValue != selectedYear else { return }
+            partyCountText = selectedYear.adjustedPartyCount(partyCountText)
+            updateResult()
+        }
     }
 
     /// Show result sheet (opened from the result under the Calculate button)
@@ -111,7 +115,7 @@ final class ReinstatementViewModel: ObservableObject {
         } else {
             // Non-agreement case needs a party count within the legal limits
             guard let partyCount = Int(partyCountText),
-                  ReinstatementConstants.validatePartyCount(partyCount).isValid else {
+                  selectedYear.partyCountLimits.contains(partyCount) else {
                 return false
             }
         }

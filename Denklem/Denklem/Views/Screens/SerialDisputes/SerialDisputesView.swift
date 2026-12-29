@@ -122,7 +122,6 @@ struct SerialDisputesView: View {
                         tooFew: LocalizationKeys.Validation.FileCount.tooFew.localized,
                         tooMany: LocalizationKeys.Validation.FileCount.tooMany.localized
                     ),
-                    hasDefault: false,
                     missingMark: viewModel.isFileCountMissing
                         ? FormMissingMark(attempts: viewModel.incompleteAttempts)
                         : nil

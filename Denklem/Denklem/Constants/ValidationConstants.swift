@@ -138,8 +138,9 @@ extension ValidationConstants {
     // MARK: - Party Count Validation
     
     /// Validates if party count is within allowed range
-    static func validatePartyCount(_ count: Int) -> ValidationResult {
-        if count < PartyCount.minimum {
+    /// - Parameter minimum: `TariffYear.partyCountLimits`, when the year is known
+    static func validatePartyCount(_ count: Int, minimum: Int = PartyCount.minimum) -> ValidationResult {
+        if count < minimum {
             return .failure(
                 code: PartyCount.validationErrorCode,
                 message: LocalizationKeys.Validation.PartyCount.min.localized

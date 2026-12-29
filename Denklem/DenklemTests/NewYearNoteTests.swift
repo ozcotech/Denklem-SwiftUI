@@ -8,7 +8,7 @@
 import XCTest
 @testable import Denklem
 
-/// The mark on the year button in January and February (`YearToolbarMenu`)
+/// The mark on the year button in December, January and February (`YearToolbarMenu`)
 @MainActor
 final class NewYearNoteTests: XCTestCase {
 
@@ -16,14 +16,19 @@ final class NewYearNoteTests: XCTestCase {
         try XCTUnwrap(Calendar.current.date(from: DateComponents(year: year, month: month, day: day, hour: 12)))
     }
 
-    func testOnlyTheNewYear_inJanuaryAndFebruary() throws {
+    /// In December only when the app has the tariff of the next year
+    func testMarkedYears() throws {
         let cases: [(date: Date, marked: TariffYear?)] = [
             (try date(2026, 1, 1), .year2026),
             (try date(2026, 3, 1), nil),
-            (try date(2026, 12, 31), nil),
+            (try date(2025, 12, 1), .year2025),
+            (try date(2026, 11, 30), nil),
+            (try date(2026, 12, 1), .year2026),
+            (try date(2026, 12, 31), .year2026),
             (try date(2027, 1, 1), .year2027),
             (try date(2027, 2, 28), .year2027),
             (try date(2027, 3, 1), nil),
+            (try date(2027, 12, 31), nil),
             (try date(2028, 1, 15), nil)
         ]
         for (date, marked) in cases {

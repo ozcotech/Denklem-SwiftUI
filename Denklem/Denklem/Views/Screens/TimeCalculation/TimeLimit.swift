@@ -50,8 +50,13 @@ struct TimeLimit: Identifiable {
         String(format: LocalizationKeys.TimeCalculation.weeksSum.localized, normalWeeks, extendedWeeks - normalWeeks)
     }
 
-    /// "İşçi-İşveren, Tüketici, Kira, …"
-    var shortNames: String {
+    /// "İşçi-İşveren • Tüketici • Kira • …": a line breaks only after a bullet, never inside a name
+    var bulletedNames: String {
+        disputeTypes.map { $0.shortName.replacingOccurrences(of: " ", with: "\u{A0}") }.joined(separator: "\u{A0}• ")
+    }
+
+    /// The same names for VoiceOver
+    var spokenNames: String {
         disputeTypes.map(\.shortName).joined(separator: ", ")
     }
 
@@ -111,24 +116,9 @@ struct TimeLimit: Identifiable {
     }
 }
 
-// MARK: - Legal Basis
+// MARK: - Names
 
 extension DisputeType {
-
-    /// Law and article with the time limit for the mediator, nil for dispute types without one
-    var timeLimitBasis: String? {
-        switch self {
-        case .workerEmployer: return Self.basis("7036", "3/10")
-        case .commercial: return Self.basis("6102", "5/A-2")
-        case .consumer, .rent, .partnershipDissolution, .condominium, .neighbor: return Self.basis("6325", "18/A-9")
-        case .agriculturalProduction: return Self.basis("5488", "13/2-e")
-        case .family, .other: return nil
-        }
-    }
-
-    private static func basis(_ law: String, _ article: String) -> String {
-        String(format: LocalizationKeys.TimeCalculation.legalBasis.localized, law, article)
-    }
 
     /// Full name on the Time Calculation screen
     var timeLimitName: String {

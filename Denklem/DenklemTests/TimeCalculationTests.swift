@@ -158,11 +158,27 @@ final class TimeCalculationTests: XCTestCase {
         }
     }
 
-    /// Every dispute type on the cards has a law behind it and a name
-    func testLegalBasis() {
-        for type in TimeCalculationViewModel().limits.flatMap(\.disputeTypes) {
-            XCTAssertNotNil(type.timeLimitBasis, "\(type)")
-            XCTAssertFalse(type.timeLimitName.isEmpty)
+    /// Names on the cards and in the details, and what the cards say on the two end dates
+    func testTexts() throws {
+        let languageBefore = LocaleManager.shared.currentLanguage
+        defer { LocaleManager.shared.setLanguage(languageBefore) }
+
+        for language in SupportedLanguage.allCases {
+            LocaleManager.shared.setLanguage(language)
+            for limit in TimeCalculationViewModel().limits {
+                for type in limit.disputeTypes {
+                    XCTAssertFalse(type.timeLimitName.isEmpty || type.timeLimitName.contains("time_calculation"), type.timeLimitName)
+                }
+                // Without the bullets the same names as for VoiceOver
+                XCTAssertEqual(limit.bulletedNames.replacingOccurrences(of: "\u{A0}• ", with: ", ").replacingOccurrences(of: "\u{A0}", with: " "),
+                               limit.spokenNames)
+            }
         }
+
+        LocaleManager.shared.setLanguage(.turkish)
+        XCTAssertTrue(TimeCalculationViewModel().limits[0].bulletedNames.hasPrefix("İşçi-İşveren\u{A0}• Tüketici\u{A0}• Kira"))
+        XCTAssertEqual(LocalizationKeys.TimeCalculation.Result.extendedDeadline.localized, "Son Gün")
+        XCTAssertEqual(TimeLimit.Status.lastDay.text, "Süre bugün doluyor")
+        XCTAssertEqual(TimeLimit.Status.lastExtendedDay.text, "Bugün son gün")
     }
 }

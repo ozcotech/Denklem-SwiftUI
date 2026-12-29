@@ -130,10 +130,12 @@ extension ReinstatementConstants {
     }
     
     /// Validates party count
-    /// - Parameter count: Party count to validate
+    /// - Parameters:
+    ///   - count: Party count to validate
+    ///   - minimum: `TariffYear.partyCountLimits`, when the year is known
     /// - Returns: ValidationResult
-    static func validatePartyCount(_ count: Int) -> ValidationResult {
-        if count < Validation.minimumPartyCount {
+    static func validatePartyCount(_ count: Int, minimum: Int = Validation.minimumPartyCount) -> ValidationResult {
+        if count < minimum {
             return .failure(
                 code: ValidationConstants.PartyCount.invalidInputErrorCode,
                 message: LocalizationKeys.Validation.PartyCount.min.localized

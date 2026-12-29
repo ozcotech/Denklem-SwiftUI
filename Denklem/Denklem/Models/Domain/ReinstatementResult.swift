@@ -39,7 +39,7 @@ struct ReinstatementInput: Equatable {
         }
 
         // Validate party count
-        let partyValidation = ReinstatementConstants.validatePartyCount(partyCount)
+        let partyValidation = ReinstatementConstants.validatePartyCount(partyCount, minimum: tariffYear.partyCountLimits.lowerBound)
         if case .failure = partyValidation {
             return partyValidation
         }

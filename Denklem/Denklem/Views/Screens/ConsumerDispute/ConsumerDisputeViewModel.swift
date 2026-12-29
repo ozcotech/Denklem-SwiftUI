@@ -18,12 +18,16 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     // MARK: - Inputs
 
-    // Tapped answers (tariff year, payer) update a fee on the screen,
+    // Tapped answers (tariff year, payer, party count) update a fee on the screen,
     // every other change hides it.
 
     /// Tariff year selected by the user
     @Published var selectedYear: TariffYear {
-        didSet { if oldValue != selectedYear { updateResult() } }
+        didSet {
+            guard oldValue != selectedYear else { return }
+            partyCountText = selectedYear.adjustedPartyCount(partyCountText)
+            updateResult()
+        }
     }
 
     /// Settlement amount entered by the user (raw text from the input field)
@@ -36,6 +40,11 @@ final class ConsumerDisputeViewModel: ObservableObject {
     /// The total fee is the same for every answer, only the shares in the details differ.
     @Published var paymentResponsibility: PaymentResponsibility = .equal {
         didSet { if oldValue != paymentResponsibility { updateResult() } }
+    }
+
+    /// Party count input, starts with two. No amount depends on it: from the third party on the details have a note.
+    @Published var partyCountText: String = String(ValidationConstants.PartyCount.minimum) {
+        didSet { if oldValue != partyCountText { updateResult() } }
     }
 
     // MARK: - Outputs
@@ -77,7 +86,23 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     /// Whether the Calculate button should be enabled
     var canCalculate: Bool {
-        parsedAmount != nil && !isLoading
+        parsedAmount != nil && !isLoading && (!asksPartyCount || parsedPartyCount != nil)
+    }
+
+    /// Only for the note on additional parties: not until 2026, when they had no amount of their own, and not
+    /// when the seller pays everything, because then the Ministry pays nothing
+    var asksPartyCount: Bool {
+        selectedYear.countsReachedParties && paymentResponsibility != .seller
+    }
+
+    /// Party count input label
+    var partyCountLabel: String {
+        selectedYear.partyCountLabel(LocalizationKeys.Input.partyCount)
+    }
+
+    /// The typed party count, nil outside the limits
+    private var parsedPartyCount: Int? {
+        Int(partyCountText).flatMap { selectedYear.partyCountLimits.contains($0) ? $0 : nil }
     }
 
     /// How often Calculate was tapped while the amount was missing; from the first time on it is marked
@@ -122,8 +147,14 @@ final class ConsumerDisputeViewModel: ObservableObject {
             return
         }
 
+        let partyCount = asksPartyCount ? parsedPartyCount : nil
+        guard partyCount != nil || !asksPartyCount else {
+            errorMessage = LocalizationKeys.Validation.invalidPartyCount.localized
+            return
+        }
+
         let tariff = selectedYear.getTariffProtocol()
-        let result = compute(amount: amount, tariff: tariff)
+        let result = compute(amount: amount, partyCount: partyCount, tariff: tariff)
 
         calculationResult = result
     }
@@ -131,6 +162,12 @@ final class ConsumerDisputeViewModel: ObservableObject {
     /// Live-formats the amount input with locale-aware thousand separators while typing
     func formatAmountInput(previous: String = "") {
         AmountFormatter.format(&amountText, previous: previous)
+    }
+
+    /// Formats party count input as user types: digits only, no 0 at the start, at most four digits
+    func formatPartyCountInput() {
+        let digits = partyCountText.filter { $0.isNumber }.drop { $0 == "0" }
+        partyCountText = String(digits.prefix(4))
     }
 
     /// A tapped answer updates a fee that is on the screen, without another tap on Calculate.
@@ -152,7 +189,8 @@ final class ConsumerDisputeViewModel: ObservableObject {
 
     /// Builds the full ConsumerDisputeResult for an already-validated amount.
     /// Pure function; safe to call from previews/tests.
-    private func compute(amount: Double, tariff: TariffProtocol) -> ConsumerDisputeResult {
+    /// - Parameter partyCount: only kept for the note, nil when it is not asked
+    private func compute(amount: Double, partyCount: Int?, tariff: TariffProtocol) -> ConsumerDisputeResult {
         let consumerKey = DisputeConstants.DisputeTypeKeys.consumer
 
         // 1) Total mediation fee — Second Part bracket calculation on the settlement amount.
@@ -190,6 +228,7 @@ final class ConsumerDisputeViewModel: ObservableObject {
             agreementAmount: amount,
             tariffYear: selectedYear,
             paymentResponsibility: paymentResponsibility,
+            partyCount: partyCount,
             totalFee: totalFee,
             governmentPayment: governmentPayment,
             consumerShareNormal: consumerShare,

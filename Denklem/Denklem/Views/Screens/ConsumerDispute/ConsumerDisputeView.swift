@@ -10,6 +10,7 @@ import SwiftUI
 // MARK: - Focused Field Enum
 enum ConsumerDisputeFocusedField: Hashable {
     case amount
+    case partyCount
 }
 
 // MARK: - Consumer Dispute View
@@ -59,7 +60,10 @@ struct ConsumerDisputeView: View {
             } onIncomplete: {
                 focusedField = nil
                 viewModel.markMissingAnswers()
-                FormMissingMark.announce([LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized])
+                // A wrong number of parties says so under its field
+                if viewModel.isAmountMissing {
+                    FormMissingMark.announce([LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized])
+                }
             }
             .id("calculate")
 
@@ -72,6 +76,7 @@ struct ConsumerDisputeView: View {
                 .glassAppear()
             }
         }
+        .animation(.glassAppear, value: viewModel.asksPartyCount)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
         .navigationTitle(viewModel.screenTitle)
@@ -108,6 +113,22 @@ struct ConsumerDisputeView: View {
             FormRow(label: LocalizationKeys.ConsumerDispute.payerLabel.localized, isFirst: true) {
                 FormSegmentedControl(selection: $viewModel.paymentResponsibility,
                                      options: PaymentResponsibility.allCases) { $0.shortName }
+            }
+
+            if viewModel.asksPartyCount {
+                FormRow(label: viewModel.partyCountLabel) {
+                    FormPartyCountField(
+                        label: viewModel.partyCountLabel,
+                        text: $viewModel.partyCountText,
+                        focus: $focusedField,
+                        focusValue: .partyCount,
+                        limits: viewModel.selectedYear.partyCountLimits
+                    )
+                    .onChange(of: viewModel.partyCountText) { _, _ in
+                        viewModel.formatPartyCountInput()
+                    }
+                }
+                .glassAppear()
             }
 
             FormRow(label: LocalizationKeys.ConsumerDispute.agreementAmountLabel.localized) {

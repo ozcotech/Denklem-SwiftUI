@@ -259,7 +259,7 @@ extension CalculationInput {
         }
         
         // Validate party count
-        let partyValidation = ValidationConstants.validatePartyCount(partyCount)
+        let partyValidation = ValidationConstants.validatePartyCount(partyCount, minimum: tariffYear.partyCountLimits.lowerBound)
         if !partyValidation.isValid {
             return partyValidation
         }

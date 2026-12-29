@@ -15,13 +15,15 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
     @Binding var text: String
     let focus: FocusState<FocusValue?>.Binding
     let focusValue: FocusValue
+    /// `TariffYear.partyCountLimits`
+    let limits: ClosedRange<Int>
 
     var body: some View {
         FormCountField(
             text: $text,
             focus: focus,
             focusValue: focusValue,
-            limits: ValidationConstants.PartyCount.minimum...ValidationConstants.PartyCount.maximum,
+            limits: limits,
             texts: FormCountTexts(
                 label: label,
                 hint: LocalizationKeys.Accessibility.partyCountFieldHint.localized,
@@ -29,7 +31,8 @@ struct FormPartyCountField<FocusValue: Hashable>: View {
                 increase: LocalizationKeys.Accessibility.partyCountIncrease.localized,
                 tooFew: LocalizationKeys.Validation.PartyCount.tooFew.localized,
                 tooMany: LocalizationKeys.Validation.PartyCount.tooMany.localized
-            )
+            ),
+            defaultCount: ValidationConstants.PartyCount.minimum
         )
     }
 }
@@ -58,8 +61,8 @@ struct FormCountField<FocusValue: Hashable>: View {
     let focusValue: FocusValue
     let limits: ClosedRange<Int>
     let texts: FormCountTexts
-    /// True: left empty, the field goes back to the lowest number. False: an open question, it stays empty.
-    var hasDefault = true
+    /// The number an empty field goes back to. nil: an open question, it stays empty.
+    var defaultCount: Int?
     /// Set while the number is missing, see FormMissingMark
     var missingMark: FormMissingMark?
 
@@ -82,7 +85,7 @@ struct FormCountField<FocusValue: Hashable>: View {
 
                 stepButton("plus", label: texts.increase,
                            isEnabled: count < maximum) {
-                    text = String(max(count + 1, minimum))
+                    text = String(count == 0 ? defaultCount ?? minimum : max(count + 1, minimum))
                 }
             }
             .padding(3)
@@ -99,7 +102,7 @@ struct FormCountField<FocusValue: Hashable>: View {
         .animation(.glassAppear, value: note)
         .task(id: text) { await updateNote() }
         .onChange(of: isFocused) { _, isFocused in
-            if hasDefault, !isFocused, text.isEmpty { text = String(minimum) }
+            if let defaultCount, !isFocused, text.isEmpty { text = String(defaultCount) }
         }
     }
 
@@ -107,7 +110,7 @@ struct FormCountField<FocusValue: Hashable>: View {
 
     private var numberField: some View {
         TextField(text: $text) {
-            Text(verbatim: hasDefault ? String(minimum) : "0")
+            Text(verbatim: String(defaultCount ?? 0))
         }
         .keyboardType(.numberPad)
         .textFieldStyle(.plain)
@@ -172,7 +175,7 @@ struct FormCountField<FocusValue: Hashable>: View {
 
     /// Waits a moment before it complains: "12" starts with a "1"
     private func updateNote() async {
-        guard !limits.contains(count), hasDefault || !text.isEmpty else {
+        guard !limits.contains(count), defaultCount != nil || !text.isEmpty else {
             note = nil
             return
         }

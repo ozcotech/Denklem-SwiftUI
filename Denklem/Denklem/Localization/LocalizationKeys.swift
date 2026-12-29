@@ -136,6 +136,9 @@ struct LocalizationKeys {
         static let equalTextHalf = "consumer_dispute.result.equal_text_half"
         static let ministryMethodNote = "consumer_dispute.result.ministry_method_note"
 
+        // 2027: amount of the tariff for more than two parties, not part of the calculation
+        static let additionalPartiesNote = "consumer_dispute.result.additional_parties_note"
+
         // Result sheet — row labels
         static let rowMinistry = "consumer_dispute.result.row.ministry"               // "T.C. Adalet Bakanlığı"
         static let rowMediatorFull = "consumer_dispute.result.row.mediator_full"      // "Arabuluculuk Ücreti (Tam)"
@@ -385,7 +388,7 @@ struct LocalizationKeys {
         static let agreementStatus = "result.agreement_status"
         static let partyCount = "result.party_count"
         static let tariffYear = "result.tariff_year"
-        static let newYearNote = "tariff_year.new_year_note" // top of the year menu in January and February
+        static let newYearNote = "tariff_year.new_year_note" // top of the year menu in December, January and February
         static let calculationInfo = "result.calculation_info"
         static let calculationResult = "result.calculation_result"
         static let calculationMethod = "result.calculation_method"
@@ -429,7 +432,6 @@ struct LocalizationKeys {
         static let todayNthDay = "time_calculation.today_nth_day"
         static let normalPeriod = "time_calculation.normal_period"
         static let extensionPeriod = "time_calculation.extension"
-        static let legalBasis = "time_calculation.legal_basis"
         
         struct Result {
             static let deadline = "time_calculation.deadline"

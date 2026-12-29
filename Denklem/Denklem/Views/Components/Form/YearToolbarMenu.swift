@@ -24,10 +24,12 @@ extension YearPickerOption {
 
 extension TariffYear: YearPickerOption {
     /// The app opens with the tariff of the new year from 1 January on, but a mediation follows the tariff in force
-    /// on the day it ended (2027: Art. 7/1). In January and February many of them ended in the year before.
+    /// on the day it ended (2027: Art. 7/1). In January and February many of them ended in the year before, and in
+    /// December some will end in the next year: then the old year is marked as soon as the app has the next tariff.
     func newYearNote(on date: Date) -> String? {
         let today = Calendar.current.dateComponents([.year, .month], from: date)
-        guard today.year == rawValue, let month = today.month, month <= 2 else { return nil }
+        guard today.year == rawValue, let month = today.month,
+              month <= 2 || (month == 12 && TariffYear(rawValue: rawValue + 1) != nil) else { return nil }
         return LocalizationKeys.Result.newYearNote.localized
     }
 }

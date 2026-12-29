@@ -9822,19 +9822,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extended Deadline"
+            "value" : "Last Day"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Förlängd tidsfrist"
+            "value" : "Sista dag"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uzatma Sonu"
+            "value" : "Son Gün"
           }
         }
       }
@@ -9918,19 +9918,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Extension: last day"
+            "value" : "Last day today"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Förlängning: sista dagen"
+            "value" : "Sista dagen i dag"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uzatma: son gün"
+            "value" : "Bugün son gün"
           }
         }
       }
@@ -9966,43 +9966,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Last day today"
+            "value" : "Deadline today"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sista dagen i dag"
+            "value" : "Tidsfristen går ut i dag"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bugün son gün"
-          }
-        }
-      }
-    },
-    "time_calculation.legal_basis" : {
-      "comment" : "Time calculation - law and article",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Law No. %1$@, Article %2$@"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lag nr %1$@, artikel %2$@"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ sayılı Kanun, Madde %2$@"
+            "value" : "Süre bugün doluyor"
           }
         }
       }
@@ -10649,6 +10625,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu alan zorunludur"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.additional_parties_note" : {
+      "comment" : "2027, more than two parties: row label with the number of additional parties, amount of the tariff for them",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ may be added to this amount. Please ask the competent authority about this addition."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@ kan läggas till detta belopp. Fråga den behöriga myndigheten om detta tillägg."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: Bu tutara %2$@ eklenebilir. Bu ek için ilgili kuruma sorunuz."
           }
         }
       }

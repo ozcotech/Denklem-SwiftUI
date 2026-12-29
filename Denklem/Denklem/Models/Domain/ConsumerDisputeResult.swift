@@ -64,6 +64,9 @@ struct ConsumerDisputeResult {
     let tariffYear: TariffYear
     /// Who took on responsibility for the mediation fee
     let paymentResponsibility: PaymentResponsibility
+    /// Number of parties that were reached, nil when the form does not ask for it. No amount depends on it,
+    /// see `additionalPartiesNote`.
+    let partyCount: Int?
 
     // MARK: - Core Calculation
 

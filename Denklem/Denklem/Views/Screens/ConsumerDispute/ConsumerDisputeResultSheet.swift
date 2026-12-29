@@ -189,7 +189,7 @@ struct ConsumerDisputeResultSheet: View {
 
     /// Reveal order of the cards below the results
     private var infoOrder: Int { result.hasTwoViews ? 15 : 7 }
-    private var methodOrder: Int { infoOrder + 5 }
+    private var methodOrder: Int { infoOrder + 6 }
 
     private var calculationInfoCard: some View {
         DetailsCard {
@@ -224,14 +224,26 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
 
-            if hasGovernmentPayment {
+            if let partyCount = result.partyCount {
                 revealRow(order: infoOrder + 4) {
+                    VStack(spacing: theme.spacingS) {
+                        Divider().background(theme.outline.opacity(0.2))
+                        DetailRow(label: partyCountLabel, value: "\(partyCount)")
+                    }
+                }
+            }
+
+            if hasGovernmentPayment {
+                revealRow(order: infoOrder + 5) {
                     VStack(spacing: theme.spacingS) {
                         Divider().background(theme.outline.opacity(0.2))
                         DetailRow(
                             label: LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized,
                             value: LocalizationHelper.formatCurrency(result.governmentPayment)
                         )
+                        if let note = result.additionalPartiesNote {
+                            ResultNote(text: note)
+                        }
                         if ministryPaysHalf {
                             ResultNote(text: LocalizationKeys.ConsumerDispute.ministryMethodNote.localized)
                         }
@@ -239,6 +251,10 @@ struct ConsumerDisputeResultSheet: View {
                 }
             }
         }
+    }
+
+    private var partyCountLabel: String {
+        result.tariffYear.partyCountLabel(LocalizationKeys.Input.partyCount)
     }
 
     // MARK: - Interpretation Card
@@ -449,8 +465,14 @@ struct ConsumerDisputeResultSheet: View {
         lines.append("\(LocalizationKeys.Result.tariffYear.localized): \(result.tariffYear.displayName)")
         lines.append("\(LocalizationKeys.Input.agreementAmount.localized): \(LocalizationHelper.formatCurrency(result.agreementAmount))")
         lines.append("\(LocalizationKeys.ConsumerDispute.payerLabel.localized) \(payer)")
+        if let partyCount = result.partyCount {
+            lines.append("\(partyCountLabel): \(partyCount)")
+        }
         if hasGovernmentPayment {
             lines.append("\(LocalizationKeys.ConsumerDispute.rowGovernmentPayment.localized): \(LocalizationHelper.formatCurrency(result.governmentPayment))")
+        }
+        if let note = result.additionalPartiesNote {
+            lines.append(note)
         }
         if ministryPaysHalf {
             lines.append(LocalizationKeys.ConsumerDispute.ministryMethodNote.localized)
@@ -489,6 +511,7 @@ struct ConsumerDisputeResultSheet: View {
         agreementAmount: 14000,
         tariffYear: .year2026,
         paymentResponsibility: .consumer,
+        partyCount: nil,
         totalFee: 9000,
         governmentPayment: 2000,
         consumerShareNormal: 4500,
