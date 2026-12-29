@@ -33,8 +33,7 @@ struct SMMResultSheet: View {
                 .padding(.bottom, theme.spacingXXL)
             }
             .animatedBackground()
-            .navigationTitle(LocalizationKeys.SMMResult.title.localized)
-            .navigationBarTitleDisplayMode(.inline)
+            .leadingTitle(LocalizationKeys.SMMResult.title.localized)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

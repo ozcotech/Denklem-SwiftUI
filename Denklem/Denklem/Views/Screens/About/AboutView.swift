@@ -73,8 +73,7 @@ struct AboutView: View {
         }
         .coordinateSpace(name: "about.scroll")
         .animatedBackground()
-        .navigationTitle(LocalizationKeys.Settings.title.localized)
-        .navigationBarTitleDisplayMode(.large)
+        .tabTitle(LocalizationKeys.Settings.title.localized)
         .onChange(of: localeManager.refreshID) { _, _ in
             viewModel.loadSections()
         }

@@ -69,8 +69,7 @@ struct SerialDisputesView: View {
         .animation(.glassAppear, value: viewModel.asksDisputeType)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
-        .navigationTitle(viewModel.screenTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .leadingTitle(viewModel.screenTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 YearToolbarMenu(

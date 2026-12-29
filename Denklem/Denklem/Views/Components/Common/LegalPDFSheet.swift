@@ -74,8 +74,7 @@ struct LegalPDFSheet: View {
                     missingPDFMessage
                 }
             }
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
+            .leadingTitle(title)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

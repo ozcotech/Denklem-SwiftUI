@@ -64,8 +64,7 @@ struct SMMCalculationView: View {
         }
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
-        .navigationTitle(viewModel.screenTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .leadingTitle(viewModel.screenTitle)
         .tabBarGrass()
         .animatedBackground()
         .sheet(isPresented: $viewModel.showResult, onDismiss: {

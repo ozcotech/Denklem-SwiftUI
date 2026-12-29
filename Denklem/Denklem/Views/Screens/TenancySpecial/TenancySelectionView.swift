@@ -81,8 +81,7 @@ struct TenancySelectionView: View {
         .animation(.glassAppear, value: viewModel.selectedFeeMode)
         .animation(.glassAppear, value: viewModel.inlineFees.count)
         .animation(.glassAppear, value: viewModel.errorMessage)
-        .navigationTitle(viewModel.screenTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .leadingTitle(viewModel.screenTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 yearMenu

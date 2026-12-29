@@ -44,8 +44,7 @@ struct TimeLimitSheet: View {
                 .padding(.bottom, theme.spacingXXL)
             }
             .animatedBackground()
-            .navigationTitle(limit.title)
-            .navigationBarTitleDisplayMode(.inline)
+            .leadingTitle(limit.title)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {

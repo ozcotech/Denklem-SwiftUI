@@ -54,8 +54,7 @@ struct TimeCalculationView: View {
             .padding(.top, theme.spacingS)
             .padding(.bottom, theme.spacingXXL)
         }
-        .navigationTitle(LocalizationKeys.ScreenTitle.timeCalculation.localized)
-        .navigationBarTitleDisplayMode(.inline)
+        .tabTitle(LocalizationKeys.ScreenTitle.timeCalculation.localized)
         .toolbar {
             // The way back from a far date
             if !viewModel.isStartToday {

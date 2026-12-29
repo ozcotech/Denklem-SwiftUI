@@ -149,9 +149,9 @@ struct AnimatedSkyBackground: View {
         }
     }
 
-    /// Thin crescent in the gap between the back button and the navigation title
+    /// Thin crescent in the gap between the title and the year button
     private func drawCrescentMoon(in context: GraphicsContext, size: CGSize) {
-        let center = CGPoint(x: size.width * 0.24, y: size.height * 0.09)
+        let center = CGPoint(x: size.width * 0.68, y: size.height * 0.09)
         let radius: CGFloat = 16
         let disc = circle(center: center, radius: radius)
 

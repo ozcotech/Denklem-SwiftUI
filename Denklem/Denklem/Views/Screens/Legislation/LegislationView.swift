@@ -39,8 +39,7 @@ struct LegislationView: View {
             .padding(.bottom, theme.spacingXXL)
         }
         .animatedBackground()
-        .navigationTitle(LocalizationKeys.Legislation.title.localized)
-        .navigationBarTitleDisplayMode(.large)
+        .tabTitle(LocalizationKeys.Legislation.title.localized)
         .searchable(
             text: $viewModel.searchText,
             prompt: Text(LocalizationKeys.Legislation.searchPrompt.localized)
@@ -298,8 +297,6 @@ struct DocumentDetailSheet: View {
                 }
             }
             .background(theme.background)
-            .navigationTitle(document.type.displayName)
-            .navigationBarTitleDisplayMode(.inline)
             .searchable(
                 text: $searchText,
                 prompt: Text("legislation.document.search.prompt".localized)
@@ -309,6 +306,7 @@ struct DocumentDetailSheet: View {
             .onSubmit(of: .search) {
                 moveMatch(by: 1)
             }
+            .leadingTitle(document.type.displayName)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     if hasInAppContent {

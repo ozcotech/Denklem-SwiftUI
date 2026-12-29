@@ -224,12 +224,16 @@ struct OnboardingScenes: View {
     /// Navigation bar below the status bar
     private func bar(title: String, leading: String? = nil, year: String? = nil) -> some View {
         ZStack {
-            Text(title)
-                .font(theme.headline)
-                .lineLimit(1)
+            // Like in the app: in the center only on the home screen, which has no back button
+            if leading == nil {
+                barTitle(title)
+            }
 
             HStack {
-                if let leading { barButton(leading) }
+                if let leading {
+                    barButton(leading)
+                    barTitle(title)
+                }
                 Spacer()
                 if let year {
                     HStack(spacing: theme.spacingXS) {
@@ -250,6 +254,12 @@ struct OnboardingScenes: View {
         .padding(.horizontal, theme.spacingM)
         .frame(height: 44)
         .padding(.top, 52)
+    }
+
+    private func barTitle(_ title: String) -> some View {
+        Text(title)
+            .font(theme.headline)
+            .lineLimit(1)
     }
 
     private func barButton(_ symbol: String) -> some View {

@@ -77,8 +77,7 @@ struct ReinstatementView: View {
         .animation(.glassAppear, value: viewModel.selectedAgreementStatus)
         .animation(.glassAppear, value: viewModel.calculationResult != nil)
         .animation(.glassAppear, value: viewModel.errorMessage)
-        .navigationTitle(viewModel.screenTitle)
-        .navigationBarTitleDisplayMode(.inline)
+        .leadingTitle(viewModel.screenTitle)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 YearToolbarMenu(
