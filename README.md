@@ -72,13 +72,13 @@ More: [Folder Structure](Documentation/FOLDER_STRUCTURE.md) · [Screen Flow](Doc
 
 ## Version History
 
-**v2.6.6**
-- New design of all screens, with fewer taps to the result
-- Time Calculation in its own tab, with a time line and a calendar
-- Tenancy: two results for eviction and rent determination together, one for each view on the calculation
+**v2.7.0**
+- The 2027 mediation tariff, in force from 1 January 2027
+- Without an agreement: stamp duty and the amount paid into the account
+- Full text of the 2027 tariff
 
-**Next: v2.7.0**
-- The 2027 mediation tariff
+**Next: v2.7.1**
+- Number of parties in consumer disputes, clearer time cards
 
 All versions: [CHANGELOG.md](CHANGELOG.md)
 

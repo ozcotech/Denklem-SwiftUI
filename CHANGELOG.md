@@ -7,7 +7,7 @@
 - 📚 **Legislation**: The mediation tariff comes first in each year
 - 🔶 **New Year Mark**: Also in December, once the next tariff is in the app
 
-### v2.7.0 (in preparation) - 2027 Mediation Tariff
+### v2.7.0 (December 2026) - 2027 Mediation Tariff
 - 📅 **2027 Mediation Tariff**: All mediation fee calculations support 2027 (Official Gazette of 29 December 2026, in force from 1 January 2027); 2025 and 2026 stay as they are
 - 👆 **One Question Less**: The 2027 fee is the same for all dispute types, so the app does not ask for the type
 - 👥 **Parties**: Without an agreement the details show the fee of the first two hours and the amount for additional parties
