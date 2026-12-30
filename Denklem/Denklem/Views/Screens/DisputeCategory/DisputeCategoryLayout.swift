@@ -23,7 +23,7 @@ struct DisputeCategoryLayout {
     /// Button rows below the header photo (2 columns)
     static let rowCount = 3
 
-    /// The Mediation Fee card below the rows is as wide as the grid and this much higher than a small button
+    /// The Mediation Fee card below the rows is as wide as the grid and at least this much higher than a small button
     static let mainButtonRatio: CGFloat = 1.25
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
@@ -56,7 +56,7 @@ struct DisputeCategoryLayout {
     static let titleOverhang: CGFloat = 4
 
     /// Air above and below a two-line title, inside the glass padding
-    static let rowInset: CGFloat = 10
+    static let rowInset: CGFloat = 10.5
 
     /// Lowest button height, whatever the screen
     static let minRowHeight: CGFloat = 64
@@ -155,15 +155,17 @@ struct DisputeCategoryLayout {
         let free = max(0, availableHeight - fixedHeight)
         // Height of all buttons in rows: the Mediation Fee card counts for a little more than one
         let rows = CGFloat(Self.rowCount) + Self.mainButtonRatio
-        let headerRoom = min((availableHeight * Self.headerMaxShare).rounded(.down), free - rowNeed * rows)
-        let header = Self.clamp(headerRoom, to: Self.headerHeightRange)
+        let headerRoom = min(availableHeight * Self.headerMaxShare, free - rowNeed * rows)
+        let header = Self.clamp(headerRoom.rounded(.down), to: Self.headerHeightRange)
         // Whole points: no sub-pixel overflow after the screen rounds the frames
         let row = max(Self.minRowHeight, ((free - header) / rows).rounded(.down))
-        let mainButton = (row * Self.mainButtonRatio).rounded(.down)
         rowHeight = row
-        mainButtonHeight = mainButton
-        headerHeight = Self.clamp(
-            (free - row * CGFloat(Self.rowCount) - mainButton).rounded(.down), to: Self.headerHeightRange
+        headerHeight = header
+        // The points left over by the rounding go to the card, not to the photo: on iPhone Duo the clock lies on
+        // the photo, and iOS draws it black on the dark sleeve as soon as the photo is higher than 200 pt
+        mainButtonHeight = max(
+            (row * Self.mainButtonRatio).rounded(.down),
+            (free - header - row * CGFloat(Self.rowCount)).rounded(.down)
         )
     }
 

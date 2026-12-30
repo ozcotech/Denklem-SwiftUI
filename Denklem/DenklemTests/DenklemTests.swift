@@ -92,6 +92,8 @@ final class DenklemTests: XCTestCase {
         // iPhone SE keeps today's text size; the largest phones get the largest
         XCTAssertEqual(DisputeCategoryLayout(availableHeight: 510, availableWidth: 375, theme: LightTheme()).titleFontSize, 13)
         XCTAssertEqual(DisputeCategoryLayout(availableHeight: 707, availableWidth: 420, theme: LightTheme()).titleFontSize, 17)
+        // iPhone Duo (folded): with a higher photo iOS draws the clock black on the dark sleeve
+        XCTAssertLessThanOrEqual(DisputeCategoryLayout(availableHeight: 562, availableWidth: 382, theme: LightTheme()).headerHeight, 198)
         // The icons have their full size from iPhone 14 on
         XCTAssertEqual(DisputeCategoryLayout(availableHeight: 660, availableWidth: 390, theme: LightTheme()).iconSize, 52)
     }
