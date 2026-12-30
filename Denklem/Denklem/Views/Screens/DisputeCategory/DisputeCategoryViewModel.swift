@@ -81,12 +81,14 @@ enum DisputeCategoryType: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Clay icon of the Calculations screen button (DenklemCardIcons.xcassets), drawn by CardIcon.
-    /// nil: the category has no button in the grid.
+    /// Clay icon of the home screen button (DenklemCardIcons.xcassets), drawn by CardIcon.
+    /// nil: the category has no button there.
     var cardImageName: String? {
         switch self {
-        case .monetary, .nonMonetary, .mediationFee:
+        case .monetary, .nonMonetary:
             return nil
+        case .mediationFee:
+            return "card-mediation-fee"
         case .smmCalculation:
             return "card-receipt"
         case .attorneyFee:

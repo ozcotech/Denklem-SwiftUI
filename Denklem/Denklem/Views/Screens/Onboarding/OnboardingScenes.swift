@@ -78,7 +78,8 @@ struct OnboardingScenes: View {
                 layout: layout,
                 action: {}
             )
-            .onboardingTouch(.mediationFee, at: UnitPoint(x: 0.72, y: 0.6), during: moment)
+            // Right of the title, so the mark does not cover it
+            .onboardingTouch(.mediationFee, at: UnitPoint(x: 0.91, y: 0.5), during: moment)
         }
         .padding(.horizontal, theme.spacingM)
         .padding(.top, barHeight)

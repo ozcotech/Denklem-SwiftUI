@@ -8,8 +8,7 @@
 import SwiftUI
 
 /// A Liquid Glass button for the home screen: the category's clay icon
-/// on the left, the title (and an optional small subtitle) on its right. No chevron: only the
-/// Mediation Fee button has one.
+/// on the left, the title (and an optional small subtitle) on its right. No chevron.
 /// Sizes come from the caller (see DisputeCategoryLayout), so the content grows with the button.
 @available(iOS 26.0, *)
 struct RectangleButton: View {

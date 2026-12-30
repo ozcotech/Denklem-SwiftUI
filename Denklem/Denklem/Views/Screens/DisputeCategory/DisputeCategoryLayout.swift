@@ -12,8 +12,8 @@ import UIKit
 /// - Text and icons grow from iPhone SE to iPhone Air (they cannot grow more: the width is used up).
 /// - Button rows are only as tall as their content needs plus some air, so there are no empty bands
 ///   inside the buttons (as in the reference: icon and title with even margins).
-/// - The Mediation Fee button below the rows always has the same height; the header photo takes the rest of
-///   the height (up to a share of the screen), so nothing scrolls on iPhone SE and nothing is left
+/// - The Mediation Fee card below the rows is a fixed share higher than a row; the header photo takes the rest
+///   of the height (up to a share of the screen), so nothing scrolls on iPhone SE and nothing is left
 ///   empty on large phones.
 @available(iOS 26.0, *)
 struct DisputeCategoryLayout {
@@ -23,8 +23,8 @@ struct DisputeCategoryLayout {
     /// Button rows below the header photo (2 columns)
     static let rowCount = 3
 
-    /// The Mediation Fee button below the rows is as wide as the grid and as high as the tab bar
-    static let mainButtonHeight: CGFloat = 62
+    /// The Mediation Fee card below the rows is as wide as the grid and this much higher than a small button
+    static let mainButtonRatio: CGFloat = 1.25
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
     /// text and icons grow between them
@@ -56,7 +56,7 @@ struct DisputeCategoryLayout {
     static let titleOverhang: CGFloat = 4
 
     /// Air above and below a two-line title, inside the glass padding
-    static let rowInset: CGFloat = 14
+    static let rowInset: CGFloat = 10
 
     /// Lowest button height, whatever the screen
     static let minRowHeight: CGFloat = 64
@@ -65,7 +65,7 @@ struct DisputeCategoryLayout {
     static let headerMaxShare: CGFloat = 0.4
     static let headerHeightRange: ClosedRange<CGFloat> = 110...300
 
-    /// Corner radius of the small buttons
+    /// Corner radius of the small buttons and the Mediation Fee card
     /// (softer than the theme's 20 pt, a little below the old 26 pt)
     static let cornerRadius: CGFloat = 24
 
@@ -75,6 +75,7 @@ struct DisputeCategoryLayout {
     /// behind the navigation bar and the status bar
     let headerHeight: CGFloat
     let rowHeight: CGFloat
+    let mainButtonHeight: CGFloat
 
     /// Button content
     let iconSize: CGFloat
@@ -91,9 +92,11 @@ struct DisputeCategoryLayout {
     /// Room for the title right of the icon
     let titleWidth: CGFloat
 
-    /// Mediation Fee button: title and subtitle grow with the small buttons
-    var cardTitleFontSize: CGFloat { titleFontSize + 4 }
-    var cardSubtitleFontSize: CGFloat { titleFontSize - 1 }
+    /// Mediation Fee card: title, subtitle and icon grow with the small buttons
+    var cardTitleFontSize: CGFloat { titleFontSize + 9.5 }
+    var cardSubtitleFontSize: CGFloat { titleFontSize + 1 }
+    /// The clay calculator is narrow: larger than the icons above it, but no wider than their column
+    var cardIconSize: CGFloat { (iconSize * 1.23).rounded() }
 
     // Gaps and padding, taken from the theme and used by the view as well
 
@@ -109,7 +112,7 @@ struct DisputeCategoryLayout {
 
     /// Height of the whole content
     var totalHeight: CGFloat {
-        fixedHeight + headerHeight + rowHeight * CGFloat(Self.rowCount)
+        fixedHeight + headerHeight + rowHeight * CGFloat(Self.rowCount) + mainButtonHeight
     }
 
     // MARK: - Initialization
@@ -123,7 +126,7 @@ struct DisputeCategoryLayout {
         iconSpacing = theme.spacingS
         fixedHeight = topPadding + sectionSpacing
             + rowSpacing * CGFloat(Self.rowCount - 1)
-            + sectionSpacing + Self.mainButtonHeight
+            + sectionSpacing
             + bottomPadding
 
         // 1. Text and icon by screen size, title in half points
@@ -148,15 +151,20 @@ struct DisputeCategoryLayout {
             (Self.twoLineHeight(titleFontSize: title) + Self.glassVerticalPadding + 2 * Self.rowInset).rounded(.up)
         )
 
-        // 3. Header takes the rest, up to its share; rows take any extra
+        // 3. Header takes the rest, up to its share; the buttons take any extra
         let free = max(0, availableHeight - fixedHeight)
-        let rows = CGFloat(Self.rowCount)
+        // Height of all buttons in rows: the Mediation Fee card counts for a little more than one
+        let rows = CGFloat(Self.rowCount) + Self.mainButtonRatio
         let headerRoom = min((availableHeight * Self.headerMaxShare).rounded(.down), free - rowNeed * rows)
         let header = Self.clamp(headerRoom, to: Self.headerHeightRange)
         // Whole points: no sub-pixel overflow after the screen rounds the frames
         let row = max(Self.minRowHeight, ((free - header) / rows).rounded(.down))
+        let mainButton = (row * Self.mainButtonRatio).rounded(.down)
         rowHeight = row
-        headerHeight = Self.clamp((free - row * rows).rounded(.down), to: Self.headerHeightRange)
+        mainButtonHeight = mainButton
+        headerHeight = Self.clamp(
+            (free - row * CGFloat(Self.rowCount) - mainButton).rounded(.down), to: Self.headerHeightRange
+        )
     }
 
     static func wordWidth(_ word: String, titleFontSize: CGFloat) -> CGFloat {

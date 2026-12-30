@@ -8,7 +8,8 @@
 import SwiftUI
 
 // MARK: - Card Icon
-/// Clay icon of a Calculations screen button (images in DenklemCardIcons.xcassets, drawn for 52 pt).
+/// Clay icon of a home screen button (images in DenklemCardIcons.xcassets, drawn for 52 pt, the calculator of
+/// the Mediation Fee card for 64 pt).
 /// Hidden from VoiceOver: the button speaks.
 /// Also drawn in miniature by the onboarding.
 @available(iOS 26.0, *)

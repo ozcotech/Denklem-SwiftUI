@@ -8,8 +8,9 @@
 import SwiftUI
 
 // MARK: - Mediation Fee Card
-/// The Mediation Fee button, the main button of the home screen: a blue, see-through Liquid Glass capsule right above the
-/// tab bar, as wide as the small buttons above it, with the title, the subtitle and a round clay arrow.
+/// The Mediation Fee button, the main button of the home screen: a blue, see-through Liquid Glass card right above the
+/// tab bar, as wide as the small buttons above it, with a clay calculator, the title and the subtitle.
+/// The calculator stands in the column of the icons above, the texts start under the texts above.
 /// Also drawn by the introduction.
 @available(iOS 26.0, *)
 struct MediationFeeCard: View {
@@ -21,14 +22,15 @@ struct MediationFeeCard: View {
     let layout: DisputeCategoryLayout
     let action: () -> Void
 
-    /// Clay arrow with its own disc (DenklemCardIcons.xcassets), drawn for this size
-    private static let arrowImageName = "card-go"
-    private static let arrowSize: CGFloat = 44
+    private let shape = RoundedRectangle(cornerRadius: DisputeCategoryLayout.cornerRadius, style: .continuous)
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: theme.spacingS) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: layout.iconSpacing) {
+                CardIcon(category: .mediationFee, size: layout.cardIconSize)
+                    .frame(width: layout.iconSize)
+
+                VStack(alignment: .leading, spacing: 3) {
                     Text(title)
                         .font(.system(size: layout.cardTitleFontSize, weight: .bold))
                     Text(subtitle)
@@ -40,23 +42,15 @@ struct MediationFeeCard: View {
                 .minimumScaleFactor(0.8)
 
                 Spacer(minLength: 0)
-
-                Image(decorative: Self.arrowImageName)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: Self.arrowSize, height: Self.arrowSize)
-                    .accessibilityHidden(true)
             }
-            .padding(.leading, theme.spacingL)
-            // The same distance to the edge on three sides
-            .padding(.trailing, (DisputeCategoryLayout.mainButtonHeight - Self.arrowSize) / 2)
-            .frame(height: DisputeCategoryLayout.mainButtonHeight)
-            .contentShape(Capsule())
+            // The same side padding as the glass button style gives the small buttons
+            .padding(.horizontal, DisputeCategoryLayout.glassHorizontalPadding / 2)
+            .frame(height: layout.mainButtonHeight)
+            .contentShape(shape)
         }
         // The glass gives the press response; the style adds nothing of its own
         .buttonStyle(GlassLabelButtonStyle())
-        .glassEffect(.clear.tint(theme.action.opacity(MainActionButton.tintOpacity)).interactive(), in: Capsule())
+        .glassEffect(.clear.tint(theme.action.opacity(MainActionButton.tintOpacity)).interactive(), in: shape)
         .accessibilityLabel(title)
         .accessibilityHint(accessibilityHint)
     }
