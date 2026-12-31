@@ -164,6 +164,15 @@ enum SupportedLanguage: String, CaseIterable, Identifiable, Hashable, Sendable {
         }
     }
     
+    /// The language's name in the language itself, the same whatever the app language is
+    var nativeName: String {
+        switch self {
+        case .turkish: return "Türkçe"
+        case .english: return "English"
+        case .swedish: return "Svenska"
+        }
+    }
+
     /// Returns short name (uppercase language code)
     var shortName: String {
         return rawValue.uppercased()

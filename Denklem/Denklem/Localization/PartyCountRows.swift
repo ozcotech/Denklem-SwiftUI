@@ -49,13 +49,24 @@ extension TariffYear {
     }
 
     /// "Ek taraf (3 × ₺300,00)" and the sum, nil without additional parties
-    fileprivate func additionalPartiesRow(partyCount: Int) -> (label: String, value: String)? {
+    private func additionalPartiesRow(partyCount: Int) -> (label: String, value: String)? {
         guard let rule = additionalPartyRule, rule.countedParties(partyCount: partyCount) > 0 else { return nil }
         let format = partyCount - 2 > rule.limit
             ? LocalizationKeys.Result.additionalPartiesLimitFormat
             : LocalizationKeys.Result.additionalPartiesFormat
         return (format.localized(rule.countedParties(partyCount: partyCount), LocalizationHelper.formatCurrency(rule.feePerParty)),
                 LocalizationHelper.formatCurrency(rule.additionalFee(partyCount: partyCount)))
+    }
+
+    /// The same for the note in consumer disputes: "4 taraf", the sum and "2 ek taraf × ₺300,00"
+    fileprivate func additionalPartiesText(partyCount: Int) -> (parties: String, amount: String, detail: String)? {
+        guard let rule = additionalPartyRule, rule.countedParties(partyCount: partyCount) > 0 else { return nil }
+        let format = partyCount - 2 > rule.limit
+            ? LocalizationKeys.ConsumerDispute.additionalPartiesLimitDetailFormat
+            : LocalizationKeys.ConsumerDispute.additionalPartiesDetailFormat
+        return (LocalizationKeys.ConsumerDispute.partiesFormat.localized(partyCount),
+                LocalizationHelper.formatCurrency(rule.additionalFee(partyCount: partyCount)),
+                format.localized(rule.countedParties(partyCount: partyCount), LocalizationHelper.formatCurrency(rule.feePerParty)))
     }
 }
 
@@ -65,9 +76,9 @@ extension ConsumerDisputeResult {
     /// to it according to the tariff, and send the reader to the authority. No amount changes.
     var additionalPartiesNote: String? {
         guard let partyCount,
-              let row = tariffYear.additionalPartiesRow(partyCount: partyCount) ?? partyRangeRow(partyCount: partyCount)
+              let addition = tariffYear.additionalPartiesText(partyCount: partyCount) ?? partyRangeText(partyCount: partyCount)
         else { return nil }
-        return LocalizationKeys.ConsumerDispute.additionalPartiesNote.localized(row.label, row.value)
+        return LocalizationKeys.ConsumerDispute.additionalPartiesNote.localized(addition.parties, addition.amount, addition.detail)
     }
 
     /// What the details explain, below "Ayrıntılar" on the form: two views on the calculation, and with more than two
@@ -80,9 +91,9 @@ extension ConsumerDisputeResult {
         return notes.isEmpty ? nil : notes.joined(separator: "\n")
     }
 
-    /// Until 2026 the First Part has one fee for each range of party counts: "3-5 taraf (iki saatlik ücretin
-    /// yarısı ₺2.200,00)" and how much this is above the part of the Ministry. Nil for two parties.
-    private func partyRangeRow(partyCount: Int) -> (label: String, value: String)? {
+    /// Until 2026 the First Part has one fee for each range of party counts: "3-5 taraf", how much half of the fee of
+    /// two hours is above the part of the Ministry, and this half. Nil for two parties.
+    private func partyRangeText(partyCount: Int) -> (parties: String, amount: String, detail: String)? {
         let tariff = tariffYear.getTariffProtocol()
         let half = tariff.calculateNonAgreementFee(disputeType: DisputeConstants.DisputeTypeKeys.consumer, partyCount: partyCount) / 2
         guard tariff.additionalPartyRule == nil, half > governmentPayment,
@@ -90,10 +101,10 @@ extension ConsumerDisputeResult {
 
         let first = tariff.partyCountThresholds[range - 1] + 1
         let last = tariff.partyCountThresholds[range]
-        let amount = LocalizationHelper.formatCurrency(half)
-        let label = last == .max
-            ? LocalizationKeys.ConsumerDispute.lastPartyRangeFormat.localized(first, amount)
-            : LocalizationKeys.ConsumerDispute.partyRangeFormat.localized(first, last, amount)
-        return (label, LocalizationHelper.formatCurrency(half - governmentPayment))
+        let parties = last == .max
+            ? LocalizationKeys.ConsumerDispute.lastPartyRangeFormat.localized(first)
+            : LocalizationKeys.ConsumerDispute.partyRangeFormat.localized(first, last)
+        return (parties, LocalizationHelper.formatCurrency(half - governmentPayment),
+                LocalizationKeys.ConsumerDispute.halfFeeFormat.localized(LocalizationHelper.formatCurrency(half)))
     }
 }

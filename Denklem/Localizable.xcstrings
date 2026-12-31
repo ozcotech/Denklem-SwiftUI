@@ -2225,6 +2225,54 @@
         }
       }
     },
+    "consumer_dispute.result.additional_parties_detail_format" : {
+      "comment" : "consumer dispute - additional parties x fee per party",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ek taraf × %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "additional parties: %1$lld × %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ytterligare parter: %1$lld × %2$@"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.additional_parties_limit_detail_format" : {
+      "comment" : "consumer dispute - additional parties that count at most x fee per party",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en çok %1$lld ek taraf × %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "additional parties: at most %1$lld × %2$@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ytterligare parter: högst %1$lld × %2$@"
+          }
+        }
+      }
+    },
     "consumer_dispute.result.first" : {
       "comment" : "Consumer Dispute - title of the result with the full fee",
       "extractionState" : "manual",
@@ -2245,6 +2293,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Arabulucu Tam Ücret Alır"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.half_fee_format" : {
+      "comment" : "consumer dispute - half of the fee of two hours",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iki saatlik ücretin yarısı %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "half of the fee of two hours: %@"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hälften av arvodet för två timmar: %@"
+          }
+        }
+      }
+    },
+    "consumer_dispute.result.parties_format" : {
+      "comment" : "consumer dispute - number of parties in the note, e.g. 4 parties",
+      "extractionState" : "manual",
+      "localizations" : {
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld taraf"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld parties"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld parter"
           }
         }
       }
@@ -6198,19 +6294,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If the mediation process ends without settlement, an action may be filed before the Labour Court within two weeks from the date on which the final record is drawn up."
+            "value" : "Do not forget the two-week period for filing a lawsuit, counted from the date of the final record."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om medlingsprocessen avslutas utan förlikning kan talan väckas vid arbetsdomstolen inom två veckor från det datum det slutliga protokollet upprättades."
+            "value" : "Glöm inte tidsfristen på två veckor för att väcka talan, räknad från det slutliga protokollets datum."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arabuluculuk faaliyeti sonunda anlaşmaya varılamaması halinde, son tutanağın düzenlendiği tarihten itibaren iki hafta içinde iş mahkemesinde dava açılabilir."
+            "value" : "Son tutanak tarihinden itibaren iki haftalık dava açma süresini unutmayınız."
           }
         }
       }
@@ -6438,19 +6534,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is the fee for a court case. If the parties agree in mediation, it is one quarter higher (Art. 16/2-a)."
+            "value" : "This is the attorney fee for a court case. If the parties agree in mediation, it is one quarter higher (Art. 16/2-a)."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detta är arvodet för ett mål i domstol. Vid en överenskommelse i medling är det en fjärdedel högre (art. 16/2-a)."
+            "value" : "Detta är advokatarvodet för ett mål i domstol. Vid en överenskommelse i medling är det en fjärdedel högre (art. 16/2-a)."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, dava ücretidir. Arabuluculukta anlaşma olursa dörtte bir fazlası uygulanır (madde 16/2-a)."
+            "value" : "Dava vekalet ücretidir. Arabuluculukta anlaşma olursa dörtte bir fazlası uygulanır (madde 16/2-a)."
           }
         }
       }
@@ -6462,19 +6558,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is the fee for a court case. If the parties agree in mediation, the fee follows Art. 16/2-a."
+            "value" : "This is the attorney fee for a court case. If the parties agree in mediation, the fee follows Art. 16/2-a."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detta är arvodet för ett mål i domstol. Vid en överenskommelse i medling beräknas arvodet enligt art. 16/2-a."
+            "value" : "Detta är advokatarvodet för ett mål i domstol. Vid en överenskommelse i medling beräknas arvodet enligt art. 16/2-a."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu, dava ücretidir. Arabuluculukta anlaşma olursa ücret madde 16/2-a'ya göre hesaplanır."
+            "value" : "Dava vekalet ücretidir. Arabuluculukta anlaşma olursa ücret madde 16/2-a'ya göre hesaplanır."
           }
         }
       }
@@ -8022,19 +8118,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In mandatory mediation, the Ministry of Justice pays this two-hour fee. For time beyond two hours, the parties may be asked for an additional fee."
+            "value" : "If mandatory mediation ends without an agreement, the Ministry of Justice pays the fee for two hours. For time beyond two hours, the parties may be asked for an additional fee."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vid obligatorisk medling betalar justitiedepartementet detta arvode för två timmar. För tid utöver två timmar kan ytterligare arvode begäras av parterna."
+            "value" : "Om obligatorisk medling avslutas utan överenskommelse betalar justitiedepartementet arvodet för två timmar. För tid utöver två timmar kan ytterligare arvode begäras av parterna."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dava şartı arabuluculukta bu iki saatlik ücreti Adalet Bakanlığı öder. İki saati aşan süre için taraflardan ayrıca ücret istenebilir."
+            "value" : "Dava şartı arabuluculuk sürecinde anlaşmama halinde iki saatlik ücret Bakanlık tarafından ödenir. İki saati aşan süre için taraflardan ayrıca ücret istenebilir."
           }
         }
       }
@@ -8046,19 +8142,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In mandatory mediation, the Ministry of Justice pays this two-hour fee. For each hour beyond two hours, the parties may be asked for an additional %@."
+            "value" : "If mandatory mediation ends without an agreement, the Ministry of Justice pays the fee for two hours. For each hour beyond two hours, the parties may be asked for an additional %@."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vid obligatorisk medling betalar justitiedepartementet detta arvode för två timmar. För varje timme utöver två timmar kan ytterligare %@ begäras av parterna."
+            "value" : "Om obligatorisk medling avslutas utan överenskommelse betalar justitiedepartementet arvodet för två timmar. För varje timme utöver två timmar kan ytterligare %@ begäras av parterna."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dava şartı arabuluculukta bu iki saatlik ücreti Adalet Bakanlığı öder. İki saati aşan her saat için taraflardan ayrıca %@ istenebilir."
+            "value" : "Dava şartı arabuluculuk sürecinde anlaşmama halinde iki saatlik ücret Bakanlık tarafından ödenir. İki saati aşan her saat için taraflardan ayrıca %@ istenebilir."
           }
         }
       }
@@ -10564,19 +10660,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ may be added to this amount. Please ask the competent authority about this addition."
+            "value" : "For %1$@, %2$@ may be added to this amount (%3$@). Please ask the competent authority about this additional fee."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: %2$@ kan läggas till detta belopp. Fråga den behöriga myndigheten om detta tillägg."
+            "value" : "För %1$@ kan %2$@ läggas till detta belopp (%3$@). Fråga den behöriga myndigheten om detta tilläggsarvode."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@: Bu tutara %2$@ eklenebilir. Bu ek için ilgili kuruma sorunuz."
+            "value" : "%1$@ için bu tutara %2$@ eklenebilir (%3$@). Bu ek ücret için ilgili kuruma sorunuz."
           }
         }
       }
@@ -10588,19 +10684,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld or more parties (half of the fee of two hours: %2$@)"
+            "value" : "%lld or more parties"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld eller fler parter (hälften av arvodet för två timmar: %2$@)"
+            "value" : "%lld eller fler parter"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld ve daha fazla taraf (iki saatlik ücretin yarısı %2$@)"
+            "value" : "%lld ve daha fazla taraf"
           }
         }
       }
@@ -10636,19 +10732,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld-%2$lld parties (half of the fee of two hours: %3$@)"
+            "value" : "%1$lld-%2$lld parties"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld-%2$lld parter (hälften av arvodet för två timmar: %3$@)"
+            "value" : "%1$lld-%2$lld parter"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld-%2$lld taraf (iki saatlik ücretin yarısı %3$@)"
+            "value" : "%1$lld-%2$lld taraf"
           }
         }
       }

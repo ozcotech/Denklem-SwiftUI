@@ -103,4 +103,47 @@ final class ShareTextTests: XCTestCase {
         XCTAssertNil(agreed.noAgreementFeeNote)
         XCTAssertFalse(agreed.shareText.contains(note), agreed.shareText)
     }
+
+    /// The reminders as the user wrote them (2.7.1), on screen and in the shared text, complete in every language
+    @MainActor
+    func testReminderTexts() throws {
+        guard #available(iOS 26.0, *) else { throw XCTSkip("Requires iOS 26") }
+        let languageBefore = LocaleManager.shared.currentLanguage
+        defer { LocaleManager.shared.setLanguage(languageBefore) }
+        LocaleManager.shared.setLanguage(.turkish)
+
+        let twoHours = "Dava şartı arabuluculuk sürecinde anlaşmama halinde iki saatlik ücret Bakanlık tarafından ödenir. "
+        let deadline = "Son tutanak tarihinden itibaren iki haftalık dava açma süresini unutmayınız."
+        for (year, further) in [(TariffYear.year2025, "İki saati aşan süre için taraflardan ayrıca ücret istenebilir."),
+                                (.year2026, "İki saati aşan süre için taraflardan ayrıca ücret istenebilir."),
+                                (.year2027, "İki saati aşan her saat için taraflardan ayrıca \(LocalizationHelper.formatCurrency(2_000)) istenebilir.")] {
+            let result = ReinstatementCalculator.calculateNotAgreed(tariffYear: year, partyCount: 2)
+            XCTAssertEqual(result.noAgreementFeeNote, twoHours + further)
+            XCTAssertTrue(result.shareText.contains(twoHours + further), result.shareText)
+            XCTAssertTrue(result.shareText.contains(deadline), result.shareText)
+        }
+        XCTAssertEqual(LocalizationKeys.RentSpecial.attorneyCourtFeeNote.localized,
+                       "Dava vekalet ücretidir. Arabuluculukta anlaşma olursa dörtte bir fazlası uygulanır (madde 16/2-a).")
+        XCTAssertEqual(LocalizationKeys.RentSpecial.attorneyCourtFeeNoteMinimum.localized,
+                       "Dava vekalet ücretidir. Arabuluculukta anlaşma olursa ücret madde 16/2-a'ya göre hesaplanır.")
+
+        // No language falls back to the key or to another language
+        for key in [LocalizationKeys.Result.noAgreementFeeNote, LocalizationKeys.Result.noAgreementFeeNoteFormat,
+                    LocalizationKeys.RentSpecial.attorneyCourtFeeNote, LocalizationKeys.RentSpecial.attorneyCourtFeeNoteMinimum,
+                    LocalizationKeys.Reinstatement.noAgreementWarning] {
+            let texts = SupportedLanguage.allCases.map { language in
+                LocaleManager.shared.setLanguage(language)
+                return key.localized
+            }
+            XCTAssertEqual(Set(texts).count, SupportedLanguage.allCases.count, key)
+            XCTAssertFalse(texts.contains(key), key)
+        }
+    }
+
+    /// Settings: short language names, and the first and the last year instead of all of them
+    func testShortTextsOfSettings() {
+        XCTAssertEqual(SupportedLanguage.allCases.map(\.shortName), ["TR", "EN", "SV"])
+        XCTAssertEqual(SupportedLanguage.allCases.map(\.nativeName), ["Türkçe", "English", "Svenska"])
+        XCTAssertEqual(AboutData.supportedYearsRange, "2025 → 2027")
+    }
 }

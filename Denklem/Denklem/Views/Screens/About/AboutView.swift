@@ -257,9 +257,13 @@ struct AboutView: View {
                 get: { localeManager.currentLanguage },
                 set: { localeManager.setLanguage($0) }
             )) {
-                Text(LocalizationKeys.Language.turkish.localized).tag(SupportedLanguage.turkish)
-                Text(LocalizationKeys.Language.english.localized).tag(SupportedLanguage.english)
-                Text(LocalizationKeys.Language.swedish.localized).tag(SupportedLanguage.swedish)
+                // TR, EN, SV; VoiceOver reads the full names, each in its own language: the control does not
+                // take over a new spoken label when the app language changes
+                ForEach(SupportedLanguage.allCases) { language in
+                    Text(language.shortName)
+                        .accessibilityLabel(language.nativeName)
+                        .tag(language)
+                }
             }
             .pickerStyle(.segmented)
         }
@@ -388,6 +392,7 @@ struct AboutItemRow: View {
                         .font(theme.body)
                         .foregroundStyle(theme.textSecondary)
                         .lineLimit(2)
+                        .accessibilityLabel(item.spokenValue ?? value)
                 }
 
                 if item.action != nil && item.action != AboutSectionItem.AboutItemAction.none {

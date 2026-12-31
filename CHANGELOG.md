@@ -7,6 +7,8 @@
 - 👥 **Parties**: Without an agreement the 2027 fee can be calculated for a single reached party
 - 📚 **Legislation**: The mediation tariff comes first in each year
 - 🔶 **New Year Mark**: Also in December, once the next tariff is in the app
+- 📝 **Reminders**: Shorter texts for the fee without an agreement, the attorney fee of tenancy cases, additional parties and the two-week period for a lawsuit
+- ⚙️ **Settings**: Languages as TR, EN, SV and the supported years as 2025 → 2027
 - 🔤 **Titles**: On the left on every screen, only the home screen has its name in the center; Time Calculation has a large title like Legislation and Settings
 
 ### v2.7.0 (December 2026) - 2027 Mediation Tariff

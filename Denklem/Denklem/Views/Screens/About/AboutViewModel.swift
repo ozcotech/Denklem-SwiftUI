@@ -14,6 +14,8 @@ struct AboutSectionItem: Identifiable, Hashable {
     let id: UUID
     let title: String
     let value: String?
+    /// What VoiceOver reads instead of a value that is written short
+    let spokenValue: String?
     let systemImage: String?
     let action: AboutItemAction?
     
@@ -30,12 +32,14 @@ struct AboutSectionItem: Identifiable, Hashable {
         id: UUID = UUID(),
         title: String,
         value: String? = nil,
+        spokenValue: String? = nil,
         systemImage: String? = nil,
         action: AboutItemAction? = nil
     ) {
         self.id = id
         self.title = title
         self.value = value
+        self.spokenValue = spokenValue
         self.systemImage = systemImage
         self.action = action
     }
@@ -179,7 +183,8 @@ final class AboutViewModel: ObservableObject {
                 ),
                 AboutSectionItem(
                     title: LocalizationKeys.About.supportedYears.localized,
-                    value: AboutData.supportedYears.map { String($0) }.joined(separator: ", "),
+                    value: AboutData.supportedYearsRange,
+                    spokenValue: AboutData.supportedYears.map { String($0) }.joined(separator: ", "),
                     systemImage: "calendar"
                 )
             ]

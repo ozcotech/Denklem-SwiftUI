@@ -102,6 +102,15 @@ struct AboutData {
     static var supportedYears: [Int] {
         return TariffConstants.availableYears
     }
+
+    /// First and last supported year: "2025 → 2027"
+    static var supportedYearsRange: String {
+        let years = supportedYears
+        guard let first = years.min(), let last = years.max(), first != last else {
+            return years.map { String($0) }.joined()
+        }
+        return "\(first) → \(last)"
+    }
     
     /// Supported languages from AppConstants
     static var supportedLanguages: [SupportedLanguage] {

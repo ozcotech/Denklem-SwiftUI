@@ -136,8 +136,13 @@ struct LocalizationKeys {
         // More than two parties: what may be added according to the tariff, not part of the calculation
         static let additionalPartiesNote = "consumer_dispute.result.additional_parties_note"
         static let ministryShortNote = "consumer_dispute.result.ministry_short_note"  // under the fee on the form
-        static let partyRangeFormat = "consumer_dispute.result.party_range_format"           // until 2026: "3-5 taraf (…)"
-        static let lastPartyRangeFormat = "consumer_dispute.result.last_party_range_format"  // until 2026: "11 ve daha fazla taraf (…)"
+        static let partiesFormat = "consumer_dispute.result.parties_format"                  // from 2027 on: "4 taraf"
+        static let partyRangeFormat = "consumer_dispute.result.party_range_format"           // until 2026: "3-5 taraf"
+        static let lastPartyRangeFormat = "consumer_dispute.result.last_party_range_format"  // until 2026: "11 ve daha fazla taraf"
+        // … and how the amount comes about, in brackets
+        static let additionalPartiesDetailFormat = "consumer_dispute.result.additional_parties_detail_format"  // "2 ek taraf × ₺300,00"
+        static let additionalPartiesLimitDetailFormat = "consumer_dispute.result.additional_parties_limit_detail_format"
+        static let halfFeeFormat = "consumer_dispute.result.half_fee_format"  // "iki saatlik ücretin yarısı ₺2.200,00"
 
         // Result sheet — row labels
         static let rowMinistry = "consumer_dispute.result.row.ministry"               // "T.C. Adalet Bakanlığı"

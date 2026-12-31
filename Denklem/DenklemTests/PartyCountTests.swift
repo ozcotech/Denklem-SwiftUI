@@ -97,10 +97,10 @@ final class PartyCountTests: XCTestCase {
         func money(_ amount: Double) -> String { LocalizationHelper.formatCurrency(amount) }
         let notes: [(Int, String?)] = [
             (1, nil), (2, nil),
-            (3, "Ek taraf (1 × \(money(300))): Bu tutara \(money(300)) eklenebilir. Bu ek için ilgili kuruma sorunuz."),
-            (5, "Ek taraf (3 × \(money(300))): Bu tutara \(money(900)) eklenebilir. Bu ek için ilgili kuruma sorunuz."),
-            (12, "Ek taraf (10 × \(money(300))): Bu tutara \(money(3_000)) eklenebilir. Bu ek için ilgili kuruma sorunuz."),
-            (40, "Ek taraf (en çok 10 × \(money(300))): Bu tutara \(money(3_000)) eklenebilir. Bu ek için ilgili kuruma sorunuz.")
+            (3, "3 taraf için bu tutara \(money(300)) eklenebilir (1 ek taraf × \(money(300))). Bu ek ücret için ilgili kuruma sorunuz."),
+            (4, "4 taraf için bu tutara \(money(600)) eklenebilir (2 ek taraf × \(money(300))). Bu ek ücret için ilgili kuruma sorunuz."),
+            (12, "12 taraf için bu tutara \(money(3_000)) eklenebilir (10 ek taraf × \(money(300))). Bu ek ücret için ilgili kuruma sorunuz."),
+            (40, "40 taraf için bu tutara \(money(3_000)) eklenebilir (en çok 10 ek taraf × \(money(300))). Bu ek ücret için ilgili kuruma sorunuz.")
         ]
         for (parties, note) in notes {
             let result = try consumer(.year2027, "500000", .equal, parties: parties)
@@ -111,8 +111,11 @@ final class PartyCountTests: XCTestCase {
         }
         for language in SupportedLanguage.allCases {
             LocaleManager.shared.setLanguage(language)
-            let note = try XCTUnwrap(try consumer(.year2027, "500000", .consumer, parties: 5).additionalPartiesNote)
-            XCTAssertTrue(note.contains(money(900)) && !note.contains("%") && !note.contains("consumer_dispute"), note)
+            for parties in [5, 40] {
+                let note = try XCTUnwrap(try consumer(.year2027, "500000", .consumer, parties: parties).additionalPartiesNote)
+                XCTAssertTrue(note.contains(money(parties == 5 ? 900 : 3_000)) && note.contains("\(parties) "), note)
+                XCTAssertTrue(!note.contains("%") && !note.contains("consumer_dispute"), note)
+            }
         }
     }
 
@@ -131,8 +134,8 @@ final class PartyCountTests: XCTestCase {
                 for parties in range {
                     let result = try consumer(year, "500000", .equal, parties: parties)
                     XCTAssertEqual(result.governmentPayment, ministry)
-                    XCTAssertEqual(result.additionalPartiesNote, "\(label) (iki saatlik ücretin yarısı \(money(half))): "
-                        + "Bu tutara \(money(half - ministry)) eklenebilir. Bu ek için ilgili kuruma sorunuz.")
+                    XCTAssertEqual(result.additionalPartiesNote, "\(label) için bu tutara \(money(half - ministry)) eklenebilir "
+                        + "(iki saatlik ücretin yarısı \(money(half))). Bu ek ücret için ilgili kuruma sorunuz.")
 
                     // The Mediation Fee screen shows the whole fee of the two hours for the same parties
                     let mediation = MediationFeeViewModel(selectedYear: year, isMonetary: true)
