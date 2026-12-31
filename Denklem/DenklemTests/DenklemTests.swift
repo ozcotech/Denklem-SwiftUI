@@ -73,8 +73,8 @@ final class DenklemTests: XCTestCase {
             XCTAssertTrue(DisputeCategoryLayout.headerHeightRange.contains(layout.headerHeight))
             // Title, subtitle and icon of the Mediation Fee card fit into its height, and it is the largest button
             let mainText = (layout.cardTitleFontSize + layout.cardSubtitleFontSize) * DisputeCategoryLayout.lineHeightFactor + 3
-            XCTAssertLessThan(max(mainText, layout.cardIconSize), layout.mainButtonHeight - 24, "main button fits in \(availableHeight) pt")
-            XCTAssertGreaterThan(layout.mainButtonHeight, layout.rowHeight * 1.2)
+            XCTAssertLessThanOrEqual(max(mainText, layout.cardIconSize), layout.mainButtonHeight - 22, "main button fits in \(availableHeight) pt")
+            XCTAssertGreaterThan(layout.mainButtonHeight, layout.rowHeight * 1.05)
             // Icon and two title lines fit inside the button (glass padding excluded)…
             let inner = layout.rowHeight - DisputeCategoryLayout.glassVerticalPadding
             XCTAssertLessThanOrEqual(layout.buttonContentHeight, inner + 0.001, "button content fits in \(availableHeight) pt")
@@ -109,9 +109,14 @@ final class DenklemTests: XCTestCase {
             let layout = DisputeCategoryLayout(availableHeight: height, availableWidth: width, theme: LightTheme())
             for language in SupportedLanguage.allCases {
                 LocaleManager.shared.setLanguage(language)
-                // Mediation Fee card: title and subtitle on one line, at full size
+                // Mediation Fee card: title and subtitle on one line, at full size, left of the arrow
+                let arrow = UIImage(
+                    systemName: "chevron.right",
+                    withConfiguration: UIImage.SymbolConfiguration(pointSize: DisputeCategoryLayout.cardArrowFontSize, weight: .semibold)
+                )
+                let arrowRoom = try XCTUnwrap(arrow).size.width + DisputeCategoryLayout.cardArrowInset + 2 * layout.iconSpacing
                 let cardTextWidth = width - 2 * LightTheme().spacingM - DisputeCategoryLayout.glassHorizontalPadding
-                    - layout.iconSize - layout.iconSpacing
+                    - layout.iconSize - layout.iconSpacing - arrowRoom
                 for (text, size, weight) in [
                     (DisputeCategoryType.mediationFee.displayName, layout.cardTitleFontSize, UIFont.Weight.bold),
                     (LocalizationKeys.DisputeCategory.mediationFeeSubtitle.localized, layout.cardSubtitleFontSize, .medium)

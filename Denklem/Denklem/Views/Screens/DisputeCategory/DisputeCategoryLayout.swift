@@ -24,7 +24,11 @@ struct DisputeCategoryLayout {
     static let rowCount = 3
 
     /// The Mediation Fee card below the rows is as wide as the grid and at least this much higher than a small button
-    static let mainButtonRatio: CGFloat = 1.25
+    static let mainButtonRatio: CGFloat = 1.1
+
+    /// Thin arrow at the right end of the card, a little further in than the side padding
+    static let cardArrowFontSize: CGFloat = 17
+    static let cardArrowInset: CGFloat = 6
 
     /// Available heights of the smallest (iPhone SE) and largest (iPhone Air) screens;
     /// text and icons grow between them
@@ -56,7 +60,7 @@ struct DisputeCategoryLayout {
     static let titleOverhang: CGFloat = 4
 
     /// Air above and below a two-line title, inside the glass padding
-    static let rowInset: CGFloat = 10.5
+    static let rowInset: CGFloat = 11.5
 
     /// Lowest button height, whatever the screen
     static let minRowHeight: CGFloat = 64
@@ -93,8 +97,8 @@ struct DisputeCategoryLayout {
     let titleWidth: CGFloat
 
     /// Mediation Fee card: title, subtitle and icon grow with the small buttons
-    var cardTitleFontSize: CGFloat { titleFontSize + 9.5 }
-    var cardSubtitleFontSize: CGFloat { titleFontSize + 1 }
+    var cardTitleFontSize: CGFloat { titleFontSize + 8 }
+    var cardSubtitleFontSize: CGFloat { titleFontSize }
     /// The clay calculator is narrow: larger than the icons above it, but no wider than their column
     var cardIconSize: CGFloat { (iconSize * 1.23).rounded() }
 
