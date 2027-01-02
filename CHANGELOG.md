@@ -1,6 +1,6 @@
 # Version History
 
-### Next version (in preparation)
+### v2.7.2 (in preparation) - Introduction
 - 👋 **Introduction**: One short film instead of three pages: a paper plane flies over the phone and shows the way from the home screen to the details of the fee
 
 ### v2.7.1 (January 2027) - Time Calculation and Consumer Disputes
