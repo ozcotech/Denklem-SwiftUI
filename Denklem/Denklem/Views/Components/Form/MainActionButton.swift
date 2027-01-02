@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - Main Action Button
 /// The main action of a screen: blue glass with the text on the left and a round arrow on the right, in the same
 /// color as the Mediation Fee button of the home screen.
-/// Used by the forms (`FormCalculateButton`) and by the introduction.
+/// Used by the forms (`FormCalculateButton`); the introduction and the Mediation Fee card take its color.
 @available(iOS 26.0, *)
 struct MainActionButton: View {
     @Environment(\.theme) private var theme

@@ -737,6 +737,30 @@
         }
       }
     },
+    "a11y.label.onboarding_film" : {
+      "comment" : "VoiceOver: what the film of the introduction shows",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The calculation takes three steps. Tap Mediation Fee on the Home tab. Enter the agreement amount and tap Calculate. Tap the fee card for the details."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beräkningen sker i tre steg. Tryck på Medlingsarvode på fliken Hem. Ange överenskommelsebeloppet och tryck på Beräkna. Tryck på arvodeskortet för detaljer."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hesaplama üç adımdır. Ana Sayfa'da Arabuluculuk Ücreti'ne dokunun. Anlaşma tutarını yazın ve Hesapla'ya dokunun. Ayrıntılar için ücret kartına dokunun."
+          }
+        }
+      }
+    },
     "a11y.label.party_count_decrease" : {
       "comment" : "VoiceOver accessibility",
       "extractionState" : "manual",
@@ -4409,30 +4433,6 @@
         }
       }
     },
-    "general.next" : {
-      "comment" : "general term",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nästa"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İleri"
-          }
-        }
-      }
-    },
     "general.ok" : {
       "comment" : "general term",
       "extractionState" : "manual",
@@ -6023,170 +6023,74 @@
         }
       }
     },
-    "onboarding.step1.text" : {
-      "comment" : "Onboarding",
+    "onboarding.word.free" : {
+      "comment" : "Onboarding, one of the words that fall from above",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "On the Home tab, tap Mediation Fee."
+            "value" : "Free"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryck på Medlingsarvode på fliken Hem."
+            "value" : "Gratis"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ana Sayfa'da Arabuluculuk Ücreti'ne dokunun."
+            "value" : "Ücretsiz"
           }
         }
       }
     },
-    "onboarding.step1.title" : {
-      "comment" : "Onboarding",
+    "onboarding.word.no_ads" : {
+      "comment" : "Onboarding, one of the words that fall from above",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open the calculation"
+            "value" : "No ads"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna beräkningen"
+            "value" : "Reklamfri"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hesaplamayı açın"
+            "value" : "Reklamsız"
           }
         }
       }
     },
-    "onboarding.step2.text" : {
-      "comment" : "Onboarding",
+    "onboarding.word.open_source" : {
+      "comment" : "Onboarding, one of the words that fall from above",
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose the dispute type, enter the agreement amount and tap Calculate."
+            "value" : "Open source"
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Välj tvistyp, ange överenskommelsebeloppet och tryck på Beräkna."
+            "value" : "Öppen källkod"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uyuşmazlık türünü seçin, anlaşma tutarını yazın ve Hesapla'ya dokunun."
-          }
-        }
-      }
-    },
-    "onboarding.step2.text_without_type" : {
-      "comment" : "Introduction, step 2, when the tariff of the year does not distinguish dispute types (from 2027 on)",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter the agreement amount and tap Calculate."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ange överenskommelsebeloppet och tryck på Beräkna."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anlaşma tutarını yazın ve Hesapla'ya dokunun."
-          }
-        }
-      }
-    },
-    "onboarding.step2.title" : {
-      "comment" : "Onboarding",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enter the details"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fyll i uppgifterna"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bilgileri girin"
-          }
-        }
-      }
-    },
-    "onboarding.step3.text" : {
-      "comment" : "Onboarding",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap the fee card to see the tariff year and calculation details."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på arvodeskortet för att se tariffår och beräkningsdetaljer."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ücret kartına dokunun; tarife yılı ve hesaplama ayrıntıları açılsın."
-          }
-        }
-      }
-    },
-    "onboarding.step3.title" : {
-      "comment" : "Onboarding",
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Review the result"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Granska resultatet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sonucu inceleyin"
+            "value" : "Açık kaynak"
           }
         }
       }

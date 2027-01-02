@@ -46,8 +46,8 @@ The files are in `Views/Screens/<screen>/`, the shared parts of the forms in `Vi
 ## Introduction
 ```
 First launch, or Settings → "Watch the introduction again"
-  └─ OnboardingView (.fullScreenCover, three steps)
-      └─ [Skip] or [Start] ──→ Home
+  └─ OnboardingView (.fullScreenCover, one film of about 7 seconds)
+      └─ [Skip], after the film [Start] ──→ Home
 ```
 
 ---

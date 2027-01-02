@@ -81,7 +81,8 @@ struct AppConstants {
     // MARK: - Onboarding
     /// The introduction opens once per `version`, not per app version.
     /// Raise `version` only when its content changes, so every user sees it once more.
-    /// 1: version 2.6.5. 2: the redesign of 2.7.0.
+    /// 1: version 2.6.5. 2: the redesign of 2.7.0. The film with the paper plane (January 2027) keeps 2: everybody had
+    /// just seen the introduction a few days before.
     struct Onboarding {
         static let version = 2
     }

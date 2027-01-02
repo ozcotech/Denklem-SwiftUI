@@ -13,6 +13,7 @@ import SwiftUI
 @available(iOS 26.0, *)
 struct OnboardingScenes: View {
     @Environment(\.theme) private var theme
+    @Environment(\.colorScheme) private var colorScheme
 
     let moment: OnboardingMoment
 
@@ -21,46 +22,46 @@ struct OnboardingScenes: View {
 
     /// Status bar and navigation bar
     private let barHeight: CGFloat = 104
+    /// Tab bar with the space below it
+    private let tabBarHeight: CGFloat = 83
     private let size = OnboardingPhone.screenSize
 
     var body: some View {
         ZStack(alignment: .top) {
             calculationsScreen
+                .coordinateSpace(.named("onboardingScreen"))
+                // Moves as one piece, with everything on it
+                .geometryGroup()
                 // The screen below moves a little to the side, as in a real navigation
                 .offset(x: moment >= .form ? -size.width * 0.3 : 0)
 
-            if moment >= .form {
-                formScreen
-                    .transition(.move(edge: .trailing))
-            }
+            // Always there, so that the plane knows its way before the screen arrives
+            formScreen
+                .coordinateSpace(.named("onboardingScreen"))
+                .geometryGroup()
+                .offset(x: moment >= .form ? 0 : size.width)
+
+            tabBar
+                .frame(height: size.height, alignment: .bottom)
 
             Color.black
                 .opacity(moment >= .details ? 0.2 : 0)
 
-            if moment >= .details {
-                detailsSheet
-                    .transition(.move(edge: .bottom))
-            }
+            // Always there too, below the screen
+            detailsSheet
+                .coordinateSpace(.named("onboardingScreen"))
+                .geometryGroup()
+                .offset(y: moment >= .details ? 0 : size.height)
         }
         .frame(width: size.width, height: size.height, alignment: .top)
-        .overlayPreferenceValue(OnboardingTouchKey.self) { places in
-            GeometryReader { space in
-                if let touch = moment.touch, let place = places[touch] {
-                    let bounds = space[place.bounds]
-                    OnboardingTouchMark()
-                        .position(x: bounds.minX + bounds.width * place.point.x, y: bounds.minY + bounds.height * place.point.y)
-                        .id(touch)
-                }
-            }
-        }
         .background(theme.background)
     }
 
     // MARK: - Calculations
 
     private var calculationsScreen: some View {
-        // Low enough for the Mediation Fee button at the lower end to stay above the panel
-        let layout = DisputeCategoryLayout(availableHeight: 620, availableWidth: size.width, theme: theme)
+        // Between the navigation bar and the tab bar
+        let layout = DisputeCategoryLayout(availableHeight: size.height - barHeight - tabBarHeight, availableWidth: size.width, theme: theme)
         return VStack(spacing: layout.sectionSpacing) {
             Color.clear
                 .frame(height: layout.headerHeight)
@@ -78,8 +79,7 @@ struct OnboardingScenes: View {
                 layout: layout,
                 action: {}
             )
-            // Right of the title, so the mark does not cover it
-            .onboardingTouch(.mediationFee, at: UnitPoint(x: 0.91, y: 0.5), during: moment)
+            .onboardingPlace(.mediationFee, during: moment)
         }
         .padding(.horizontal, theme.spacingM)
         .padding(.top, barHeight)
@@ -106,27 +106,14 @@ struct OnboardingScenes: View {
                                          options: AgreementSelectionType.allCases) { $0.shortName }
                 }
 
-                if OnboardingViewModel.asksDisputeType {
-                    FormMenuRow(
-                        label: LocalizationKeys.ScreenTitle.disputeType.localized,
-                        prompt: LocalizationKeys.DisputeType.notSelected.localized,
-                        options: [OnboardingViewModel.exampleDisputeType],
-                        selection: moment >= .disputeType ? OnboardingViewModel.exampleDisputeType : nil,
-                        title: { $0.shortName },
-                        accessibilityHint: "",
-                        onSelect: { _ in }
-                    )
-                    .onboardingTouch(.disputeType, at: UnitPoint(x: 0.8, y: 0.5), during: moment)
-                }
-
                 FormRow(label: LocalizationKeys.Input.agreementAmount.localized) {
                     FormAmountField(text: .constant(amountText), focus: $focus, focusValue: 0, accessibilityLabel: "")
-                        .onboardingTouch(.amount, at: UnitPoint(x: 0.4, y: 0.5), during: moment)
+                        .onboardingPlace(.amount, during: moment)
                 }
             }
 
             FormCalculateButton(isCalculating: false, isEnabled: moment >= .amount, action: {}, onIncomplete: {})
-                .onboardingTouch(.calculate, at: UnitPoint(x: 0.6, y: 0.5), during: moment)
+                .onboardingPlace(.calculate, during: moment)
 
             if moment >= .fee {
                 FormResultCard(
@@ -135,8 +122,7 @@ struct OnboardingScenes: View {
                     announcesFees: false,
                     action: {}
                 )
-                // On the last line: the finger must not cover the fee
-                .onboardingTouch(.fee, at: UnitPoint(x: 0.6, y: 0.84), during: moment)
+                .onboardingPlace(.fee, during: moment)
                 .glassAppear()
             }
         }
@@ -173,14 +159,12 @@ struct OnboardingScenes: View {
 
             FeeResultCard(title: LocalizationKeys.Result.mediationFee.localized,
                           formattedAmount: LocalizationHelper.formatCurrency(result.amount))
+                .onboardingPlace(.detailFee, during: moment)
 
             DetailsCard {
                 DetailsCardHeader(title: LocalizationKeys.Result.calculationInfo.localized)
                     .modifier(RowReveal(isRevealed: isRevealed, order: 0))
                 row(LocalizationKeys.Result.agreementStatus, result.agreementStatus.displayName, order: 1, isFirst: true, isRevealed)
-                if OnboardingViewModel.asksDisputeType {
-                    row(LocalizationKeys.Result.disputeType, result.disputeType.shortName, order: 2, isRevealed)
-                }
                 row(LocalizationKeys.Result.tariffYear, result.input.tariffYear.displayName, order: 3, isRevealed)
                 row(LocalizationKeys.Input.agreementAmount,
                     LocalizationHelper.formatCurrency(OnboardingViewModel.exampleAmount), order: 4, isRevealed)
@@ -221,6 +205,35 @@ struct OnboardingScenes: View {
     }
 
     // MARK: - Bars
+
+    private var tabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(TabItem.allCases) { tab in
+                let isSelected = tab == .home
+                VStack(spacing: 1) {
+                    Group {
+                        if tab == .time {
+                            TimeTabIcon.image(named: tab.imageName(isSelected: false), isSelected: false,
+                                              day: Calendar.current.component(.day, from: Date()), colorScheme: colorScheme)
+                        } else {
+                            Image(tab.imageName(isSelected: isSelected))
+                        }
+                    }
+                    .frame(height: 30)
+                    Text(tab.title(currentLanguage: LocaleManager.shared.currentLanguage))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(isSelected ? theme.tabSelected : theme.textPrimary)
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: 54)
+                .background(isSelected ? Color.gray.opacity(0.16) : .clear, in: Capsule())
+            }
+        }
+        .padding(4)
+        .glassEffect(.regular, in: Capsule())
+        .padding(.horizontal, 21)
+        .padding(.bottom, 21)
+    }
 
     /// Navigation bar below the status bar
     private func bar(title: String, leading: String? = nil, year: String? = nil) -> some View {

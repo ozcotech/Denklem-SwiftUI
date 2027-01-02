@@ -1,5 +1,8 @@
 # Version History
 
+### Next version (in preparation)
+- 👋 **Introduction**: One short film instead of three pages: a paper plane flies over the phone and shows the way from the home screen to the details of the fee
+
 ### v2.7.1 (January 2027) - Time Calculation and Consumer Disputes
 - 🏠 **Home Screen**: The Mediation Fee button is a larger card with its own icon
 - ⏱️ **Time Calculation**: Each card starts with its dispute types and both end dates; the last day is orange, and the details list the dispute types

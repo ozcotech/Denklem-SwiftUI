@@ -22,7 +22,6 @@ struct LocalizationKeys {
     struct General {
         static let calculate = "general.calculate"
         static let ok = "general.ok"
-        static let next = "general.next"
         static let done = "general.done"
         static let error = "general.error"
         static let warning = "general.warning"
@@ -628,13 +627,10 @@ struct LocalizationKeys {
 
     // MARK: - Onboarding
     struct Onboarding {
-        static let step1Title = "onboarding.step1.title"
-        static let step1Text = "onboarding.step1.text"
-        static let step2Title = "onboarding.step2.title"
-        static let step2Text = "onboarding.step2.text"
-        static let step2TextWithoutType = "onboarding.step2.text_without_type"
-        static let step3Title = "onboarding.step3.title"
-        static let step3Text = "onboarding.step3.text"
+        /// Words that fall from above at the end of the introduction
+        static let free = "onboarding.word.free"
+        static let noAds = "onboarding.word.no_ads"
+        static let openSource = "onboarding.word.open_source"
         static let skip = "onboarding.skip"
         static let start = "onboarding.start"
         static let replay = "onboarding.replay"
@@ -673,6 +669,7 @@ struct LocalizationKeys {
         static let detailsCollapsed = "a11y.announce.details_collapsed"
 
         // Labels
+        static let onboardingFilm = "a11y.label.onboarding_film"
         static let previousResult = "a11y.label.previous_result"
         static let nextResult = "a11y.label.next_result"
         static let searchResultPosition = "a11y.label.search_result_position"
