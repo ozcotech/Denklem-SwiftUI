@@ -1,6 +1,6 @@
 # Version History
 
-### v2.7.1 (in preparation) - Time Calculation and Consumer Disputes
+### v2.7.1 (January 2027) - Time Calculation and Consumer Disputes
 - 🏠 **Home Screen**: The Mediation Fee button is a larger card with its own icon
 - ⏱️ **Time Calculation**: Each card starts with its dispute types and both end dates; the last day is orange, and the details list the dispute types
 - 🛒 **Consumer Disputes**: The form asks for the number of parties, and the details name the amount that may be added for more than two; the calculated amounts stay the same

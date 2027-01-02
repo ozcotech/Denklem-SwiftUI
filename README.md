@@ -72,13 +72,15 @@ More: [Folder Structure](Documentation/FOLDER_STRUCTURE.md) · [Screen Flow](Doc
 
 ## Version History
 
+**v2.7.1**
+- Larger Mediation Fee button on the home screen
+- Number of parties in consumer disputes, clearer time cards
+- Shorter reminders
+
 **v2.7.0**
 - The 2027 mediation tariff, in force from 1 January 2027
 - Without an agreement: stamp duty and the amount paid into the account
 - Full text of the 2027 tariff
-
-**Next: v2.7.1**
-- Number of parties in consumer disputes, clearer time cards
 
 All versions: [CHANGELOG.md](CHANGELOG.md)
 
